@@ -1,5 +1,10 @@
 package io.github.emberbocor.mythbound.core.client;
 
+import io.github.emberbocor.mythbound.core.api.PassiveAbility;
+import io.github.emberbocor.mythbound.core.character.CharacterLogic;
+import io.github.emberbocor.mythbound.core.character.StatSummary;
+import java.util.List;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -22,6 +27,7 @@ public final class ClientState {
     private static CharacterPayload.PathStatus[] status = {new CharacterPayload.PathStatus(0, 0), new CharacterPayload.PathStatus(0, 0)};
     private static final Map<String, Integer> COOLDOWNS = new HashMap<>();
     private static final Map<String, Integer> COOLDOWN_TOTALS = new HashMap<>();
+    private static List<StatSummary.StatValue> stats = List.of();
     private static boolean received;
 
     private ClientState() {
@@ -42,6 +48,24 @@ public final class ClientState {
     /** True once the server sent a character (the server has the mod and the player joined). */
     public static boolean received() {
         return received;
+    }
+
+    /** The stats Mythbound gives the player, as the server computed them. */
+    public static List<StatSummary.StatValue> stats() {
+        return stats;
+    }
+
+    /** How much longer bows and crossbows take to draw for this client's player. */
+    public static double drawTimeMultiplier() {
+        double multiplier = 1;
+        if (received && character.created()) {
+            for (PathType path : PathType.values()) {
+                for (PassiveAbility passive : CharacterLogic.passives(definition(path), tree(path), character.path(path))) {
+                    multiplier *= passive.drawTimeMultiplier();
+                }
+            }
+        }
+        return multiplier;
     }
 
     public static CharacterPayload.PathStatus status(PathType path) {
@@ -82,6 +106,7 @@ public final class ClientState {
     static void setCharacter(CharacterPayload payload) {
         character = payload.data();
         status = new CharacterPayload.PathStatus[] {payload.origin(), payload.clazz()};
+        stats = payload.stats();
         setCooldowns(character.cooldowns());
         received = true;
     }
@@ -113,6 +138,7 @@ public final class ClientState {
         definitions = DefinitionSet.EMPTY;
         settings = ServerSettings.DEFAULT;
         character = new CharacterData();
+        stats = List.of();
         COOLDOWNS.clear();
         COOLDOWN_TOTALS.clear();
         received = false;

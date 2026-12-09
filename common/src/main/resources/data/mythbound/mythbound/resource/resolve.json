@@ -1,0 +1,19 @@
+{
+  "name": {
+    "translate": "mythbound.resource.resolve"
+  },
+  "color": "#3FA7D6",
+  "max": 100,
+  "start": 50,
+  "regen": [
+    {
+      "amount": 1,
+      "interval": 40
+    },
+    {
+      "amount": 1,
+      "interval": 40,
+      "when": "mythbound:food_full"
+    }
+  ]
+}

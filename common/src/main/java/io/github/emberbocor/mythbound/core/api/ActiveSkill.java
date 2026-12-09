@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * The effect of an active skill. Cooldown, cost, particles and sound are handled by the framework. Register new types
- * with {@link SkillTypes#register}.
+ * with {@link AbilityTypes#registerActive}.
  */
 public interface ActiveSkill {
     MapCodec<? extends ActiveSkill> codec();
@@ -16,5 +16,8 @@ public interface ActiveSkill {
     boolean activate(Context context);
 
     record Context(ServerPlayer player, ServerLevel level, PathType path) {
+        public AbilityContext ability() {
+            return AbilityContext.of(player, path);
+        }
     }
 }

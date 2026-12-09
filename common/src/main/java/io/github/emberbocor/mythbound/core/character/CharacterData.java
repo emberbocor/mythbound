@@ -1,5 +1,8 @@
 package io.github.emberbocor.mythbound.core.character;
 
+import io.github.emberbocor.mythbound.core.ability.runtime.AbilityState;
+import io.github.emberbocor.mythbound.core.xp.ActivityTracker;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +33,8 @@ public final class CharacterData {
     private final Map<String, Integer> cooldowns;
 
     // Runtime state, not saved.
+    public final AbilityState abilities = new AbilityState();
+    public final ActivityTracker.State activity = new ActivityTracker.State();
     final List<AppliedModifier> appliedModifiers = new ArrayList<>();
     final List<AppliedEffect> appliedEffects = new ArrayList<>();
     long lastCombatTick = Long.MIN_VALUE / 2;

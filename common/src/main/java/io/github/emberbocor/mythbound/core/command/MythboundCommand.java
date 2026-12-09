@@ -18,6 +18,7 @@ import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
 import io.github.emberbocor.mythbound.core.character.PathProgress;
 import io.github.emberbocor.mythbound.core.data.Definitions;
+import io.github.emberbocor.mythbound.core.data.PathDefinition;
 import io.github.emberbocor.mythbound.core.data.SkillTree;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -125,8 +126,9 @@ public final class MythboundCommand {
         for (PathType path : PathType.values()) {
             PathProgress progress = data.path(path);
             SkillTree tree = CharacterService.tree(data, path);
-            Component form = CharacterLogic.form(tree, progress).flatMap(node -> node.evolution()).map(evolution -> evolution.name())
-                    .orElse(Component.literal("-"));
+            PathDefinition definition = CharacterService.definition(data, path);
+            Component form = definition == null || CharacterLogic.form(tree, progress).isEmpty() ? Component.literal("-")
+                    : CharacterLogic.displayName(definition, tree, progress);
             List<String> nodes = List.copyOf(progress.nodes());
             source.sendSuccess(() -> Component.translatable("mythbound.command.info." + path.getSerializedName(),
                     progress.id().map(Identifier::toString).orElse("-"),

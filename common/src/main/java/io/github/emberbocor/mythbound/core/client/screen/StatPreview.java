@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.emberbocor.mythbound.core.ability.AttributeAbility;
+import io.github.emberbocor.mythbound.core.character.StatSummary;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import io.github.emberbocor.mythbound.core.character.PathProgress;
@@ -15,11 +15,8 @@ import io.github.emberbocor.mythbound.core.data.SkillTree;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
 /**
  * The important player stats with their difference to vanilla. Computed from the attribute abilities of the given
@@ -67,10 +64,16 @@ public final class StatPreview {
     }
 
     public static List<Row> rows(List<PassiveAbility> passives) {
+        return statRows(StatSummary.of(passives));
+    }
+
+    /** Rows for stat values (as computed by {@link StatSummary}), in the order of {@link StatSummary#STATS}. */
+    public static List<Row> statRows(List<StatSummary.StatValue> values) {
         List<Row> rows = new ArrayList<>();
-        for (Stat stat : STATS) {
-            double base = DefaultAttributes.getSupplier(EntityType.PLAYER).getBaseValue(stat.attribute());
-            double value = value(stat.attribute(), base, passives);
+        for (int i = 0; i < STATS.size() && i < values.size(); i++) {
+            Stat stat = STATS.get(i);
+            double base = StatSummary.base(stat.attribute());
+            double value = values.get(i).value();
             double shown = display(stat.unit(), base, value);
             double vanilla = display(stat.unit(), base, base);
             double difference = shown - vanilla;
@@ -83,24 +86,6 @@ public final class StatPreview {
             rows.add(new Row(Component.translatable("mythbound.stat." + stat.key()), Component.literal(text), color));
         }
         return rows;
-    }
-
-    private static double value(Holder<Attribute> attribute, double base, List<PassiveAbility> passives) {
-        double added = base;
-        double multipliedBase = 0;
-        double multiplier = 1;
-        for (PassiveAbility passive : passives) {
-            if (passive instanceof AttributeAbility ability && ability.attribute().equals(attribute)) {
-                if (ability.operation() == AttributeModifier.Operation.ADD_VALUE) {
-                    added += ability.amount();
-                } else if (ability.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE) {
-                    multipliedBase += ability.amount();
-                } else {
-                    multiplier *= 1 + ability.amount();
-                }
-            }
-        }
-        return attribute.value().sanitizeValue((added + added * multipliedBase) * multiplier);
     }
 
     private static double display(Unit unit, double base, double value) {

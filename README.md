@@ -4,34 +4,40 @@ A character system for Minecraft: pick an origin and a combat class, level both 
 
 Available for NeoForge, Forge and Fabric.
 
-This is the first framework version. It ships one sample origin (Human) and one sample class (Warrior) to show how everything fits together; more origins and classes, and their final numbers, come in later versions.
+This version ships one origin (Human) and one class (Warrior), each with a full skill tree and a choice at level 30. More origins and classes come in later versions; the numbers of Human and Warrior may still be balanced.
 
 ## Features
 
 - **Character creation.** On first join every player goes through a short wizard: origin, class, confirm. It shows a rotating model of your character, how the choice changes your stats, abilities, weaknesses, active skills, the evolution path and the starter kits, and it cannot be closed before you finish.
 - **Two separate paths.** Origin and class each have their own level (up to 50 by default), XP and skill points. Character XP is separate from vanilla experience.
-- **Skill trees.** Each origin and class has a small branching tree with passive nodes and active skills. Nodes can require a level and earlier nodes.
-- **Evolution.** Origins can evolve inside their tree: not at all, in stages at set levels, or along a permanent branch choice. An evolution can change the name, the abilities, the resource bar and which part of the tree is open.
+- **Skill trees.** Each origin and class has a branching tree with keystone nodes, active skills and small stat steps. Nodes can require a level and earlier nodes.
+- **Abilities.** Passive abilities change attributes, damage, food, trades, fall damage and bow draw speed, or react to hits, kills, shield blocks and low health; active skills dash, leap, burst, leave zones, summon allies, reveal creatures, taunt, empower the next hit or take damage for allies. All of them are combined from data.
+- **Evolution.** Origins can evolve inside their tree: not at all, in stages at set levels, or along a branch choice. Classes use the same mechanic for a specialization. An evolution can change the name (or add a label, such as `Warrior · Guardian`), the abilities, the resource bar and which part of the tree is open.
 - **Active skills in slots.** Three origin slots and two class slots by default, each with a keybind, a cooldown and a resource cost. When you unlock more skills than slots, you choose which ones are equipped.
-- **Resource bars.** Origins and classes can have their own bar (the sample Warrior has Rage) that fills, drains and regenerates as its data says.
+- **Resource bars.** Origins and classes can have their own bar (Human has Resolve, Warrior has Rage) that fills, drains and regenerates as its data says.
 - **Changing your mind.** Scrolls let you change origin, change class or reset your skill points. Each scroll can be turned off in the config, and admins can change everything with commands.
 - **HUD.** Resource bars in the style of the experience bar and skill slots in the style of hotbar slots, with cooldown countdowns and keybinds, in the bottom right corner; the position is configurable.
-- **Character screen.** Opened with **K** or with the small button in the inventory: a window with an Origin and a Class tab, a skill tree you move by dragging, and your origin and class skill slots.
+- **Character screen.** Opened with **K** or with the small button in the inventory: a window with an Origin, a Class and a Stats tab, a skill tree you move by dragging, and your origin and class skill slots.
 - **Data-driven.** Origins, classes, skill trees, evolution, starter kits, resource bars and XP sources are JSON files in datapacks, so modpacks can add and change content without code.
 
 ## How it works
 
-### Sample content
+### Human and Warrior
 
-The sample content exists to show the framework working. Its numbers will change in later versions.
+- **Human** (origin): the all-rounder. No weaknesses, a Resolve bar that refills slowly (faster with a full food bar). Starts with bread and a compass. Gains origin XP from killing monsters, mining ores, trading with villagers and harvesting grown crops.
+  - Tree: Second Wind (heal), Barter (cheaper trades), Rally Cry (Strength and Speed for you and your allies), Adaptive Hide (less damage from a type that just hit you), Hearty Appetite (more from food), Last Stand (more damage at low health).
+  - At level 30 the Human evolves into a **Champion** (Banner of Valor zone, Hero's Bargain with villager gifts, Guardian's Call iron golem, Unbreakable) or a **Pathfinder** (Swift Stride, Dash, Keen Eye, Endless Road).
+- **Warrior** (class): +1 attack damage; bows and crossbows draw 30% slower. Rage fills when you hit or get hit and drains out of combat. Starts with an iron sword, a shield and cooked beef. Gains class XP from killing monsters, using skills and blocking with a shield.
+  - Tree: Charge, Iron Grip (Rage from shield blocks, faster recovery from a disabled shield), Battle Shout, Cleave (stronger sweeps), Endurance (regeneration above half Rage), Ground Slam.
+  - At level 30 the Warrior specializes as a **Guardian** (Taunt, Shield Bash with a stun, Bulwark, Last Bastion) or a **Berserker** (Bloodrage, Whirlwind, Reckless Strike, Carnage). The name becomes `Warrior · Guardian` or `Warrior · Berserker`.
 
-- **Human** (origin): +10% origin and class XP, one extra skill point in both trees, no resource bar and no evolution. Active skill Second Wind (a heal). Starts with bread and torches. Gains origin XP from mining ores (more for gold, diamond and emerald ores) and logs and from kills, in small amounts.
-- **Warrior** (class): +1 attack damage, 5% slower movement. Rage fills when you hit or get hit and drains slowly out of combat. Active skills Charge (a dash that hits and knocks back monsters in your path) and Battle Shout (Strength and Speed for you and nearby players). Starts with an iron sword, a shield and cooked beef. Gains class XP from kills and from using its skills.
+Monsters that give kill XP are in the entity type tag `mythbound:aggressive_mobs`; baby animals give none.
 
 ### Levels and skill points
 
 - XP needed for the next level: `base + scale * (level - 1) ^ exponent`, separately for origin and class (config).
-- Skill points: a starting amount plus a number per level, per path (config), plus bonuses from abilities. Unspent points are the points earned minus the cost of the unlocked nodes.
+- Skill points: a starting amount plus a number per level, per path (config): one per level by default, so 50 at level 50. Unspent points are the points earned minus the cost of the unlocked nodes.
+- In Human and Warrior, keystones cost 1 to 6 points by level and the level 30 choice costs nothing; after most keystones come four stat steps (+1 max health, +1 armor, +0.5 attack damage, +2% speed) for 1 point each. 50 points do not buy everything, so every character is a choice.
 - Dying loses a part of the XP of the current level (25% by default), never a level. It can be changed or turned off.
 
 ### Character creation
@@ -39,12 +45,13 @@ The sample content exists to show the framework working. Its numbers will change
 - The wizard has three steps. In the origin and class steps the list is on the left, the rotating model and the stats in the middle, the details on the right. The confirm step shows the model and the stats of origin and class together, with a summary.
 - The stats show Max Health, Armor, Armor Toughness, Attack Damage, Attack Speed, Movement Speed (in percent of vanilla) and Knockback Resistance at level 1: white when they are the same as vanilla, green with + when higher, red with − when lower.
 - After Confirm the wizard waits for the server and then closes; it opens once in every game mode.
+- The Stats tab of the character screen shows the same stats for your character now, with every unlocked node, as the server calculates them (without armor and items).
 
 ### Skill trees and evolution
 
 - Open the character screen with **K** or with the button next to the recipe book in the inventory (on the inventory tab of the creative inventory). The button only appears once your character exists.
 - Drag the tree with the left mouse button. Click a node to unlock it when you have the level, the earlier nodes and the points. Large frames are keystones, rounded frames active skills, spiked frames evolutions; small frames are stat steps.
-- Nodes in an exclusive group exclude each other; choosing one is permanent and the screen asks for confirmation.
+- Nodes in an exclusive group exclude each other; the choice stays until you use a Scroll of Unlearning, and the screen asks for confirmation.
 - Evolution nodes in stages unlock by themselves at their level. Evolution nodes cost no points.
 - The origin and class slots are always shown at the bottom of the window. Right-click an unlocked active skill, then click a slot of the same group to equip it (an origin skill only goes in an origin slot, a class skill only in a class slot). Right-click a slot to empty it. A newly unlocked skill goes into a free slot.
 
@@ -60,7 +67,7 @@ The sample content exists to show the framework working. Its numbers will change
 |---|---|---|
 | Scroll of Rebirth | Choose a new origin. All progress on the old origin is lost, evolution included. | Paper, diamond, emerald, eye of ender |
 | Scroll of Reforging | Choose a new class. The class starts again at level 1. | Paper, diamond, iron ingot, amethyst shard |
-| Scroll of Unlearning | Reset the points of the origin tree or the class tree. Evolution stays, slots are emptied. | Paper, lapis lazuli, lapis lazuli, amethyst shard |
+| Scroll of Unlearning | Reset the points of the origin tree or the class tree, the evolution or specialization choice included. Slots are emptied. | Paper, lapis lazuli, lapis lazuli, amethyst shard |
 
 The scroll is used up only when the change is confirmed. No starter kit is given for a change (config). A disabled scroll does nothing.
 
@@ -68,6 +75,8 @@ The scroll is used up only when the change is confirmed. No starter kit is given
 
 - Six slot keybinds are registered per path, so the config allows up to 6 origin slots and 6 class slots. The number of slots in use is read when the server starts.
 - Until a player has finished character creation they take no damage (config).
+- Summons and zone markers disappear when their owner leaves, changes dimension or the server stops; a summon that dies drops nothing.
+- Skill explosions and temporary effects never break blocks.
 
 ## Requirements
 
@@ -108,6 +117,8 @@ Created on the first server (or world) start and read every time a server or wor
 | `creation.starterKits` | true | Starter kits after character creation |
 | `creation.starterKitOnChange` | false | Also give the new kit when changing origin or class with a scroll |
 | `creation.invulnerableUntilCreated` | true | No damage until character creation is finished |
+| `abilities.combatTimeout` | 100 | Ticks after dealing or taking damage from a living entity that count as "in combat" |
+| `abilities.allyMode` | `all_players` | Who counts as an ally for skills: `all_players` (every other player, your tamed animals, your summons and iron golems) or `team_only` (players on your scoreboard team, your tamed animals and your summons) |
 
 ### Client: `config/mythbound-client.json`
 
@@ -155,13 +166,18 @@ The sample files in the mod jar (`data/mythbound/mythbound/`) show every field. 
 
 | Kind | Types |
 |---|---|
-| Passive abilities | `mythbound:attribute`, `mythbound:effect`, `mythbound:xp_multiplier`, `mythbound:skill_points` |
-| Active skills | `mythbound:dash`, `mythbound:area_effect`, `mythbound:heal` (plus `cooldown`, `cost`, `particles`, `sound`) |
-| XP sources (`xp_sources`) | `mythbound:kill`, `mythbound:mine_block`, `mythbound:in_biome`, `mythbound:use_skill` |
-| Resource gain (`on`) | `mythbound:deal_damage`, `mythbound:take_damage`, `mythbound:kill` |
-| Resource regen (`when`) | `mythbound:always`, `mythbound:in_combat`, `mythbound:out_of_combat` |
+| Passive abilities | `attribute_modifier`, `effect`, `info`, `xp_multiplier`, `skill_points`, `damage_modifier`, `trigger`, `trade_modifier`, `food_modifier`, `fall_damage_modifier`, `ranged_modifier` |
+| Active skills | `movement` (`dash`, `leap`, `teleport`, `pull`), `area_burst`, `zone`, `summon`, `self_buff`, `reveal`, `taunt`, `weapon_imbue`, `damage_redirect` (plus `cooldown`, `cost`, `particles`, `sound`) |
+| Conditions (`condition`) | `all_of`, `any_of`, `not`, `health_below`, `health_above`, `resource_below`, `resource_above`, `in_combat`, `out_of_combat`, `blocking`, `in_water`, `sky_visible`, `time`, `biome`, `y`, `holding`, `damage_type`, `attack_direction`, `repeat_damage_type`, `target_health_below`, `target_has_effect`, `target_is_targeting_player` |
+| Actions (`actions`, `on_hit`) | `apply_effect`, `remove_effect`, `heal`, `damage`, `knockback`, `stun`, `timed_damage_modifier`, `resource`, `reduce_cooldown`, `shield_cooldown`, `particles`, `sound` |
+| Triggers (`trigger` `on`) | `on_hit`, `on_hurt`, `on_kill`, `on_skill_use`, `on_shield_block`, `on_shield_disabled`, `on_low_health` (with `threshold`) |
+| XP sources (`xp_sources`) | `kill`, `mine_block`, `in_biome`, `skill_use`, `trade`, `harvest`, `plant_tree`, `breed`, `tame`, `smelt`, `use_station`, `enchant`, `brew`, `loot_chest`, `shield_block` |
+| Resource gain (`on`) | `deal_damage`, `take_damage`, `kill` |
+| Resource regen (`when`) | `always`, `in_combat`, `out_of_combat`, `food_full` |
 
-- XP sources: `kill` takes `entities` (ids or `#tags`, all when left out), `exclude`, `xp` and `xp_per_health`; players never count. `mine_block` takes `blocks` and `xp`, so each entry can be worth a different amount (rare ores more). Mining XP is only given for a block that drops its items: not in creative, not with a tool that cannot harvest it. The same rule applies on NeoForge, Forge and Fabric. The old type `mythbound:kill_entity` was renamed to `mythbound:kill`; a file that still uses it is skipped with that message in the log.
+All types are in the `mythbound` namespace (`mythbound:area_burst`); the namespace may be left out. A condition without fields can be written as its id alone (`"condition": "mythbound:blocking"`).
+
+- XP sources: `kill` takes `entities` (ids or `#tags`, all when left out), `exclude`, `damage_types`, `xp` and `xp_per_health`; players and baby animals never count. `mine_block` takes `blocks` and `xp`, so each entry can be worth a different amount (rare ores more). Mining XP is only given for a block that drops its items: not in creative, not with a tool that cannot harvest it. The same rule applies on NeoForge, Forge and Fabric. Activity XP is never given in creative or spectator. Brewing XP goes to the last player who put an ingredient into the brewing stand, when the brew finishes. Renamed types (`kill_entity` → `kill`, `use_skill` → `skill_use`, `attribute` → `attribute_modifier`, `dash` → `movement`, `area_effect` → `area_burst`, `heal` → `self_buff`) make the file be skipped with that message in the log.
 - A file that does not parse is skipped and the error is written to the server log; the rest still loads. An origin or class whose skill tree does not exist is skipped; references to missing nodes or resource bars are reported.
 - `/reload` applies changes right away and sends them to every player.
 - If an origin or class a player has is removed, their progress stays saved but does nothing; they are told and can choose a new one from the character screen without a scroll. If the file comes back, the old progress is active again.
@@ -174,6 +190,7 @@ Each player's character (origin, class, levels, XP, nodes, slots, resource value
 
 - **Other loaders' worlds.** Each loader saves the character in its own way, so a world moved between NeoForge, Forge and Fabric starts every character again.
 - **Inventory buttons of other mods.** The character screen button sits right of the recipe book button (top right of the creative inventory tab). If another mod puts a button there, move it with `inventoryButtonOffsetX` and `inventoryButtonOffsetY`.
+- **Mixins.** Mythbound uses a few small mixins where a loader has no event: hunger exhaustion on every loader, and on Fabric only damage amounts, bow draw time, breeding and brewing.
 - **Datapacks** can add origins, classes, trees and resource bars in their own namespace, and replace the sample files by using the same paths.
 
 ## Building from source

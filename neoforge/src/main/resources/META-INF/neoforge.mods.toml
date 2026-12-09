@@ -14,6 +14,9 @@ A data-driven character system: origins, classes, separate levels and skill tree
 Needed on both the server and the client.
 '''
 
+[[mixins]]
+config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

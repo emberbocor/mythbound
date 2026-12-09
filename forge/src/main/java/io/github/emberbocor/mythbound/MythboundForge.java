@@ -18,7 +18,14 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.brewing.PotionBrewEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.ShieldBlockEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -74,7 +81,42 @@ public final class MythboundForge {
                 MythboundEvents.playerTick(player);
             }
         });
-        LivingAttackEvent.BUS.addListener(event -> !event.getEntity().level().isClientSide() && !MythboundEvents.allowDamage(event.getEntity()));
+        PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(event -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerLeft(player);
+            }
+        });
+        TickEvent.ServerTickEvent.Post.BUS.addListener(event -> MythboundEvents.serverTick(event.server()));
+        LivingAttackEvent.BUS.addListener(event -> !event.getEntity().level().isClientSide()
+                && !MythboundEvents.allowDamage(event.getEntity(), event.getSource()));
+        LivingHurtEvent.BUS.addListener(event -> {
+            if (!event.getEntity().level().isClientSide()) {
+                event.setAmount(MythboundEvents.modifyDamage(event.getEntity(), event.getSource(), event.getAmount()));
+            }
+            return false;
+        });
+        ShieldBlockEvent.BUS.addListener((event, cancelled) -> {
+            if (!cancelled && !event.getEntity().level().isClientSide()) {
+                MythboundEvents.shieldBlocked(event.getEntity(), event.getDamageSource());
+            }
+        });
+        LivingDeathEvent.BUS.addListener(event -> !event.getEntity().level().isClientSide() && !MythboundEvents.allowDeath(event.getEntity()));
+        EntityJoinLevelEvent.BUS.addListener(event -> !event.getLevel().isClientSide() && !MythboundEvents.keepLoadedEntity(event.getEntity()));
+        PlayerInteractEvent.RightClickBlock.BUS.addListener((event, cancelled) -> {
+            if (!cancelled && event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.interactBlock(player, event.getHand(), event.getHitVec());
+            }
+        });
+        LivingEntityUseItemEvent.Tick.BUS.addListener(event -> {
+            event.setDuration(MythboundEvents.useItemTick(event.getEntity(), event.getItem(), event.getDuration()));
+            return false;
+        });
+        BabyEntitySpawnEvent.BUS.addListener((event, cancelled) -> {
+            if (!cancelled && event.getCausedByPlayer() instanceof ServerPlayer player) {
+                MythboundEvents.bred(player, event.getParentA());
+            }
+        });
+        PotionBrewEvent.Post.BUS.addListener(event -> MythboundEvents.brewed(event::getItem, event.getLength()));
         LivingDamageEvent.BUS.addListener((event, cancelled) -> {
             if (!cancelled && !event.getEntity().level().isClientSide()) {
                 MythboundEvents.damaged(event.getEntity(), event.getSource(), event.getAmount());

@@ -30,7 +30,14 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.brewing.PotionBrewEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -82,18 +89,57 @@ public final class MythboundNeoForge {
                 MythboundEvents.playerTick(player);
             }
         });
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerLeft(player);
+            }
+        });
+        bus.addListener((ServerTickEvent.Post event) -> MythboundEvents.serverTick(event.getServer()));
         bus.addListener((LivingIncomingDamageEvent event) -> {
-            if (!event.getEntity().level().isClientSide() && !MythboundEvents.allowDamage(event.getEntity())) {
+            if (event.getEntity().level().isClientSide()) {
+                return;
+            }
+            if (!MythboundEvents.allowDamage(event.getEntity(), event.getSource())) {
+                event.setCanceled(true);
+            } else {
+                event.setAmount(MythboundEvents.modifyDamage(event.getEntity(), event.getSource(), event.getAmount()));
+            }
+        });
+        bus.addListener(EventPriority.LOWEST, (LivingShieldBlockEvent event) -> {
+            if (event.getBlocked() && !event.getEntity().level().isClientSide()) {
+                MythboundEvents.shieldBlocked(event.getEntity(), event.getDamageSource());
+            }
+        });
+        bus.addListener(EventPriority.HIGHEST, (LivingDeathEvent event) -> {
+            if (!event.getEntity().level().isClientSide() && !MythboundEvents.allowDeath(event.getEntity())) {
                 event.setCanceled(true);
             }
         });
+        bus.addListener((EntityJoinLevelEvent event) -> {
+            if (!event.getLevel().isClientSide() && !MythboundEvents.keepLoadedEntity(event.getEntity())) {
+                event.setCanceled(true);
+            }
+        });
+        bus.addListener((PlayerInteractEvent.RightClickBlock event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.interactBlock(player, event.getHand(), event.getHitVec());
+            }
+        });
+        bus.addListener((LivingEntityUseItemEvent.Tick event) ->
+                event.setDuration(MythboundEvents.useItemTick(event.getEntity(), event.getItem(), event.getDuration())));
+        bus.addListener(EventPriority.LOWEST, (BabyEntitySpawnEvent event) -> {
+            if (!event.isCanceled() && event.getCausedByPlayer() instanceof ServerPlayer player) {
+                MythboundEvents.bred(player, event.getParentA());
+            }
+        });
+        bus.addListener((PotionBrewEvent.Post event) -> MythboundEvents.brewed(event::getItem, event.getLength()));
         bus.addListener(EventPriority.LOWEST, (LivingDamageEvent.Pre event) -> {
             if (!event.getEntity().level().isClientSide()) {
                 MythboundEvents.damaged(event.getEntity(), event.getSource(), event.getNewDamage());
             }
         });
         bus.addListener(EventPriority.LOWEST, (LivingDeathEvent event) -> {
-            if (!event.getEntity().level().isClientSide()) {
+            if (!event.isCanceled() && !event.getEntity().level().isClientSide()) {
                 MythboundEvents.entityDied(event.getEntity(), event.getSource());
             }
         });

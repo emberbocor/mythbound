@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.client;
 
+import io.github.emberbocor.mythbound.core.MythboundEvents;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterScreen;
 import io.github.emberbocor.mythbound.core.client.screen.CreationScreen;
@@ -15,6 +16,7 @@ public final class MythboundClient {
 
     public static void init() {
         ClientConfig.load();
+        MythboundEvents.clientDrawTime = player -> player == Minecraft.getInstance().player ? ClientState.drawTimeMultiplier() : 1.0;
     }
 
     public static void tick() {

@@ -7,22 +7,13 @@
   },
   "icon": "minecraft:player_head",
   "order": 0,
+  "resource": "mythbound:resolve",
   "tree": "mythbound:origin/human",
   "abilities": [
     {
-      "type": "mythbound:xp_multiplier",
-      "path": "both",
-      "multiplier": 1.1,
+      "type": "mythbound:info",
       "description": {
-        "translate": "mythbound.origin.human.ability.fast_learner"
-      }
-    },
-    {
-      "type": "mythbound:skill_points",
-      "path": "both",
-      "amount": 1,
-      "description": {
-        "translate": "mythbound.origin.human.ability.versatile"
+        "translate": "mythbound.origin.human.ability.adaptable"
       }
     }
   ],
@@ -32,11 +23,15 @@
       "count": 8
     },
     {
-      "id": "minecraft:torch",
-      "count": 16
+      "id": "minecraft:compass"
     }
   ],
   "xp_sources": [
+    {
+      "type": "mythbound:kill",
+      "entities": "#mythbound:aggressive_mobs",
+      "xp": 2
+    },
     {
       "type": "mythbound:mine_block",
       "blocks": [
@@ -58,12 +53,12 @@
       "xp": 5
     },
     {
-      "type": "mythbound:mine_block",
-      "blocks": "#minecraft:logs",
-      "xp": 1
+      "type": "mythbound:trade",
+      "xp": 3
     },
     {
-      "type": "mythbound:kill",
+      "type": "mythbound:harvest",
+      "blocks": "#minecraft:crops",
       "xp": 1
     }
   ]

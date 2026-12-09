@@ -7,6 +7,7 @@ minecraft {
     mappings channel: 'official', version: forge_minecraft_version
     runs {
         configureEach {
+            args "--mixin.config=${mod_id}.mixins.json"
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             systemProperty 'forge.logging.console.level', 'debug'
         }
@@ -28,4 +29,8 @@ repositories {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${forge_minecraft_version}-${forge_version}")
+}
+
+tasks.named('jar', Jar) {
+    manifest.attributes(['MixinConfigs': "${mod_id}.mixins.json"])
 }

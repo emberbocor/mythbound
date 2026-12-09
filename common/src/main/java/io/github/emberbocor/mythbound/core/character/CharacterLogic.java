@@ -10,7 +10,7 @@ import java.util.Set;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
-import io.github.emberbocor.mythbound.core.data.AbilityEntry;
+import io.github.emberbocor.mythbound.core.data.Evolution;
 import io.github.emberbocor.mythbound.core.data.PathDefinition;
 import io.github.emberbocor.mythbound.core.data.SkillNode;
 import io.github.emberbocor.mythbound.core.data.SkillTree;
@@ -66,8 +66,11 @@ public final class CharacterLogic {
         return Optional.ofNullable(best);
     }
 
+    /** The evolution name, or {@code Class · Specialization} for a label evolution, or the plain name. */
     public static Component displayName(PathDefinition definition, @Nullable SkillTree tree, PathProgress progress) {
-        return form(tree, progress).flatMap(SkillNode::evolution).map(evolution -> evolution.name()).orElse(definition.name());
+        return form(tree, progress).flatMap(SkillNode::evolution).map(evolution -> evolution.display() == Evolution.Display.LABEL
+                ? Component.empty().append(definition.name()).append(" · ").append(evolution.name())
+                : evolution.name()).orElse(definition.name());
     }
 
     public static Optional<Identifier> resourceId(@Nullable PathDefinition definition, @Nullable SkillTree tree, PathProgress progress) {
@@ -78,14 +81,29 @@ public final class CharacterLogic {
     }
 
     public static List<PassiveAbility> passives(@Nullable PathDefinition definition, @Nullable SkillTree tree, PathProgress progress) {
-        List<PassiveAbility> passives = new ArrayList<>();
+        return passiveEntries(definition, tree, progress).stream().map(Map.Entry::getValue).toList();
+    }
+
+    /**
+     * Active passives keyed {@code innate/<i>}, {@code weakness/<i>} or {@code <node>/<i>}: stable while the same data
+     * and nodes are active, so modifier ids built from them never stack.
+     */
+    public static List<Map.Entry<String, PassiveAbility>> passiveEntries(@Nullable PathDefinition definition, @Nullable SkillTree tree, PathProgress progress) {
+        List<Map.Entry<String, PassiveAbility>> passives = new ArrayList<>();
         if (definition == null) {
             return passives;
         }
-        definition.abilities().stream().map(AbilityEntry::ability).forEach(passives::add);
-        definition.weaknesses().stream().map(AbilityEntry::ability).forEach(passives::add);
+        for (int i = 0; i < definition.abilities().size(); i++) {
+            passives.add(Map.entry("innate/" + i, definition.abilities().get(i).ability()));
+        }
+        for (int i = 0; i < definition.weaknesses().size(); i++) {
+            passives.add(Map.entry("weakness/" + i, definition.weaknesses().get(i).ability()));
+        }
         for (String key : activeNodes(tree, progress)) {
-            passives.addAll(tree.node(key).abilities());
+            List<PassiveAbility> abilities = tree.node(key).abilities();
+            for (int i = 0; i < abilities.size(); i++) {
+                passives.add(Map.entry(key + "/" + i, abilities.get(i)));
+            }
         }
         return passives;
     }

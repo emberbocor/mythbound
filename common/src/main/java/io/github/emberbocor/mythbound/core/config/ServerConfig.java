@@ -57,6 +57,14 @@ public final class ServerConfig {
             cooldownMultiplier = 1.0
             costMultiplier = 1.0
 
+            [abilities]
+            # A player counts as in combat for this many ticks after dealing damage to or taking damage from a living entity.
+            combatTimeout = 100
+            # Who counts as an ally for abilities that affect allies:
+            # "all_players" = every other player, your tamed animals, your summons and iron golems;
+            # "team_only" = only players on your scoreboard team, plus your tamed animals and summons.
+            allyMode = "all_players"
+
             [death]
             # On death a player loses this percentage of the XP gained in the current level (never a level).
             penaltyEnabled = true
@@ -127,6 +135,8 @@ public final class ServerConfig {
         private final int[] slots = new int[2];
         public final double cooldownMultiplier;
         public final double costMultiplier;
+        public final int combatTimeout;
+        public final boolean teamOnlyAllies;
         public final boolean deathPenalty;
         private final double[] penaltyPercent = new double[2];
         public final boolean changeOriginItem;
@@ -154,6 +164,8 @@ public final class ServerConfig {
             }
             cooldownMultiplier = r.decimal("skills.cooldownMultiplier", 1, 0, 100);
             costMultiplier = r.decimal("skills.costMultiplier", 1, 0, 100);
+            combatTimeout = r.integer("abilities.combatTimeout", 100, 0, 72000);
+            teamOnlyAllies = r.choice("abilities.allyMode", "all_players", "all_players", "team_only").equals("team_only");
             deathPenalty = r.bool("death.penaltyEnabled", true);
             changeOriginItem = r.bool("items.changeOriginItem", true);
             changeClassItem = r.bool("items.changeClassItem", true);
@@ -220,6 +232,20 @@ public final class ServerConfig {
                 return number.doubleValue();
             }
             warn("{} must be a number from {} to {}, got '{}'; using {}", key, min, max, value, fallback);
+            return fallback;
+        }
+
+        String choice(String key, String fallback, String... allowed) {
+            Object value = value(key);
+            if (value == null) {
+                return fallback;
+            }
+            for (String option : allowed) {
+                if (option.equals(value)) {
+                    return option;
+                }
+            }
+            warn("{} must be one of {}, got '{}'; using {}", key, java.util.Arrays.toString(allowed), value, fallback);
             return fallback;
         }
 

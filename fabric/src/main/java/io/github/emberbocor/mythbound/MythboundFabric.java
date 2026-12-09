@@ -24,16 +24,20 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTabs;
 
 public final class MythboundFabric implements ModInitializer {
@@ -57,10 +61,31 @@ public final class MythboundFabric implements ModInitializer {
         ServerPlayerEvents.JOIN.register(MythboundEvents::playerJoined);
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> MythboundEvents.playerRespawned(newPlayer));
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> MythboundEvents.playerChangedDimension(player));
-        ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(MythboundEvents::playerTick));
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> MythboundEvents.allowDamage(entity));
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> MythboundEvents.damaged(entity, source, damage));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MythboundEvents.playerLeft(handler.player));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            server.getPlayerList().getPlayers().forEach(MythboundEvents::playerTick);
+            MythboundEvents.serverTick(server);
+        });
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> MythboundEvents.allowDamage(entity, source));
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
+            if (blocked) {
+                MythboundEvents.shieldBlocked(entity, source);
+            }
+            MythboundEvents.damaged(entity, source, damage);
+        });
+        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> MythboundEvents.allowDeath(entity));
         ServerLivingEntityEvents.AFTER_DEATH.register(MythboundEvents::entityDied);
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (!MythboundEvents.keepLoadedEntity(entity)) {
+                entity.discard();
+            }
+        });
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (player instanceof ServerPlayer serverPlayer) {
+                MythboundEvents.interactBlock(serverPlayer, hand, hit);
+            }
+            return InteractionResult.PASS;
+        });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
             harvesting = !player.isCreative() && player.hasCorrectToolForDrops(state);
             return true;

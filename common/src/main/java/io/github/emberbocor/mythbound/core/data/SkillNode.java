@@ -36,7 +36,7 @@ public record SkillNode(Component name, Component description, Identifier icon, 
             MythCodecs.KEY.listOf().optionalFieldOf("requires", List.of()).forGetter(SkillNode::requires),
             Codec.BOOL.optionalFieldOf("auto", false).forGetter(SkillNode::auto),
             MythCodecs.KEY.optionalFieldOf("exclusive_group").forGetter(SkillNode::exclusiveGroup),
-            AbilityTypes.REGISTRY.codec().listOf().optionalFieldOf("abilities", List.of()).forGetter(SkillNode::abilities),
+            AbilityTypes.PASSIVE.codec().listOf().optionalFieldOf("abilities", List.of()).forGetter(SkillNode::abilities),
             SkillDefinition.CODEC.optionalFieldOf("skill").forGetter(SkillNode::skill),
             Evolution.CODEC.optionalFieldOf("evolution").forGetter(SkillNode::evolution),
             MythCodecs.KEY.listOf().optionalFieldOf("revokes", List.of()).forGetter(SkillNode::revokes)

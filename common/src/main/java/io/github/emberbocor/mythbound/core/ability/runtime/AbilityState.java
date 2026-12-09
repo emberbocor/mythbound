@@ -1,0 +1,88 @@
+package io.github.emberbocor.mythbound.core.ability.runtime;
+
+import io.github.emberbocor.mythbound.core.api.AbilityAction;
+import io.github.emberbocor.mythbound.core.api.AbilityCondition;
+import io.github.emberbocor.mythbound.core.api.PassiveAbility;
+import io.github.emberbocor.mythbound.core.api.PathType;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import org.jetbrains.annotations.Nullable;
+
+/** Runtime ability state of one player; never saved. */
+public final class AbilityState {
+    /** Active passives with their key, rebuilt with the passives. */
+    public final List<Entry> entries = new ArrayList<>();
+    final List<ConditionalModifier> conditionalModifiers = new ArrayList<>();
+    final Set<Identifier> activeConditionalModifiers = new HashSet<>();
+    final List<ConditionalEffect> conditionalEffects = new ArrayList<>();
+    final Set<Holder<MobEffect>> activeConditionalEffects = new HashSet<>();
+    /** Game time until which a trigger ability (by key) is cooling down. */
+    public final Map<String, Long> triggerCooldowns = new HashMap<>();
+    /** Low health triggers that may fire again (health went back above their threshold). */
+    public final Map<String, Boolean> lowHealthArmed = new HashMap<>();
+    final List<TimedModifier> timedModifiers = new ArrayList<>();
+    final Map<ResourceKey<DamageType>, Long> recentDamage = new HashMap<>();
+    @Nullable
+    Imbue imbue;
+    @Nullable
+    Redirect redirect;
+    float shieldDisableSeconds;
+    long shieldBlockTick = Long.MIN_VALUE / 2;
+    boolean shieldOnCooldown;
+
+    public void addConditionalModifier(PathType path, Holder<Attribute> attribute, AttributeModifier modifier, AbilityCondition condition) {
+        conditionalModifiers.add(new ConditionalModifier(path, attribute, modifier, condition));
+    }
+
+    public void addConditionalEffect(PathType path, Holder<MobEffect> effect, int amplifier, boolean showIcon, AbilityCondition condition) {
+        conditionalEffects.add(new ConditionalEffect(path, effect, amplifier, showIcon, condition));
+    }
+
+    /** Forgets the conditional modifiers and effects; returns the effects that were applied, to be removed. */
+    public Set<Holder<MobEffect>> clearConditionals() {
+        Set<Holder<MobEffect>> applied = new HashSet<>(activeConditionalEffects);
+        conditionalModifiers.clear();
+        activeConditionalModifiers.clear();
+        conditionalEffects.clear();
+        activeConditionalEffects.clear();
+        return applied;
+    }
+
+    public void clearRuntime() {
+        triggerCooldowns.clear();
+        lowHealthArmed.clear();
+        timedModifiers.clear();
+        recentDamage.clear();
+        imbue = null;
+        redirect = null;
+    }
+
+    public record Entry(PathType path, String key, PassiveAbility ability) {
+    }
+
+    record ConditionalModifier(PathType path, Holder<Attribute> attribute, AttributeModifier modifier, AbilityCondition condition) {
+    }
+
+    record ConditionalEffect(PathType path, Holder<MobEffect> effect, int amplifier, boolean showIcon, AbilityCondition condition) {
+    }
+
+    record TimedModifier(boolean incoming, float multiplier, long until) {
+    }
+
+    record Imbue(PathType path, float multiplier, List<AbilityAction> onHit, long until, int[] hitsLeft) {
+    }
+
+    record Redirect(double radius, float fraction, long until) {
+    }
+}

@@ -9,6 +9,13 @@ import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
+import io.github.emberbocor.mythbound.core.ability.runtime.AbilityState;
+import io.github.emberbocor.mythbound.core.ability.runtime.Fx;
+import io.github.emberbocor.mythbound.core.ability.runtime.Summons;
+import io.github.emberbocor.mythbound.core.api.AbilityCondition;
+import io.github.emberbocor.mythbound.core.api.AbilityTriggers;
+import io.github.emberbocor.mythbound.core.api.Activity;
 import io.github.emberbocor.mythbound.core.api.ActiveSkill;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.api.PassiveContext;
@@ -19,7 +26,6 @@ import io.github.emberbocor.mythbound.core.api.XpSource;
 import io.github.emberbocor.mythbound.core.config.ServerConfig;
 import io.github.emberbocor.mythbound.core.data.DefinitionSet;
 import io.github.emberbocor.mythbound.core.data.Definitions;
-import io.github.emberbocor.mythbound.core.data.ParticleSpec;
 import io.github.emberbocor.mythbound.core.data.PathDefinition;
 import io.github.emberbocor.mythbound.core.data.ResourceCost;
 import io.github.emberbocor.mythbound.core.data.ResourceDefinition;
@@ -32,18 +38,16 @@ import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ScreenKind;
 import io.github.emberbocor.mythbound.core.platform.Services;
+import io.github.emberbocor.mythbound.core.xp.ActivityTracker;
 import io.github.emberbocor.mythbound.Mythbound;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -52,6 +56,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.InteractionHand;
 
 /** All server-side character rules. Every change ends with a sync to the owner. */
 public final class CharacterService {
@@ -92,7 +98,8 @@ public final class CharacterService {
 
     public static void sync(ServerPlayer player) {
         CharacterData data = get(player);
-        Services.PLATFORM.sendToPlayer(player, new CharacterPayload(data, status(data, PathType.ORIGIN), status(data, PathType.CLASS)));
+        Services.PLATFORM.sendToPlayer(player, new CharacterPayload(data, status(data, PathType.ORIGIN), status(data, PathType.CLASS),
+                StatSummary.of(player)));
         data.resourcesDirty = false;
         data.lastResourceSync = player.level().getGameTime();
     }
@@ -147,7 +154,18 @@ public final class CharacterService {
 
     /** After respawn or a dimension change: the entity may be new, so passives are applied again. */
     public static void onRespawn(ServerPlayer player) {
+        get(player).abilities.clearRuntime();
         refresh(player, get(player));
+    }
+
+    /** Dimension change: summons stay behind (they are removed), passives are applied again. */
+    public static void onChangedDimension(ServerPlayer player) {
+        Summons.removeAll(player);
+        onRespawn(player);
+    }
+
+    public static void onLeave(ServerPlayer player) {
+        Summons.removeAll(player);
     }
 
     public static void onDefinitionsReloaded(ServerPlayer player) {
@@ -224,12 +242,14 @@ public final class CharacterService {
         Services.PLATFORM.sendToPlayer(player, new OpenScreenPayload(ScreenKind.CREATE));
     }
 
-    /** Respec: every node except evolution nodes is removed, its points come back, slots are emptied. */
+    /**
+     * Respec: every node is removed (evolution and specialization choices too), all points come back, slots are
+     * emptied; staged {@code auto} nodes come back by themselves.
+     */
     public static void respec(ServerPlayer player, PathType path) {
         CharacterData data = get(player);
-        SkillTree tree = tree(data, path);
         PathProgress progress = data.path(path);
-        progress.nodes().removeIf(key -> tree == null || tree.node(key) == null || tree.node(key).evolution().isEmpty());
+        progress.nodes().clear();
         progress.clearSlots();
         refresh(player, data);
     }
@@ -425,22 +445,37 @@ public final class CharacterService {
         if (cooldown > 0) {
             data.cooldowns().put(cooldownKey, cooldown);
         }
-        for (ParticleSpec particle : skill.particles()) {
-            if (BuiltInRegistries.PARTICLE_TYPE.getValue(particle.type()) instanceof SimpleParticleType type) {
-                level.sendParticles(type, player.getX(), player.getY() + 1.0, player.getZ(), particle.count(),
-                        particle.spread(), particle.spread(), particle.spread(), particle.speed());
-            }
-        }
-        skill.sound().ifPresent(sound -> level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                BuiltInRegistries.SOUND_EVENT.getValue(sound) != null ? BuiltInRegistries.SOUND_EVENT.getValue(sound)
-                        : SoundEvent.createVariableRangeEvent(sound), SoundSource.PLAYERS, 1.0F, 1.0F));
+        Fx.particles(level, skill.particles(), player.getX(), player.getY() + 1.0, player.getZ());
+        skill.sound().ifPresent(sound -> Fx.sound(level, sound, player.position(), 1.0F, 1.0F));
         syncResources(player, data);
-        PathDefinition definition = definition(data, path);
-        int xp = 0;
-        for (XpSource source : definition.xpSources()) {
-            xp += source.onSkillUsed(player, path);
+        AbilityRuntime.fire(player, AbilityTriggers.ON_SKILL_USE, null, null, 0);
+        if (earnsXp(player)) {
+            PathDefinition definition = definition(data, path);
+            int xp = 0;
+            for (XpSource source : definition.xpSources()) {
+                xp += source.onSkillUsed(player, path);
+            }
+            addXp(player, path, xp, true);
         }
-        addXp(player, path, xp, true);
+    }
+
+    /** XP sources never give XP in creative or spectator. */
+    private static boolean earnsXp(ServerPlayer player) {
+        return !player.isCreative() && !player.isSpectator();
+    }
+
+    public static void reduceCooldown(ServerPlayer player, PathType path, String node, int ticks) {
+        CharacterData data = get(player);
+        String key = CharacterData.cooldownKey(path, node);
+        Integer left = data.cooldowns().get(key);
+        if (left != null) {
+            if (left <= ticks) {
+                data.cooldowns().remove(key);
+            } else {
+                data.cooldowns().put(key, left - ticks);
+            }
+            data.resourcesDirty = true;
+        }
     }
 
     /** The path whose current resource bar is {@code resource}, preferring {@code preferred}. */
@@ -489,6 +524,33 @@ public final class CharacterService {
         }
     }
 
+    public static float resourceFraction(ServerPlayer player, PathType path) {
+        PathProgress progress = get(player).path(path);
+        ResourceDefinition resource = progress.resourceId().map(defs().resources()::get).orElse(null);
+        return resource == null ? -1 : progress.resource() / resource.max();
+    }
+
+    public static void addResource(ServerPlayer player, PathType path, float amount) {
+        CharacterData data = get(player);
+        PathProgress progress = data.path(path);
+        ResourceDefinition resource = progress.resourceId().map(defs().resources()::get).orElse(null);
+        if (resource != null) {
+            setResource(data, progress, resource, progress.resource() + amount);
+        }
+    }
+
+    public static double drawTimeMultiplier(ServerPlayer player) {
+        double multiplier = 1;
+        for (AbilityState.Entry entry : get(player).abilities.entries) {
+            multiplier *= entry.ability().drawTimeMultiplier();
+        }
+        return multiplier;
+    }
+
+    public static boolean inCombat(ServerPlayer player) {
+        return player.level().getGameTime() - get(player).lastCombatTick < config().combatTimeout;
+    }
+
     private static void setResource(CharacterData data, PathProgress progress, ResourceDefinition resource, float value) {
         float clamped = Math.max(0, Math.min(resource.max(), value));
         if (clamped != progress.resource()) {
@@ -528,9 +590,11 @@ public final class CharacterService {
             setResource(data, progress, resource, value);
         }
         fire(player, data, new ResourceEvent(ResourceEvent.Kind.TICK, player, 1, null));
+        AbilityRuntime.tick(player);
+        ActivityTracker.tick(player, data.activity);
         for (PathType path : PathType.values()) {
             PathDefinition definition = definition(data, path);
-            if (definition != null) {
+            if (definition != null && earnsXp(player)) {
                 int xp = 0;
                 for (XpSource source : definition.xpSources()) {
                     xp += source.onTick(player, time);
@@ -550,55 +614,96 @@ public final class CharacterService {
 
     // Game events
 
-    public static void onDealDamage(ServerPlayer player, Entity target, float amount) {
+    /** Combat state only counts damage between living entities. */
+    public static void onDealDamage(ServerPlayer player, Entity target, DamageSource source, float amount) {
         CharacterData data = get(player);
         if (data.created()) {
-            data.lastCombatTick = player.level().getGameTime();
+            if (target instanceof LivingEntity) {
+                data.lastCombatTick = player.level().getGameTime();
+            }
             fire(player, data, new ResourceEvent(ResourceEvent.Kind.DEAL_DAMAGE, player, amount, target));
+            AbilityRuntime.fire(player, AbilityTriggers.ON_HIT, target, source, amount);
+            Summons.ownerFought(player, target);
         }
     }
 
-    public static void onTakeDamage(ServerPlayer player, @Nullable Entity attacker, float amount) {
+    public static void onTakeDamage(ServerPlayer player, @Nullable Entity attacker, DamageSource source, float amount) {
         CharacterData data = get(player);
         if (data.created()) {
-            data.lastCombatTick = player.level().getGameTime();
+            if (attacker instanceof LivingEntity) {
+                data.lastCombatTick = player.level().getGameTime();
+                Summons.ownerFought(player, attacker);
+            }
             fire(player, data, new ResourceEvent(ResourceEvent.Kind.TAKE_DAMAGE, player, amount, attacker));
+            AbilityRuntime.fire(player, AbilityTriggers.ON_HURT, attacker, source, amount);
         }
     }
 
-    public static void onKill(ServerPlayer player, LivingEntity victim) {
+    public static void onShieldBlock(ServerPlayer player, DamageSource source) {
+        if (get(player).created()) {
+            AbilityRuntime.shieldBlocked(player, source);
+            onActivity(player, Activity.of(Activity.Kind.SHIELD_BLOCK));
+        }
+    }
+
+    public static void onKill(ServerPlayer player, LivingEntity victim, DamageSource source) {
         CharacterData data = get(player);
         if (!data.created()) {
             return;
         }
         fire(player, data, new ResourceEvent(ResourceEvent.Kind.KILL, player, 1, victim));
-        awardKillXp(player, data, victim, 1);
+        AbilityRuntime.fire(player, AbilityTriggers.ON_KILL, victim, source, 0);
+        awardKillXp(player, data, victim, source, 1);
     }
 
     /** A summon of {@code owner} killed {@code victim}: the owner's kill XP times {@code multiplier}. */
-    public static void onSummonKill(ServerPlayer owner, LivingEntity victim, double multiplier) {
+    public static void onSummonKill(ServerPlayer owner, LivingEntity victim, DamageSource source, double multiplier) {
         CharacterData data = get(owner);
         if (data.created()) {
-            awardKillXp(owner, data, victim, multiplier);
+            awardKillXp(owner, data, victim, source, multiplier);
         }
     }
 
-    private static void awardKillXp(ServerPlayer player, CharacterData data, LivingEntity victim, double multiplier) {
+    private static void awardKillXp(ServerPlayer player, CharacterData data, LivingEntity victim, DamageSource damage, double multiplier) {
+        if (!earnsXp(player)) {
+            return;
+        }
         for (PathType path : PathType.values()) {
             PathDefinition definition = definition(data, path);
             if (definition != null) {
                 int xp = 0;
                 for (XpSource source : definition.xpSources()) {
-                    xp += source.onKill(player, victim);
+                    xp += source.onKill(player, victim, damage);
                 }
                 addXp(player, path, Math.round(xp * multiplier), true);
             }
         }
     }
 
+    public static void onActivity(ServerPlayer player, Activity activity) {
+        CharacterData data = get(player);
+        if (!data.created() || !earnsXp(player)) {
+            return;
+        }
+        for (PathType path : PathType.values()) {
+            PathDefinition definition = definition(data, path);
+            if (definition != null) {
+                int xp = 0;
+                for (XpSource source : definition.xpSources()) {
+                    xp += source.onActivity(player, activity);
+                }
+                addXp(player, path, xp, true);
+            }
+        }
+    }
+
+    public static void onInteractBlock(ServerPlayer player, InteractionHand hand, BlockHitResult hit) {
+        ActivityTracker.interactBlock(player, get(player).activity, hand, hit);
+    }
+
     public static void onBlockBroken(ServerPlayer player, BlockState state) {
         CharacterData data = get(player);
-        if (!data.created()) {
+        if (!data.created() || !earnsXp(player)) {
             return;
         }
         for (PathType path : PathType.values()) {
@@ -623,13 +728,21 @@ public final class CharacterService {
             }
         }
         data.appliedModifiers.clear();
+        AbilityState state = data.abilities;
+        for (Holder<MobEffect> effect : state.clearConditionals()) {
+            player.removeEffect(effect);
+        }
+        state.entries.clear();
         List<CharacterData.AppliedEffect> oldEffects = new ArrayList<>(data.appliedEffects);
         data.appliedEffects.clear();
         if (data.created()) {
             for (PathType path : PathType.values()) {
                 Collector collector = new Collector(player, path, data);
-                for (PassiveAbility passive : CharacterLogic.passives(definition(data, path), tree(data, path), data.path(path))) {
-                    passive.collect(collector);
+                for (Map.Entry<String, PassiveAbility> entry : CharacterLogic.passiveEntries(definition(data, path), tree(data, path), data.path(path))) {
+                    state.entries.add(new AbilityState.Entry(path, entry.getKey(), entry.getValue()));
+                    collector.key = entry.getKey();
+                    collector.index = 0;
+                    entry.getValue().collect(collector);
                 }
             }
         }
@@ -641,15 +754,15 @@ public final class CharacterService {
         for (CharacterData.AppliedEffect effect : data.appliedEffects) {
             player.addEffect(new MobEffectInstance(effect.effect(), EFFECT_DURATION, effect.amplifier(), true, effect.showIcon(), effect.showIcon()));
         }
-        if (player.getHealth() > player.getMaxHealth()) {
-            player.setHealth(player.getMaxHealth());
-        }
+        AbilityRuntime.refreshConditionals(player);
     }
 
+    /** Modifier ids are {@code mythbound:<path>/<passive key>/<n>}: one id per modifier of one passive, never stacked. */
     private static final class Collector implements PassiveContext {
         private final ServerPlayer player;
         private final PathType path;
         private final CharacterData data;
+        private String key = "";
         private int index;
 
         Collector(ServerPlayer player, PathType path, CharacterData data) {
@@ -669,18 +782,27 @@ public final class CharacterService {
         }
 
         @Override
-        public void attribute(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
+        public void attribute(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation, Optional<AbilityCondition> condition) {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance == null) {
                 return;
             }
-            Identifier id = Mythbound.id("passive/" + path.getSerializedName() + "/" + index++);
-            instance.addTransientModifier(new AttributeModifier(id, amount, operation));
+            Identifier id = Mythbound.id(path.getSerializedName() + "/" + key + "/" + index++);
+            AttributeModifier modifier = new AttributeModifier(id, amount, operation);
+            if (condition.isPresent()) {
+                data.abilities.addConditionalModifier(path, attribute, modifier, condition.get());
+            } else {
+                instance.addTransientModifier(modifier);
+            }
             data.appliedModifiers.add(new CharacterData.AppliedModifier(attribute, id));
         }
 
         @Override
-        public void effect(Holder<MobEffect> effect, int amplifier, boolean showIcon) {
+        public void effect(Holder<MobEffect> effect, int amplifier, boolean showIcon, Optional<AbilityCondition> condition) {
+            if (condition.isPresent()) {
+                data.abilities.addConditionalEffect(path, effect, amplifier, showIcon, condition.get());
+                return;
+            }
             data.appliedEffects.removeIf(e -> e.effect().equals(effect) && e.amplifier() <= amplifier);
             if (data.appliedEffects.stream().noneMatch(e -> e.effect().equals(effect))) {
                 data.appliedEffects.add(new CharacterData.AppliedEffect(effect, amplifier, showIcon));
