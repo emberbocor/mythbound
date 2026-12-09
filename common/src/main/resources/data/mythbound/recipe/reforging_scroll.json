@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:diamond",
+    "minecraft:iron_ingot",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "mythbound:reforging_scroll"
+  }
+}

@@ -1,0 +1,99 @@
+package io.github.emberbocor.mythbound.core.character;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import io.github.emberbocor.mythbound.core.api.PathType;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+
+/** The character of one player: stored by each loader's player data storage with {@link #CODEC}. */
+public final class CharacterData {
+    public static final Codec<CharacterData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.BOOL.optionalFieldOf("created", false).forGetter(c -> c.created),
+            PathProgress.CODEC.optionalFieldOf("origin").forGetter(c -> java.util.Optional.of(c.origin)),
+            PathProgress.CODEC.optionalFieldOf("class").forGetter(c -> java.util.Optional.of(c.clazz)),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("cooldowns", Map.of()).forGetter(c -> Map.copyOf(c.cooldowns))
+    ).apply(instance, (created, origin, clazz, cooldowns) -> new CharacterData(created,
+            origin.orElseGet(PathProgress::new), clazz.orElseGet(PathProgress::new), cooldowns)));
+
+    private boolean created;
+    private final PathProgress origin;
+    private final PathProgress clazz;
+    private final Map<String, Integer> cooldowns;
+
+    // Runtime state, not saved.
+    final List<AppliedModifier> appliedModifiers = new ArrayList<>();
+    final List<AppliedEffect> appliedEffects = new ArrayList<>();
+    long lastCombatTick = Long.MIN_VALUE / 2;
+    boolean resourcesDirty = true;
+    long lastResourceSync;
+
+    public CharacterData() {
+        this(false, new PathProgress(), new PathProgress(), Map.of());
+    }
+
+    private CharacterData(boolean created, PathProgress origin, PathProgress clazz, Map<String, Integer> cooldowns) {
+        this.created = created;
+        this.origin = origin;
+        this.clazz = clazz;
+        this.cooldowns = new HashMap<>(cooldowns);
+    }
+
+    public boolean created() {
+        return created;
+    }
+
+    public void setCreated(boolean created) {
+        this.created = created;
+    }
+
+    public PathProgress path(PathType type) {
+        return type == PathType.ORIGIN ? origin : clazz;
+    }
+
+    /** Remaining cooldown ticks by {@code "<path>:<node>"}. */
+    public Map<String, Integer> cooldowns() {
+        return cooldowns;
+    }
+
+    public static String cooldownKey(PathType path, String node) {
+        return path.getSerializedName() + ":" + node;
+    }
+
+    /** Copies the saved state of {@code other} into this one (player clone). */
+    public void copyFrom(CharacterData other) {
+        CharacterData copy = CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,
+                CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, other).getOrThrow()).getOrThrow();
+        this.created = copy.created;
+        for (PathType type : PathType.values()) {
+            PathProgress target = path(type);
+            PathProgress source = copy.path(type);
+            target.reset(source.id());
+            target.setLevel(source.level());
+            target.setXp(source.xp());
+            target.nodes().addAll(source.nodes());
+            for (int i = 0; i < PathProgress.MAX_SLOTS; i++) {
+                target.setSlot(i, source.slot(i));
+            }
+            target.setBonusPoints(source.bonusPoints());
+            target.setResource(source.resource());
+            target.setResourceId(source.resourceId());
+        }
+        this.cooldowns.clear();
+        this.cooldowns.putAll(copy.cooldowns);
+    }
+
+    record AppliedModifier(Holder<Attribute> attribute, Identifier id) {
+    }
+
+    record AppliedEffect(Holder<MobEffect> effect, int amplifier, boolean showIcon) {
+    }
+}

@@ -1,0 +1,80 @@
+package io.github.emberbocor.mythbound.platform;
+
+import io.github.emberbocor.mythbound.Mythbound;
+import io.github.emberbocor.mythbound.core.client.ClientPayloadHandler;
+import io.github.emberbocor.mythbound.core.network.ChangeChoicePayload;
+import io.github.emberbocor.mythbound.core.network.CharacterPayload;
+import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
+import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
+import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
+import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
+import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
+import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
+import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.Channel;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.PacketDistributor;
+
+public final class ForgeNetwork {
+    private static final int PROTOCOL_VERSION = 1;
+
+    private static Channel<CustomPacketPayload> channel;
+
+    private ForgeNetwork() {
+    }
+
+    public static void register() {
+        channel = ChannelBuilder.named(Mythbound.id("main"))
+                .networkProtocolVersion(PROTOCOL_VERSION)
+                .payloadChannel()
+                .play()
+                .clientbound()
+                .addMain(DefinitionsPayload.TYPE, DefinitionsPayload.STREAM_CODEC, (payload, context) -> ClientPayloadHandler.handle(payload))
+                .addMain(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
+                .addMain(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
+                .addMain(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
+                .serverbound()
+                .addMain(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC.cast(), (payload, context) -> {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .addMain(UnlockNodePayload.TYPE, UnlockNodePayload.STREAM_CODEC.cast(), (payload, context) -> {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .addMain(SetSlotPayload.TYPE, SetSlotPayload.STREAM_CODEC.cast(), (payload, context) -> {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .addMain(UseSkillPayload.TYPE, UseSkillPayload.STREAM_CODEC.cast(), (payload, context) -> {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .addMain(ChangeChoicePayload.TYPE, ChangeChoicePayload.STREAM_CODEC.cast(), (payload, context) -> {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .build();
+    }
+
+    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        channel.send(payload, PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendToServer(CustomPacketPayload payload) {
+        channel.send(payload, PacketDistributor.SERVER.noArg());
+    }
+}

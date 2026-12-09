@@ -1,9 +1,26 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'Fabric'
+                    url = uri('https://maven.fabricmc.net')
+                }
+            }
+            filter {
+                includeGroupAndSubgroups('net.fabricmc')
+            }
+        }
     }
 }
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+rootProject.name = 'mythbound'
+include('common')
+include('neoforge')
+include('fabric')
+include('forge')

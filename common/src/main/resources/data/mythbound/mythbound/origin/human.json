@@ -1,0 +1,64 @@
+{
+  "name": {
+    "translate": "mythbound.origin.human"
+  },
+  "description": {
+    "translate": "mythbound.origin.human.description"
+  },
+  "icon": "minecraft:player_head",
+  "order": 0,
+  "tree": "mythbound:origin/human",
+  "abilities": [
+    {
+      "type": "mythbound:xp_multiplier",
+      "path": "both",
+      "multiplier": 1.1,
+      "description": {
+        "translate": "mythbound.origin.human.ability.fast_learner"
+      }
+    },
+    {
+      "type": "mythbound:skill_points",
+      "path": "both",
+      "amount": 1,
+      "description": {
+        "translate": "mythbound.origin.human.ability.versatile"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:bread",
+      "count": 8
+    },
+    {
+      "id": "minecraft:torch",
+      "count": 16
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:mine_block",
+      "blocks": [
+        "#minecraft:coal_ores",
+        "#minecraft:copper_ores",
+        "#minecraft:iron_ores",
+        "#minecraft:gold_ores",
+        "#minecraft:redstone_ores",
+        "#minecraft:lapis_ores",
+        "#minecraft:diamond_ores",
+        "#minecraft:emerald_ores"
+      ],
+      "xp": 2
+    },
+    {
+      "type": "mythbound:mine_block",
+      "blocks": "#minecraft:logs",
+      "xp": 1
+    },
+    {
+      "type": "mythbound:kill_entity",
+      "xp": 1
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": {
+    "translate": "mythbound.resource.rage"
+  },
+  "color": "#C0392B",
+  "max": 100,
+  "start": 0,
+  "combat_timeout": 100,
+  "gain": [
+    {
+      "on": "mythbound:deal_damage",
+      "amount": 4,
+      "per_damage": 1
+    },
+    {
+      "on": "mythbound:take_damage",
+      "amount": 2,
+      "per_damage": 1
+    }
+  ],
+  "regen": [
+    {
+      "amount": -2,
+      "interval": 20,
+      "when": "mythbound:out_of_combat"
+    }
+  ]
+}

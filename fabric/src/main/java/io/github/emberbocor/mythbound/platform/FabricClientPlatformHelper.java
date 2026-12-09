@@ -1,0 +1,12 @@
+package io.github.emberbocor.mythbound.platform;
+
+import io.github.emberbocor.mythbound.core.platform.ClientPlatformHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+public final class FabricClientPlatformHelper implements ClientPlatformHelper {
+    @Override
+    public void sendToServer(CustomPacketPayload payload) {
+        ClientPlayNetworking.send(payload);
+    }
+}

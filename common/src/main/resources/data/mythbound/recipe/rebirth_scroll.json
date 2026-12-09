@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:ender_eye"
+  ],
+  "result": {
+    "id": "mythbound:rebirth_scroll"
+  }
+}

@@ -1,0 +1,16 @@
+package io.github.emberbocor.mythbound.core.api;
+
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.resources.Identifier;
+
+public final class XpSourceTypes {
+    public static final TypeRegistry<XpSource> REGISTRY = new TypeRegistry<>("XP source", "type", XpSource::codec);
+
+    private XpSourceTypes() {
+    }
+
+    public static void register(Identifier id, MapCodec<? extends XpSource> codec) {
+        REGISTRY.register(id, codec);
+    }
+}

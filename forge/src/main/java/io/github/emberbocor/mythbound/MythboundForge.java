@@ -1,0 +1,107 @@
+package io.github.emberbocor.mythbound;
+
+import io.github.emberbocor.mythbound.core.MythboundCore;
+import io.github.emberbocor.mythbound.core.MythboundEvents;
+import io.github.emberbocor.mythbound.core.command.MythboundCommand;
+import io.github.emberbocor.mythbound.core.data.DefinitionLoader;
+import io.github.emberbocor.mythbound.core.item.MythboundItems;
+import io.github.emberbocor.mythbound.platform.ForgeCharacter;
+import io.github.emberbocor.mythbound.platform.ForgeNetwork;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.registries.RegisterEvent;
+
+@Mod(Mythbound.MODID)
+public final class MythboundForge {
+    public MythboundForge(FMLJavaModLoadingContext context) {
+        MythboundCore.init();
+        RegisterEvent.getBus(context.getModBusGroup()).addListener(MythboundForge::register);
+        BuildCreativeModeTabContentsEvent.BUS.addListener(MythboundForge::buildCreativeContents);
+        ForgeNetwork.register();
+        AttachCapabilitiesEvent.Entities.BUS.addListener(event -> {
+            if (event.getObject() instanceof Player) {
+                event.addCapability(ForgeCharacter.ID, new ForgeCharacter.Provider());
+            }
+        });
+        PlayerEvent.Clone.BUS.addListener(event -> {
+            event.getOriginal().reviveCaps();
+            ForgeCharacter.get(event.getEntity()).copyFrom(ForgeCharacter.get(event.getOriginal()));
+            event.getOriginal().invalidateCaps();
+        });
+        ServerAboutToStartEvent.BUS.addListener(event -> MythboundEvents.serverStarting(event.getServer()));
+        ServerStoppedEvent.BUS.addListener(event -> MythboundEvents.serverStopped());
+        AddReloadListenerEvent.BUS.addListener(event -> {
+            var registries = event.getRegistries();
+            event.addListener(new DefinitionLoader(state -> registries));
+        });
+        RegisterCommandsEvent.BUS.addListener(event -> MythboundCommand.register(event.getDispatcher()));
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerJoined(player);
+            }
+        });
+        PlayerEvent.PlayerRespawnEvent.BUS.addListener(event -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerRespawned(player);
+            }
+        });
+        PlayerEvent.PlayerChangedDimensionEvent.BUS.addListener(event -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerChangedDimension(player);
+            }
+        });
+        TickEvent.PlayerTickEvent.Post.BUS.addListener(event -> {
+            if (event.player() instanceof ServerPlayer player) {
+                MythboundEvents.playerTick(player);
+            }
+        });
+        LivingAttackEvent.BUS.addListener(event -> !event.getEntity().level().isClientSide() && !MythboundEvents.allowDamage(event.getEntity()));
+        LivingDamageEvent.BUS.addListener((event, cancelled) -> {
+            if (!cancelled && !event.getEntity().level().isClientSide()) {
+                MythboundEvents.damaged(event.getEntity(), event.getSource(), event.getAmount());
+            }
+        });
+        LivingDeathEvent.BUS.addListener((event, cancelled) -> {
+            if (!cancelled && !event.getEntity().level().isClientSide()) {
+                MythboundEvents.entityDied(event.getEntity(), event.getSource());
+            }
+        });
+        BlockEvent.BreakEvent.BUS.addListener((event, cancelled) -> {
+            if (!cancelled && event.getPlayer() instanceof ServerPlayer player) {
+                MythboundEvents.blockBroken(player, event.getState());
+            }
+        });
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            MythboundForgeClient.register();
+        }
+    }
+
+    private static void register(RegisterEvent event) {
+        event.register(Registries.ITEM, helper -> MythboundItems.register(helper::register));
+    }
+
+    private static void buildCreativeContents(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+            MythboundItems.ALL.forEach(id -> event.accept(() -> BuiltInRegistries.ITEM.getValue(id)));
+        }
+    }
+}

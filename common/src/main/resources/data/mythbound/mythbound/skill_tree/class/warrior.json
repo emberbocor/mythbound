@@ -1,0 +1,197 @@
+{
+  "nodes": {
+    "battle_hardened": {
+      "name": {
+        "translate": "mythbound.node.warrior.battle_hardened"
+      },
+      "description": {
+        "translate": "mythbound.node.warrior.battle_hardened.description"
+      },
+      "icon": "minecraft:iron_chestplate",
+      "position": [
+        0,
+        0
+      ],
+      "level": 1,
+      "cost": 1,
+      "abilities": [
+        {
+          "type": "mythbound:attribute",
+          "attribute": "minecraft:max_health",
+          "amount": 2,
+          "operation": "add_value"
+        }
+      ]
+    },
+    "charge": {
+      "name": {
+        "translate": "mythbound.node.warrior.charge"
+      },
+      "description": {
+        "translate": "mythbound.node.warrior.charge.description"
+      },
+      "icon": "minecraft:iron_sword",
+      "position": [
+        -1,
+        1
+      ],
+      "level": 2,
+      "cost": 1,
+      "requires": [
+        "battle_hardened"
+      ],
+      "skill": {
+        "type": "mythbound:dash",
+        "strength": 1.6,
+        "lift": 0.25,
+        "damage": 4,
+        "knockback": 0.8,
+        "reach": 4,
+        "cooldown": 160,
+        "cost": {
+          "resource": "mythbound:rage",
+          "amount": 25
+        },
+        "particles": [
+          {
+            "type": "minecraft:sweep_attack",
+            "count": 6,
+            "spread": 0.6
+          },
+          {
+            "type": "minecraft:cloud",
+            "count": 12,
+            "spread": 0.4,
+            "speed": 0.05
+          }
+        ],
+        "sound": "minecraft:entity.player.attack.sweep"
+      }
+    },
+    "battle_shout": {
+      "name": {
+        "translate": "mythbound.node.warrior.battle_shout"
+      },
+      "description": {
+        "translate": "mythbound.node.warrior.battle_shout.description"
+      },
+      "icon": "minecraft:goat_horn",
+      "position": [
+        1,
+        1
+      ],
+      "level": 4,
+      "cost": 1,
+      "requires": [
+        "battle_hardened"
+      ],
+      "skill": {
+        "type": "mythbound:area_effect",
+        "radius": 8,
+        "target": "allies",
+        "effects": [
+          {
+            "effect": "minecraft:strength",
+            "duration": 200
+          },
+          {
+            "effect": "minecraft:speed",
+            "duration": 200
+          }
+        ],
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:rage",
+          "amount": 40
+        },
+        "particles": [
+          {
+            "type": "minecraft:angry_villager",
+            "count": 15,
+            "spread": 1.5
+          }
+        ],
+        "sound": "minecraft:entity.ravager.roar"
+      }
+    },
+    "fury": {
+      "name": {
+        "translate": "mythbound.node.warrior.fury"
+      },
+      "description": {
+        "translate": "mythbound.node.warrior.fury.description"
+      },
+      "icon": "minecraft:blaze_powder",
+      "position": [
+        -1,
+        2
+      ],
+      "level": 6,
+      "cost": 1,
+      "requires": [
+        "charge"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute",
+          "attribute": "minecraft:attack_damage",
+          "amount": 1,
+          "operation": "add_value"
+        }
+      ]
+    },
+    "iron_skin": {
+      "name": {
+        "translate": "mythbound.node.warrior.iron_skin"
+      },
+      "description": {
+        "translate": "mythbound.node.warrior.iron_skin.description"
+      },
+      "icon": "minecraft:iron_ingot",
+      "position": [
+        1,
+        2
+      ],
+      "level": 8,
+      "cost": 2,
+      "requires": [
+        "battle_shout"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute",
+          "attribute": "minecraft:armor",
+          "amount": 2,
+          "operation": "add_value"
+        }
+      ]
+    },
+    "relentless": {
+      "name": {
+        "translate": "mythbound.node.warrior.relentless"
+      },
+      "description": {
+        "translate": "mythbound.node.warrior.relentless.description"
+      },
+      "icon": "minecraft:golden_sword",
+      "position": [
+        0,
+        3
+      ],
+      "level": 12,
+      "cost": 2,
+      "requires": [
+        "fury",
+        "iron_skin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute",
+          "attribute": "minecraft:attack_speed",
+          "amount": 0.1,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    }
+  }
+}

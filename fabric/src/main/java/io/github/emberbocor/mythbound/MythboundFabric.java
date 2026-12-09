@@ -1,0 +1,85 @@
+package io.github.emberbocor.mythbound;
+
+import io.github.emberbocor.mythbound.core.MythboundCore;
+import io.github.emberbocor.mythbound.core.MythboundEvents;
+import io.github.emberbocor.mythbound.core.character.CharacterData;
+import io.github.emberbocor.mythbound.core.command.MythboundCommand;
+import io.github.emberbocor.mythbound.core.data.DefinitionLoader;
+import io.github.emberbocor.mythbound.core.item.MythboundItems;
+import io.github.emberbocor.mythbound.core.network.ChangeChoicePayload;
+import io.github.emberbocor.mythbound.core.network.CharacterPayload;
+import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
+import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
+import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
+import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
+import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
+import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
+import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.item.CreativeModeTabs;
+
+public final class MythboundFabric implements ModInitializer {
+    public static final AttachmentType<CharacterData> CHARACTER = AttachmentRegistry.create(Mythbound.id("character"),
+            builder -> builder.persistent(CharacterData.CODEC).copyOnDeath().initializer(CharacterData::new));
+
+    @Override
+    public void onInitialize() {
+        MythboundCore.init();
+        MythboundItems.register((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+                .register(output -> MythboundItems.ALL.forEach(id -> output.accept(BuiltInRegistries.ITEM.getValue(id))));
+        registerPayloads();
+        ServerLifecycleEvents.SERVER_STARTING.register(MythboundEvents::serverStarting);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> MythboundEvents.serverStopped());
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(DefinitionLoader.ID,
+                new DefinitionLoader(state -> state.get(ResourceLoader.REGISTRY_LOOKUP_KEY)));
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> MythboundCommand.register(dispatcher));
+        ServerPlayerEvents.JOIN.register(MythboundEvents::playerJoined);
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> MythboundEvents.playerRespawned(newPlayer));
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> MythboundEvents.playerChangedDimension(player));
+        ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(MythboundEvents::playerTick));
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> MythboundEvents.allowDamage(entity));
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> MythboundEvents.damaged(entity, source, damage));
+        ServerLivingEntityEvents.AFTER_DEATH.register(MythboundEvents::entityDied);
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (player instanceof ServerPlayer serverPlayer) {
+                MythboundEvents.blockBroken(serverPlayer, state);
+            }
+        });
+    }
+
+    private static void registerPayloads() {
+        PayloadTypeRegistry.clientboundPlay().register(DefinitionsPayload.TYPE, DefinitionsPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.serverboundPlay().register(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.serverboundPlay().register(UnlockNodePayload.TYPE, UnlockNodePayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.serverboundPlay().register(UseSkillPayload.TYPE, UseSkillPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.serverboundPlay().register(ChangeChoicePayload.TYPE, ChangeChoicePayload.STREAM_CODEC.cast());
+        ServerPlayNetworking.registerGlobalReceiver(CreateCharacterPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(UnlockNodePayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(SetSlotPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(UseSkillPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(ChangeChoicePayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
+    }
+}

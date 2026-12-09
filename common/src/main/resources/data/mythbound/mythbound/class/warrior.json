@@ -1,0 +1,57 @@
+{
+  "name": {
+    "translate": "mythbound.class.warrior"
+  },
+  "description": {
+    "translate": "mythbound.class.warrior.description"
+  },
+  "icon": "minecraft:iron_sword",
+  "order": 0,
+  "resource": "mythbound:rage",
+  "tree": "mythbound:class/warrior",
+  "abilities": [
+    {
+      "type": "mythbound:attribute",
+      "attribute": "minecraft:attack_damage",
+      "amount": 1,
+      "operation": "add_value",
+      "description": {
+        "translate": "mythbound.class.warrior.ability.strong"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:attribute",
+      "attribute": "minecraft:movement_speed",
+      "amount": -0.05,
+      "operation": "add_multiplied_total",
+      "description": {
+        "translate": "mythbound.class.warrior.weakness.heavy"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:shield"
+    },
+    {
+      "id": "minecraft:cooked_beef",
+      "count": 8
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:kill_entity",
+      "xp": 2,
+      "xp_per_health": 0.2
+    },
+    {
+      "type": "mythbound:use_skill",
+      "xp": 3
+    }
+  ]
+}

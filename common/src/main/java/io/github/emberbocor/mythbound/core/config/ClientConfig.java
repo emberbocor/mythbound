@@ -1,0 +1,129 @@
+package io.github.emberbocor.mythbound.core.config;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+
+import io.github.emberbocor.mythbound.Mythbound;
+import io.github.emberbocor.mythbound.core.platform.Services;
+import net.minecraft.util.GsonHelper;
+
+/** {@code config/mythbound-client.json}: HUD placement. Read when the client starts. */
+public final class ClientConfig {
+    private static final String FILE_NAME = Mythbound.MODID + "-client.json";
+
+    public enum Anchor {
+        HOTBAR_RIGHT, HOTBAR_LEFT, BOTTOM_LEFT, BOTTOM_RIGHT, TOP_LEFT, TOP_RIGHT
+    }
+
+    private static boolean hudEnabled = true;
+    private static Anchor hudAnchor = Anchor.HOTBAR_RIGHT;
+    private static int hudOffsetX;
+    private static int hudOffsetY;
+    private static boolean showKeyLabels = true;
+    private static boolean showResourceNumbers = true;
+
+    private ClientConfig() {
+    }
+
+    public static void load() {
+        Path file = Services.PLATFORM.configDirectory().resolve(FILE_NAME);
+        if (!Files.exists(file)) {
+            write(file);
+            return;
+        }
+        try {
+            JsonObject json = GsonHelper.parse(Files.readString(file, StandardCharsets.UTF_8));
+            hudEnabled = bool(json, "hudEnabled", true, file);
+            hudAnchor = anchor(json, file);
+            hudOffsetX = integer(json, "hudOffsetX", file);
+            hudOffsetY = integer(json, "hudOffsetY", file);
+            showKeyLabels = bool(json, "showKeyLabels", true, file);
+            showResourceNumbers = bool(json, "showResourceNumbers", true, file);
+        } catch (IOException | RuntimeException e) {
+            Mythbound.LOGGER.warn("Could not read {}, using defaults: {}", file, e.getMessage());
+        }
+    }
+
+    private static void write(Path file) {
+        String json = String.format(Locale.ROOT, """
+                {
+                  "hudEnabled": %s,
+                  "hudAnchor": "%s",
+                  "hudOffsetX": %d,
+                  "hudOffsetY": %d,
+                  "showKeyLabels": %s,
+                  "showResourceNumbers": %s
+                }
+                """, hudEnabled, hudAnchor.name().toLowerCase(Locale.ROOT), hudOffsetX, hudOffsetY, showKeyLabels, showResourceNumbers);
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, json, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            Mythbound.LOGGER.warn("Could not write {}: {}", file, e.getMessage());
+        }
+    }
+
+    private static boolean bool(JsonObject json, String key, boolean fallback, Path file) {
+        if (json.get(key) instanceof JsonPrimitive value && value.isBoolean()) {
+            return value.getAsBoolean();
+        }
+        if (json.has(key)) {
+            Mythbound.LOGGER.warn("{}: {} must be true or false; using {}", file, key, fallback);
+        }
+        return fallback;
+    }
+
+    private static int integer(JsonObject json, String key, Path file) {
+        if (json.get(key) instanceof JsonPrimitive value && value.isNumber()) {
+            return value.getAsInt();
+        }
+        if (json.has(key)) {
+            Mythbound.LOGGER.warn("{}: {} must be a whole number; using 0", file, key);
+        }
+        return 0;
+    }
+
+    private static Anchor anchor(JsonObject json, Path file) {
+        if (json.get("hudAnchor") instanceof JsonPrimitive value && value.isString()) {
+            for (Anchor anchor : Anchor.values()) {
+                if (anchor.name().equalsIgnoreCase(value.getAsString())) {
+                    return anchor;
+                }
+            }
+        }
+        if (json.has("hudAnchor")) {
+            Mythbound.LOGGER.warn("{}: hudAnchor must be one of hotbar_right, hotbar_left, bottom_left, bottom_right, top_left, top_right; using hotbar_right", file);
+        }
+        return Anchor.HOTBAR_RIGHT;
+    }
+
+    public static boolean hudEnabled() {
+        return hudEnabled;
+    }
+
+    public static Anchor hudAnchor() {
+        return hudAnchor;
+    }
+
+    public static int hudOffsetX() {
+        return hudOffsetX;
+    }
+
+    public static int hudOffsetY() {
+        return hudOffsetY;
+    }
+
+    public static boolean showKeyLabels() {
+        return showKeyLabels;
+    }
+
+    public static boolean showResourceNumbers() {
+        return showResourceNumbers;
+    }
+}

@@ -1,0 +1,135 @@
+{
+  "nodes": {
+    "adaptable": {
+      "name": {
+        "translate": "mythbound.node.human.adaptable"
+      },
+      "description": {
+        "translate": "mythbound.node.human.adaptable.description"
+      },
+      "icon": "minecraft:apple",
+      "position": [
+        0,
+        0
+      ],
+      "level": 1,
+      "cost": 1,
+      "abilities": [
+        {
+          "type": "mythbound:attribute",
+          "attribute": "minecraft:max_health",
+          "amount": 2,
+          "operation": "add_value"
+        }
+      ]
+    },
+    "second_wind": {
+      "name": {
+        "translate": "mythbound.node.human.second_wind"
+      },
+      "description": {
+        "translate": "mythbound.node.human.second_wind.description"
+      },
+      "icon": "minecraft:golden_apple",
+      "position": [
+        -1,
+        1
+      ],
+      "level": 3,
+      "cost": 1,
+      "requires": [
+        "adaptable"
+      ],
+      "skill": {
+        "type": "mythbound:heal",
+        "amount": 6,
+        "cooldown": 1200,
+        "particles": [
+          {
+            "type": "minecraft:heart",
+            "count": 6,
+            "spread": 0.6
+          }
+        ],
+        "sound": "minecraft:block.amethyst_block.chime"
+      }
+    },
+    "quick_study": {
+      "name": {
+        "translate": "mythbound.node.human.quick_study"
+      },
+      "description": {
+        "translate": "mythbound.node.human.quick_study.description"
+      },
+      "icon": "minecraft:book",
+      "position": [
+        1,
+        1
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "adaptable"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:xp_multiplier",
+          "path": "both",
+          "multiplier": 1.1
+        }
+      ]
+    },
+    "steady_hands": {
+      "name": {
+        "translate": "mythbound.node.human.steady_hands"
+      },
+      "description": {
+        "translate": "mythbound.node.human.steady_hands.description"
+      },
+      "icon": "minecraft:iron_pickaxe",
+      "position": [
+        1,
+        2
+      ],
+      "level": 10,
+      "cost": 2,
+      "requires": [
+        "quick_study"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute",
+          "attribute": "minecraft:block_break_speed",
+          "amount": 0.1,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "endurance": {
+      "name": {
+        "translate": "mythbound.node.human.endurance"
+      },
+      "description": {
+        "translate": "mythbound.node.human.endurance.description"
+      },
+      "icon": "minecraft:golden_carrot",
+      "position": [
+        -1,
+        2
+      ],
+      "level": 15,
+      "cost": 2,
+      "requires": [
+        "second_wind"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute",
+          "attribute": "minecraft:max_health",
+          "amount": 2,
+          "operation": "add_value"
+        }
+      ]
+    }
+  }
+}

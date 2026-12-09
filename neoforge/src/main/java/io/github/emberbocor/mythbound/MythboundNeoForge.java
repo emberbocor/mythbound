@@ -1,0 +1,149 @@
+package io.github.emberbocor.mythbound;
+
+import java.util.function.Supplier;
+
+import io.github.emberbocor.mythbound.core.MythboundCore;
+import io.github.emberbocor.mythbound.core.MythboundEvents;
+import io.github.emberbocor.mythbound.core.character.CharacterData;
+import io.github.emberbocor.mythbound.core.command.MythboundCommand;
+import io.github.emberbocor.mythbound.core.data.DefinitionLoader;
+import io.github.emberbocor.mythbound.core.item.MythboundItems;
+import io.github.emberbocor.mythbound.core.network.ChangeChoicePayload;
+import io.github.emberbocor.mythbound.core.network.CharacterPayload;
+import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
+import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
+import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
+import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
+import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
+import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
+import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+@Mod(Mythbound.MODID)
+public final class MythboundNeoForge {
+    private static final String PROTOCOL_VERSION = "1";
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Mythbound.MODID);
+    public static final Supplier<AttachmentType<CharacterData>> CHARACTER = ATTACHMENTS.register("character",
+            () -> AttachmentType.builder(CharacterData::new).serialize(CharacterData.CODEC.fieldOf("character")).copyOnDeath().build());
+
+    public MythboundNeoForge(IEventBus modEventBus) {
+        MythboundCore.init();
+        ATTACHMENTS.register(modEventBus);
+        modEventBus.addListener(MythboundNeoForge::register);
+        modEventBus.addListener(MythboundNeoForge::buildCreativeContents);
+        modEventBus.addListener(MythboundNeoForge::registerPayloads);
+        IEventBus bus = NeoForge.EVENT_BUS;
+        bus.addListener((ServerAboutToStartEvent event) -> MythboundEvents.serverStarting(event.getServer()));
+        bus.addListener((ServerStoppedEvent event) -> MythboundEvents.serverStopped());
+        bus.addListener((AddServerReloadListenersEvent event) ->
+                event.addListener(DefinitionLoader.ID, new NeoForgeDefinitionLoader()));
+        bus.addListener((RegisterCommandsEvent event) -> MythboundCommand.register(event.getDispatcher()));
+        bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerJoined(player);
+            }
+        });
+        bus.addListener((PlayerEvent.PlayerRespawnEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerRespawned(player);
+            }
+        });
+        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerChangedDimension(player);
+            }
+        });
+        bus.addListener((PlayerTickEvent.Post event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MythboundEvents.playerTick(player);
+            }
+        });
+        bus.addListener((LivingIncomingDamageEvent event) -> {
+            if (!event.getEntity().level().isClientSide() && !MythboundEvents.allowDamage(event.getEntity())) {
+                event.setCanceled(true);
+            }
+        });
+        bus.addListener(EventPriority.LOWEST, (LivingDamageEvent.Pre event) -> {
+            if (!event.getEntity().level().isClientSide()) {
+                MythboundEvents.damaged(event.getEntity(), event.getSource(), event.getNewDamage());
+            }
+        });
+        bus.addListener(EventPriority.LOWEST, (LivingDeathEvent event) -> {
+            if (!event.getEntity().level().isClientSide()) {
+                MythboundEvents.entityDied(event.getEntity(), event.getSource());
+            }
+        });
+        bus.addListener(EventPriority.LOWEST, (BlockDropsEvent event) -> {
+            if (event.getBreaker() instanceof ServerPlayer player) {
+                MythboundEvents.blockBroken(player, event.getState());
+            }
+        });
+    }
+
+    private static void register(RegisterEvent event) {
+        event.register(Registries.ITEM, helper -> MythboundItems.register(helper::register));
+    }
+
+    private static void buildCreativeContents(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+            MythboundItems.ALL.forEach(id -> event.accept(BuiltInRegistries.ITEM.getValue(id)));
+        }
+    }
+
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        event.registrar(PROTOCOL_VERSION)
+                .playToClient(DefinitionsPayload.TYPE, DefinitionsPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
+                .playToClient(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
+                .playToClient(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
+                .playToClient(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
+                .playToServer(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC, (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .playToServer(UnlockNodePayload.TYPE, UnlockNodePayload.STREAM_CODEC, (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .playToServer(SetSlotPayload.TYPE, SetSlotPayload.STREAM_CODEC, (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .playToServer(UseSkillPayload.TYPE, UseSkillPayload.STREAM_CODEC, (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .playToServer(ChangeChoicePayload.TYPE, ChangeChoicePayload.STREAM_CODEC, (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                });
+    }
+}

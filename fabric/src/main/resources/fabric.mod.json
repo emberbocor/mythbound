@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "A data-driven character system: origins, classes, separate levels and skill trees, evolution, active skills and starter kits. Needed on both the server and the client.",
+  "authors": [
+    "Ember Bocor"
+  ],
+  "contact": {
+    "homepage": "https://github.com/emberbocor/mythbound",
+    "sources": "https://github.com/emberbocor/mythbound",
+    "issues": "https://github.com/emberbocor/mythbound/issues"
+  },
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.emberbocor.mythbound.MythboundFabric"
+    ],
+    "client": [
+      "io.github.emberbocor.mythbound.MythboundFabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": "${fabric_loader_version_range}",
+    "fabric-api": "${fabric_api_version_range}",
+    "minecraft": "${fabric_minecraft_version_range}",
+    "java": ">=25"
+  }
+}
