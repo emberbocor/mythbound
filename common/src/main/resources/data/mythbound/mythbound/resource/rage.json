@@ -2,7 +2,7 @@
   "name": {
     "translate": "mythbound.resource.rage"
   },
-  "color": "#C0392B",
+  "color": "#8E1B1B",
   "max": 100,
   "start": 0,
   "combat_timeout": 100,

@@ -26,6 +26,8 @@ public final class ClientPayloadHandler {
         ClientState.setCharacter(payload);
         if (Minecraft.getInstance().screen instanceof CharacterScreen screen) {
             screen.refresh();
+        } else if (Minecraft.getInstance().screen instanceof CreationScreen screen) {
+            screen.characterUpdated();
         }
     }
 

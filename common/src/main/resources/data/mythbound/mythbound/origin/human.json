@@ -43,13 +43,19 @@
         "#minecraft:coal_ores",
         "#minecraft:copper_ores",
         "#minecraft:iron_ores",
-        "#minecraft:gold_ores",
         "#minecraft:redstone_ores",
-        "#minecraft:lapis_ores",
+        "#minecraft:lapis_ores"
+      ],
+      "xp": 2
+    },
+    {
+      "type": "mythbound:mine_block",
+      "blocks": [
+        "#minecraft:gold_ores",
         "#minecraft:diamond_ores",
         "#minecraft:emerald_ores"
       ],
-      "xp": 2
+      "xp": 5
     },
     {
       "type": "mythbound:mine_block",
@@ -57,7 +63,7 @@
       "xp": 1
     },
     {
-      "type": "mythbound:kill_entity",
+      "type": "mythbound:kill",
       "xp": 1
     }
   ]

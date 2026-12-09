@@ -183,9 +183,11 @@ public final class CharacterService {
 
     // Creating and changing
 
+    /** Every request is answered with a sync, so the waiting wizard closes or can be used again. */
     public static void create(ServerPlayer player, Identifier origin, Identifier clazz) {
         CharacterData data = get(player);
         if (data.created() || !defs().origins().containsKey(origin) || !defs().classes().containsKey(clazz)) {
+            sync(player);
             return;
         }
         data.path(PathType.ORIGIN).reset(Optional.of(origin));
@@ -570,6 +572,18 @@ public final class CharacterService {
             return;
         }
         fire(player, data, new ResourceEvent(ResourceEvent.Kind.KILL, player, 1, victim));
+        awardKillXp(player, data, victim, 1);
+    }
+
+    /** A summon of {@code owner} killed {@code victim}: the owner's kill XP times {@code multiplier}. */
+    public static void onSummonKill(ServerPlayer owner, LivingEntity victim, double multiplier) {
+        CharacterData data = get(owner);
+        if (data.created()) {
+            awardKillXp(owner, data, victim, multiplier);
+        }
+    }
+
+    private static void awardKillXp(ServerPlayer player, CharacterData data, LivingEntity victim, double multiplier) {
         for (PathType path : PathType.values()) {
             PathDefinition definition = definition(data, path);
             if (definition != null) {
@@ -577,7 +591,7 @@ public final class CharacterService {
                 for (XpSource source : definition.xpSources()) {
                     xp += source.onKill(player, victim);
                 }
-                addXp(player, path, xp, true);
+                addXp(player, path, Math.round(xp * multiplier), true);
             }
         }
     }

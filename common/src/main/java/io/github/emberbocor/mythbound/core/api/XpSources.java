@@ -4,10 +4,11 @@ import com.mojang.serialization.MapCodec;
 
 import net.minecraft.resources.Identifier;
 
-public final class XpSourceTypes {
+/** XP source types, chosen by {@code type} in the {@code xp_sources} list of an origin or class. */
+public final class XpSources {
     public static final TypeRegistry<XpSource> REGISTRY = new TypeRegistry<>("XP source", "type", XpSource::codec);
 
-    private XpSourceTypes() {
+    private XpSources() {
     }
 
     public static void register(Identifier id, MapCodec<? extends XpSource> codec) {

@@ -86,7 +86,8 @@ public final class MythboundForge {
             }
         });
         BlockEvent.BreakEvent.BUS.addListener((event, cancelled) -> {
-            if (!cancelled && event.getPlayer() instanceof ServerPlayer player) {
+            if (!cancelled && event.getPlayer() instanceof ServerPlayer player && !player.isCreative()
+                    && event.getState().canHarvestBlock(event.getLevel(), event.getPos(), player)) {
                 MythboundEvents.blockBroken(player, event.getState());
             }
         });

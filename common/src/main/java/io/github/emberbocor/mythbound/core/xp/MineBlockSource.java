@@ -11,7 +11,10 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** {@code mythbound:mine_block}: XP for breaking matching blocks in survival. */
+/**
+ * {@code mythbound:mine_block}: XP for mining matching blocks; each entry has its own {@code xp}, so rare ores can be worth
+ * more. The loaders only report blocks that drop their items (not in creative, not with the wrong tool).
+ */
 public record MineBlockSource(IdOrTagList<Block> blocks, int xp) implements XpSource {
     public static final MapCodec<MineBlockSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             IdOrTagList.codec(Registries.BLOCK).optionalFieldOf("blocks", IdOrTagList.any(Registries.BLOCK)).forGetter(MineBlockSource::blocks),
@@ -25,6 +28,6 @@ public record MineBlockSource(IdOrTagList<Block> blocks, int xp) implements XpSo
 
     @Override
     public int onBlockBroken(ServerPlayer player, BlockState state) {
-        return !player.isCreative() && blocks.matches(state.typeHolder()) ? xp : 0;
+        return blocks.matches(state.typeHolder()) ? xp : 0;
     }
 }

@@ -22,11 +22,14 @@ public final class ClientConfig {
     }
 
     private static boolean hudEnabled = true;
-    private static Anchor hudAnchor = Anchor.HOTBAR_RIGHT;
+    private static Anchor hudAnchor = Anchor.BOTTOM_RIGHT;
     private static int hudOffsetX;
     private static int hudOffsetY;
     private static boolean showKeyLabels = true;
     private static boolean showResourceNumbers = true;
+    private static boolean inventoryButton = true;
+    private static int inventoryButtonOffsetX;
+    private static int inventoryButtonOffsetY;
 
     private ClientConfig() {
     }
@@ -45,6 +48,9 @@ public final class ClientConfig {
             hudOffsetY = integer(json, "hudOffsetY", file);
             showKeyLabels = bool(json, "showKeyLabels", true, file);
             showResourceNumbers = bool(json, "showResourceNumbers", true, file);
+            inventoryButton = bool(json, "inventoryButton", true, file);
+            inventoryButtonOffsetX = integer(json, "inventoryButtonOffsetX", file);
+            inventoryButtonOffsetY = integer(json, "inventoryButtonOffsetY", file);
         } catch (IOException | RuntimeException e) {
             Mythbound.LOGGER.warn("Could not read {}, using defaults: {}", file, e.getMessage());
         }
@@ -58,9 +64,13 @@ public final class ClientConfig {
                   "hudOffsetX": %d,
                   "hudOffsetY": %d,
                   "showKeyLabels": %s,
-                  "showResourceNumbers": %s
+                  "showResourceNumbers": %s,
+                  "inventoryButton": %s,
+                  "inventoryButtonOffsetX": %d,
+                  "inventoryButtonOffsetY": %d
                 }
-                """, hudEnabled, hudAnchor.name().toLowerCase(Locale.ROOT), hudOffsetX, hudOffsetY, showKeyLabels, showResourceNumbers);
+                """, hudEnabled, hudAnchor.name().toLowerCase(Locale.ROOT), hudOffsetX, hudOffsetY, showKeyLabels, showResourceNumbers,
+                inventoryButton, inventoryButtonOffsetX, inventoryButtonOffsetY);
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, json, StandardCharsets.UTF_8);
@@ -98,9 +108,21 @@ public final class ClientConfig {
             }
         }
         if (json.has("hudAnchor")) {
-            Mythbound.LOGGER.warn("{}: hudAnchor must be one of hotbar_right, hotbar_left, bottom_left, bottom_right, top_left, top_right; using hotbar_right", file);
+            Mythbound.LOGGER.warn("{}: hudAnchor must be one of bottom_right, bottom_left, hotbar_right, hotbar_left, top_left, top_right; using bottom_right", file);
         }
-        return Anchor.HOTBAR_RIGHT;
+        return Anchor.BOTTOM_RIGHT;
+    }
+
+    public static boolean inventoryButton() {
+        return inventoryButton;
+    }
+
+    public static int inventoryButtonOffsetX() {
+        return inventoryButtonOffsetX;
+    }
+
+    public static int inventoryButtonOffsetY() {
+        return inventoryButtonOffsetY;
     }
 
     public static boolean hudEnabled() {

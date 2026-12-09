@@ -14,7 +14,7 @@ import net.minecraft.tags.TagKey;
 
 /**
  * Ids and tags (prefixed with {@code #}) of a registry, written as one string or a list. Resolved when matched, so
- * unknown entries never break loading. Empty matches everything.
+ * unknown entries never break loading. Empty matches everything in {@link #matches}, nothing in {@link #matchesAny}.
  */
 public record IdOrTagList<T>(ResourceKey<? extends Registry<T>> registry, List<String> entries) {
     public static <T> Codec<IdOrTagList<T>> codec(ResourceKey<? extends Registry<T>> registry) {
@@ -28,10 +28,15 @@ public record IdOrTagList<T>(ResourceKey<? extends Registry<T>> registry, List<S
         return new IdOrTagList<>(registry, List.of());
     }
 
+    public static <T> IdOrTagList<T> none(ResourceKey<? extends Registry<T>> registry) {
+        return any(registry);
+    }
+
     public boolean matches(Holder<T> holder) {
-        if (entries.isEmpty()) {
-            return true;
-        }
+        return entries.isEmpty() || matchesAny(holder);
+    }
+
+    public boolean matchesAny(Holder<T> holder) {
         for (String entry : entries) {
             if (entry.startsWith("#")) {
                 if (holder.is(TagKey.create(registry, Identifier.parse(entry.substring(1))))) {

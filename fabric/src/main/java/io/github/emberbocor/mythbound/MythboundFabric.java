@@ -39,6 +39,8 @@ import net.minecraft.world.item.CreativeModeTabs;
 public final class MythboundFabric implements ModInitializer {
     public static final AttachmentType<CharacterData> CHARACTER = AttachmentRegistry.create(Mythbound.id("character"),
             builder -> builder.persistent(CharacterData.CODEC).copyOnDeath().initializer(CharacterData::new));
+    /** Whether the block being broken drops its items, decided before the tool takes damage. */
+    private static boolean harvesting;
 
     @Override
     public void onInitialize() {
@@ -59,8 +61,12 @@ public final class MythboundFabric implements ModInitializer {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> MythboundEvents.allowDamage(entity));
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> MythboundEvents.damaged(entity, source, damage));
         ServerLivingEntityEvents.AFTER_DEATH.register(MythboundEvents::entityDied);
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+            harvesting = !player.isCreative() && player.hasCorrectToolForDrops(state);
+            return true;
+        });
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-            if (player instanceof ServerPlayer serverPlayer) {
+            if (harvesting && player instanceof ServerPlayer serverPlayer) {
                 MythboundEvents.blockBroken(serverPlayer, state);
             }
         });

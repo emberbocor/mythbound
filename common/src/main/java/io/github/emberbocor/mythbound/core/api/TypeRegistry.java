@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.api;
 
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,6 +27,7 @@ public final class TypeRegistry<T> {
     private final Function<T, MapCodec<? extends T>> codecOf;
     private final Map<Identifier, MapCodec<? extends T>> byId = new LinkedHashMap<>();
     private final Map<MapCodec<? extends T>, Identifier> ids = new IdentityHashMap<>();
+    private final Map<Identifier, String> removed = new HashMap<>();
     private final Codec<Identifier> typeIdCodec = Identifier.CODEC.comapFlatMap(this::resolve, Function.identity());
     private final MapCodec<T> mapCodec;
     private final Codec<T> codec;
@@ -47,6 +49,11 @@ public final class TypeRegistry<T> {
         }
         byId.put(id, typeCodec);
         ids.put(typeCodec, id);
+    }
+
+    /** A type id that no longer exists: data using it fails with {@code hint} in the error. */
+    public synchronized void removed(Identifier id, String hint) {
+        removed.put(id, hint);
     }
 
     public Set<Identifier> ids() {
@@ -78,6 +85,10 @@ public final class TypeRegistry<T> {
         Identifier fallback = Mythbound.id(id.getPath());
         if (id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) && byId.containsKey(fallback)) {
             return DataResult.success(fallback);
+        }
+        String hint = removed.getOrDefault(id, removed.get(fallback));
+        if (hint != null) {
+            return DataResult.error(() -> name + " type '" + id + "' was removed: " + hint);
         }
         return DataResult.error(() -> "Unknown " + name + " type '" + id + "', known: " + byId.keySet());
     }

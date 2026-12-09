@@ -2,9 +2,11 @@ package io.github.emberbocor.mythbound.core.client.render;
 
 import java.util.List;
 
+import io.github.emberbocor.mythbound.Mythbound;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -19,6 +21,26 @@ import net.minecraft.world.item.Items;
  */
 public final class MythDraw {
     public static final int LINE_HEIGHT = 10;
+    /** One hotbar slot: 20 pixels inside plus a one pixel frame on each side. */
+    public static final int SLOT = 22;
+    public static final int BAR_HEIGHT = 5;
+    /** Label text on the light panel, as the inventory labels. */
+    public static final int LABEL = 0xFF404040;
+
+    public static final Identifier PANEL = Mythbound.id("panel");
+    public static final Identifier INSET = Mythbound.id("inset");
+    public static final Identifier NODE_SMALL = Mythbound.id("node_small");
+    public static final Identifier NODE_SMALL_UNLOCKED = Mythbound.id("node_small_unlocked");
+    public static final Identifier NODE_LARGE = Identifier.withDefaultNamespace("advancements/task_frame_unobtained");
+    public static final Identifier NODE_LARGE_UNLOCKED = Identifier.withDefaultNamespace("advancements/task_frame_obtained");
+    public static final Identifier NODE_SKILL = Identifier.withDefaultNamespace("advancements/goal_frame_unobtained");
+    public static final Identifier NODE_SKILL_UNLOCKED = Identifier.withDefaultNamespace("advancements/goal_frame_obtained");
+    public static final Identifier NODE_EVOLUTION = Identifier.withDefaultNamespace("advancements/challenge_frame_unobtained");
+    public static final Identifier NODE_EVOLUTION_UNLOCKED = Identifier.withDefaultNamespace("advancements/challenge_frame_obtained");
+    private static final Identifier BAR_BACKGROUND = Mythbound.id("resource_bar_background");
+    private static final Identifier BAR_PROGRESS = Mythbound.id("resource_bar_progress");
+    private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
+    private static final Identifier DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
 
     private MythDraw() {
     }
@@ -35,10 +57,53 @@ public final class MythDraw {
         graphics.outline(x, y, width, height, color);
     }
 
-    /** A filled box with a border. */
-    public static void panel(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int background, int border) {
-        graphics.fill(x, y, x + width, y + height, background);
-        graphics.outline(x, y, width, height, border);
+    public static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
+    }
+
+    public static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height, int color) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, color);
+    }
+
+    /** The light grey window of the inventory. */
+    public static void panel(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+        sprite(graphics, PANEL, x, y, width, height);
+    }
+
+    /** A darker sunken area inside a panel, for lists, details and the skill tree. */
+    public static void inset(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+        sprite(graphics, INSET, x, y, width, height);
+    }
+
+    /** The old menu background: the dirt block texture, tiled and darkened. */
+    public static void dirtBackground(GuiGraphicsExtractor graphics, int width, int height) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, DIRT, 0, 0, 0, 0, width, height, 32, 32, 0xFF404040);
+    }
+
+    /** One hotbar slot, cut from the vanilla hotbar. Items go at {@code x + 3}, {@code y + 3}. */
+    public static void slot(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, SLOT - 1, SLOT);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 181, 0, x + SLOT - 1, y, 1, SLOT);
+    }
+
+    /** A bar in the style of the experience bar, {@link #BAR_HEIGHT} high, filled with {@code color}. */
+    public static void bar(GuiGraphicsExtractor graphics, int x, int y, int width, float fraction, int color) {
+        sprite(graphics, BAR_BACKGROUND, x, y, width, BAR_HEIGHT);
+        int filled = Math.round(width * Math.max(0, Math.min(1, fraction)));
+        if (filled > 0) {
+            graphics.enableScissor(x, y, x + filled, y + BAR_HEIGHT);
+            sprite(graphics, BAR_PROGRESS, x, y, width, BAR_HEIGHT, 0xFF000000 | color);
+            graphics.disableScissor();
+        }
+    }
+
+    /** The remaining cooldown as a dark overlay that shrinks like the item cooldown. */
+    public static void cooldown(GuiGraphicsExtractor graphics, int x, int y, int size, float fraction) {
+        float clamped = Math.max(0, Math.min(1, fraction));
+        if (clamped > 0) {
+            int top = y + (int) Math.floor(size * (1 - clamped));
+            graphics.fill(x, top, x + size, top + (int) Math.ceil(size * clamped), 0xB4000000);
+        }
     }
 
     public static void text(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
@@ -49,21 +114,44 @@ public final class MythDraw {
         graphics.text(font(), text, x, y, color, true);
     }
 
-    /** Text at half size, its top left corner at {@code x}, {@code y}. */
-    public static void small(GuiGraphicsExtractor graphics, Component text, float x, float y, int color) {
+    /** Text without a shadow, as the labels of the inventory. */
+    public static void label(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
+        graphics.text(font(), text, x, y, color, false);
+    }
+
+    public static void centeredLabel(GuiGraphicsExtractor graphics, Component text, int centerX, int y, int color) {
+        graphics.text(font(), text, centerX - width(text) / 2, y, color, false);
+    }
+
+    /** Coloured text with a black outline, as the experience level number. */
+    public static void outlined(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
+        graphics.text(font(), text, x + 1, y, 0xFF000000, false);
+        graphics.text(font(), text, x - 1, y, 0xFF000000, false);
+        graphics.text(font(), text, x, y + 1, 0xFF000000, false);
+        graphics.text(font(), text, x, y - 1, 0xFF000000, false);
+        graphics.text(font(), text, x, y, color, false);
+    }
+
+    /** Text at {@code scale}, its top left corner at {@code x}, {@code y}. */
+    public static void scaled(GuiGraphicsExtractor graphics, Component text, float x, float y, float scale, int color, boolean shadow) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
-        graphics.pose().scale(0.5F, 0.5F);
-        graphics.text(font(), text, 0, 0, color, true);
+        graphics.pose().scale(scale, scale);
+        graphics.text(font(), text, 0, 0, color, shadow);
         graphics.pose().popMatrix();
+    }
+
+    /** Text at half size, its top left corner at {@code x}, {@code y}. */
+    public static void small(GuiGraphicsExtractor graphics, Component text, float x, float y, int color) {
+        scaled(graphics, text, x, y, 0.5F, color, true);
     }
 
     public static void centered(GuiGraphicsExtractor graphics, Component text, int centerX, int y, int color) {
         graphics.centeredText(font(), text, centerX, y, color);
     }
 
-    public static void line(GuiGraphicsExtractor graphics, FormattedCharSequence text, int x, int y, int color) {
-        graphics.text(font(), text, x, y, color, true);
+    public static void line(GuiGraphicsExtractor graphics, FormattedCharSequence text, int x, int y, int color, boolean shadow) {
+        graphics.text(font(), text, x, y, color, shadow);
     }
 
     public static List<FormattedCharSequence> wrap(Component text, int width) {
@@ -78,6 +166,15 @@ public final class MythDraw {
         graphics.item(stack, x, y);
     }
 
+    /** A 16 pixel item icon drawn at {@code scale}, its top left corner at {@code x}, {@code y}. */
+    public static void item(GuiGraphicsExtractor graphics, ItemStack stack, float x, float y, float scale) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
+        graphics.item(stack, 0, 0);
+        graphics.pose().popMatrix();
+    }
+
     public static void itemWithCount(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
         graphics.item(stack, x, y);
         graphics.itemDecorations(font(), stack, x, y);
@@ -87,24 +184,6 @@ public final class MythDraw {
     public static ItemStack icon(Identifier id) {
         Item item = BuiltInRegistries.ITEM.getValue(id);
         return new ItemStack(item == Items.AIR ? Items.BARRIER : item);
-    }
-
-    /** A horizontal bar filled to {@code fraction}. */
-    public static void bar(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float fraction, int color) {
-        graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, 0xFF000000);
-        graphics.fill(x, y, x + width, y + height, 0xFF2A2A2A);
-        int filled = Math.round(width * Math.max(0, Math.min(1, fraction)));
-        if (filled > 0) {
-            graphics.fill(x, y, x + filled, y + height, color);
-        }
-    }
-
-    /** A dark overlay covering the remaining cooldown, from the top. */
-    public static void cooldown(GuiGraphicsExtractor graphics, int x, int y, int size, float fraction) {
-        int height = Math.round(size * Math.max(0, Math.min(1, fraction)));
-        if (height > 0) {
-            graphics.fill(x, y + size - height, x + size, y + size, 0xB0000000);
-        }
     }
 
     public static void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {

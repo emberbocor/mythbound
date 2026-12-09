@@ -7,7 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.emberbocor.mythbound.core.api.XpSource;
-import io.github.emberbocor.mythbound.core.api.XpSourceTypes;
+import io.github.emberbocor.mythbound.core.api.XpSources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
@@ -27,6 +27,6 @@ public record PathDefinition(Component name, Component description, Identifier i
             AbilityEntry.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(PathDefinition::abilities),
             AbilityEntry.CODEC.listOf().optionalFieldOf("weaknesses", List.of()).forGetter(PathDefinition::weaknesses),
             ItemStackTemplate.CODEC.listOf().optionalFieldOf("starter_kit", List.of()).forGetter(PathDefinition::starterKit),
-            XpSourceTypes.REGISTRY.codec().listOf().optionalFieldOf("xp_sources", List.of()).forGetter(PathDefinition::xpSources)
+            XpSources.REGISTRY.codec().listOf().optionalFieldOf("xp_sources", List.of()).forGetter(PathDefinition::xpSources)
     ).apply(instance, PathDefinition::new));
 }

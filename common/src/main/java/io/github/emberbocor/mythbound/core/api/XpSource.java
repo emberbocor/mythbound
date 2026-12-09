@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A way to earn origin or class XP. Register new types with {@link XpSourceTypes#register}. */
+/** A way to earn origin or class XP. Register new types with {@link XpSources#register}. */
 public interface XpSource {
     MapCodec<? extends XpSource> codec();
 
@@ -14,6 +14,7 @@ public interface XpSource {
         return 0;
     }
 
+    /** A block the player mined that drops its items. */
     default int onBlockBroken(ServerPlayer player, BlockState state) {
         return 0;
     }

@@ -2,11 +2,13 @@ package io.github.emberbocor.mythbound.core;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.emberbocor.mythbound.core.api.SummonCredit;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
 import io.github.emberbocor.mythbound.core.config.ServerConfig;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -70,14 +72,24 @@ public final class MythboundEvents {
     }
 
     public static void entityDied(LivingEntity victim, DamageSource source) {
-        if (source.getEntity() instanceof ServerPlayer killer && killer != victim) {
-            CharacterService.onKill(killer, victim);
+        Entity killer = source.getEntity();
+        if (killer instanceof ServerPlayer player) {
+            if (player != victim) {
+                CharacterService.onKill(player, victim);
+            }
+        } else if (killer != null && killer.level().getServer() != null) {
+            SummonCredit.Binding binding = SummonCredit.binding(killer);
+            ServerPlayer owner = binding == null ? null : killer.level().getServer().getPlayerList().getPlayer(binding.owner());
+            if (owner != null && owner != victim) {
+                CharacterService.onSummonKill(owner, victim, binding.multiplier());
+            }
         }
         if (victim instanceof ServerPlayer player) {
             CharacterService.onDeath(player);
         }
     }
 
+    /** A block {@code player} mined that drops its items: not in creative, and with a tool that can harvest it. */
     public static void blockBroken(ServerPlayer player, BlockState state) {
         CharacterService.onBlockBroken(player, state);
     }
