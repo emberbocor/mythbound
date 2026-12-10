@@ -41,6 +41,11 @@ public final class MythDraw {
     private static final Identifier BAR_PROGRESS = Mythbound.id("resource_bar_progress");
     private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
     private static final Identifier DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
+    private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
+    private static final Identifier BUTTON_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");
+    private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
+    private static final Identifier SCROLLER = Identifier.withDefaultNamespace("widget/scroller");
+    private static final Identifier SCROLLER_BACKGROUND = Identifier.withDefaultNamespace("widget/scroller_background");
 
     private MythDraw() {
     }
@@ -78,6 +83,22 @@ public final class MythDraw {
     /** The old menu background: the dirt block texture, tiled and darkened. */
     public static void dirtBackground(GuiGraphicsExtractor graphics, int width, int height) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, DIRT, 0, 0, 0, 0, width, height, 32, 32, 0xFF404040);
+    }
+
+    /** The vanilla button background, for buttons the screen draws itself. */
+    public static void button(GuiGraphicsExtractor graphics, int x, int y, int width, int height, boolean active, boolean highlighted) {
+        sprite(graphics, !active ? BUTTON_DISABLED : highlighted ? BUTTON_HIGHLIGHTED : BUTTON, x, y, width, height);
+    }
+
+    /** A vertical scroll bar for {@code content} pixels shown in {@code height}, scrolled by {@code scroll}. */
+    public static void scrollbar(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int content, int scroll) {
+        if (content <= height) {
+            return;
+        }
+        int bar = Math.max(8, height * height / content);
+        int barY = y + scroll * (height - bar) / (content - height);
+        sprite(graphics, SCROLLER_BACKGROUND, x, y, width, height);
+        sprite(graphics, SCROLLER, x, barY, width, bar);
     }
 
     /** One hotbar slot, cut from the vanilla hotbar. Items go at {@code x + 3}, {@code y + 3}. */

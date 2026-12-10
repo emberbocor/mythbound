@@ -2,6 +2,9 @@
   "name": {
     "translate": "mythbound.origin.human"
   },
+  "subtitle": {
+    "translate": "mythbound.origin.human.subtitle"
+  },
   "description": {
     "translate": "mythbound.origin.human.description"
   },
@@ -12,8 +15,11 @@
   "abilities": [
     {
       "type": "mythbound:info",
-      "description": {
+      "name": {
         "translate": "mythbound.origin.human.ability.adaptable"
+      },
+      "description": {
+        "translate": "mythbound.origin.human.ability.adaptable.description"
       }
     }
   ],

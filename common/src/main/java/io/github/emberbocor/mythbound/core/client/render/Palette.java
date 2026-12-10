@@ -4,6 +4,10 @@ package io.github.emberbocor.mythbound.core.client.render;
 public final class Palette {
     public static final int TEXT = 0xFFE0E0E0;
     public static final int MUTED = 0xFF9A9A9A;
+    public static final int SOFT = 0xFFBDBDBD;
+    public static final int HEADING = 0xFFFFFFFF;
+    public static final int RULE = 0xFF505050;
+    public static final int PASSIVE = 0xFF9FD89F;
     public static final int TITLE = 0xFFFFD860;
     public static final int GOOD = 0xFF80E080;
     public static final int BAD = 0xFFFF7C7C;

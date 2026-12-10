@@ -3,7 +3,6 @@ package io.github.emberbocor.mythbound.core.client.screen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
@@ -15,11 +14,8 @@ import io.github.emberbocor.mythbound.core.client.ClientState;
 import io.github.emberbocor.mythbound.core.client.render.EntityPreview;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
-import io.github.emberbocor.mythbound.core.data.AbilityEntry;
 import io.github.emberbocor.mythbound.core.data.DefinitionSet;
 import io.github.emberbocor.mythbound.core.data.PathDefinition;
-import io.github.emberbocor.mythbound.core.data.ResourceDefinition;
-import io.github.emberbocor.mythbound.core.data.SkillNode;
 import io.github.emberbocor.mythbound.core.data.SkillTree;
 import io.github.emberbocor.mythbound.core.network.ChangeChoicePayload;
 import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
@@ -29,25 +25,33 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 
 /**
- * The character creation wizard (Origin, Class, Confirm) on the old dirt menu background. In {@link Mode#CREATE} it
+ * The character creation wizard (Origin, Class, Confirm) on the old dirt menu background: a row of choices on top,
+ * the player model on the left and the details of the selected choice in tabs on the right. In {@link Mode#CREATE} it
  * cannot be closed, and after Confirm it stays open until the server answered; the same screen picks a new origin or
  * class for the change items and for replacing a removed origin or class.
  */
 public class CreationScreen extends Screen {
-    private static final int TOP = 32;
-    private static final int BOTTOM = 30;
+    private static final int MAX_WIDTH = 520;
+    private static final int MAX_HEIGHT = 300;
+    private static final int HEADER = 24;
+    private static final int FOOTER = 20;
     private static final int PAD = 7;
-    private static final int GAP = 4;
-    private static final int LABEL_HEIGHT = 11;
-    private static final int ROW = 22;
+    private static final int GAP = 5;
+    private static final int TILE_HEIGHT = 24;
+    private static final int TILE_GAP = 3;
+    private static final int ARROW = 12;
+    private static final int TAB_GAP = 8;
+    private static final int TAB_HEIGHT = 13;
+    private static final float NAME_SCALE = 1.5F;
 
     public enum Mode {
         CREATE, ORIGIN, CLASS
@@ -57,19 +61,30 @@ public class CreationScreen extends Screen {
         ORIGIN, CLASS, CONFIRM
     }
 
+    private enum Tab {
+        OVERVIEW, SKILLS, EVOLUTION, STATS, ORIGIN, CLASS
+    }
+
+    /** A choice in the top row; on the confirm step a card without an id that cannot be clicked. */
+    private record Tile(@Nullable Identifier id, PathDefinition definition) {
+    }
+
     private final Mode mode;
     private final boolean replacing;
     private final List<Step> steps = new ArrayList<>();
+    private final DetailView details = new DetailView();
     private int step;
     @Nullable
     private Identifier origin;
     @Nullable
     private Identifier clazz;
-    private int listScroll;
-    private int detailScroll;
+    private Tab tab = Tab.OVERVIEW;
+    @Nullable
+    private String branch;
+    private int rowScroll;
     private boolean waiting;
-    private final List<DetailLine> details = new ArrayList<>();
-    private List<StatPreview.Row> stats = List.of();
+    private List<Tile> tiles = List.of();
+    private Optional<Component> evolutionLink = Optional.empty();
 
     /** @param replacing the current origin or class no longer exists; the change needs no item. */
     public CreationScreen(Mode mode, boolean replacing) {
@@ -110,9 +125,13 @@ public class CreationScreen extends Screen {
         return ClientState.definitions();
     }
 
+    private boolean noContent() {
+        return defs().origins().isEmpty() || defs().classes().isEmpty();
+    }
+
     @Override
     public boolean shouldCloseOnEsc() {
-        return mode != Mode.CREATE || defs().origins().isEmpty() || defs().classes().isEmpty();
+        return mode != Mode.CREATE || noContent();
     }
 
     @Override
@@ -120,106 +139,126 @@ public class CreationScreen extends Screen {
         return false;
     }
 
-    // Layout
+    // Layout: header (title, step), panel (choice row, preview and details), footer (evolution link, buttons)
 
-    private int panelX() {
-        return 6;
+    private int frameWidth() {
+        return Math.min(width - 12, MAX_WIDTH);
     }
 
-    private int panelWidth() {
-        return width - 12;
+    private int frameX() {
+        return (width - frameWidth()) / 2;
     }
 
-    private int contentX() {
-        return panelX() + PAD;
+    private int frameHeight() {
+        return Math.min(height - 8, MAX_HEIGHT);
     }
 
-    private int contentWidth() {
-        return panelWidth() - 2 * PAD;
+    private int frameY() {
+        return (height - frameHeight()) / 2;
     }
 
-    private int insetTop() {
-        return TOP + PAD + LABEL_HEIGHT;
+    private int panelY() {
+        return frameY() + HEADER;
     }
 
-    private int insetBottom() {
-        return height - BOTTOM - PAD;
+    private int footerY() {
+        return frameY() + frameHeight() - FOOTER;
     }
 
-    private int listWidth() {
-        return Math.clamp(contentWidth() * 22 / 100, 72, 140);
+    private int panelBottom() {
+        return footerY() - 4;
     }
 
-    private int middleWidth() {
-        return Math.clamp(contentWidth() * 34 / 100, 126, 180);
+    private int innerX() {
+        return frameX() + PAD;
     }
 
-    /** The column with the preview and the stats: in the middle, or on the left for the confirm step. */
-    private int middleX() {
-        return current() == Step.CONFIRM ? contentX() : contentX() + listWidth() + GAP;
+    private int innerWidth() {
+        return frameWidth() - 2 * PAD;
+    }
+
+    private int rowY() {
+        return panelY() + PAD;
+    }
+
+    private int mainY() {
+        return rowY() + TILE_HEIGHT + GAP;
+    }
+
+    private int mainBottom() {
+        return panelBottom() - PAD;
+    }
+
+    /** About 40 % for the model, less when the widest tab row would not fit the details otherwise; the same on every step. */
+    private int previewWidth() {
+        int tabs = 3 * TAB_GAP + MythDraw.width(tabLabel(Tab.OVERVIEW)) + MythDraw.width(tabLabel(Tab.SKILLS)) + MythDraw.width(tabLabel(Tab.STATS))
+                + Math.max(MythDraw.width(Component.translatable("mythbound.screen.tab.evolution")),
+                MythDraw.width(Component.translatable("mythbound.screen.tab.specialization")));
+        return Math.max(40, Math.min(innerWidth() * 40 / 100, innerWidth() - GAP - tabs - 14));
     }
 
     private int detailX() {
-        return middleX() + middleWidth() + GAP;
+        return innerX() + previewWidth() + GAP;
     }
 
     private int detailWidth() {
-        return contentX() + contentWidth() - detailX();
+        return innerX() + innerWidth() - detailX();
     }
 
-    private int statsHeight() {
-        return StatPreview.height() + 8;
+    private boolean hasName() {
+        return current() != Step.CONFIRM;
     }
 
-    private int statsTop() {
-        return insetBottom() - statsHeight();
+    private int tabsY() {
+        return mainY() + (hasName() ? 33 : 6);
     }
 
-    private int previewBottom() {
-        return statsTop() - LABEL_HEIGHT;
+    private int contentY() {
+        return tabsY() + TAB_HEIGHT + 4;
     }
 
-    @Override
-    protected void init() {
-        Step current = current();
-        if (current != Step.CONFIRM) {
-            PathType path = path(current);
-            List<Identifier> ids = defs().sorted(path);
-            if (selected(path) == null && !ids.isEmpty()) {
-                select(path, ids.getFirst());
-            }
-            int visible = Math.max(1, (insetBottom() - insetTop() - 8 + 2) / ROW);
-            listScroll = Math.max(0, Math.min(listScroll, ids.size() - visible));
-            for (int i = listScroll; i < Math.min(ids.size(), listScroll + visible); i++) {
-                Identifier id = ids.get(i);
-                PathDefinition definition = defs().paths(path).get(id);
-                Component label = id.equals(selected(path)) ? definition.name().copy().withStyle(ChatFormatting.YELLOW) : definition.name();
-                Button button = addRenderableWidget(Button.builder(label, pressed -> {
-                    select(path, id);
-                    rebuildWidgets();
-                }).bounds(contentX() + 4, insetTop() + 4 + (i - listScroll) * ROW, listWidth() - 8, 20).build());
-                button.active = !waiting;
-            }
+    private int nextWidth() {
+        return Math.clamp(frameWidth() / 5, 70, 100);
+    }
+
+    private int backWidth() {
+        return Math.clamp(frameWidth() / 6, 60, 80);
+    }
+
+    // Tabs
+
+    private List<Tab> tabs() {
+        if (current() != Step.CONFIRM) {
+            return List.of(Tab.OVERVIEW, Tab.SKILLS, Tab.EVOLUTION, Tab.STATS);
         }
-        int buttonY = height - BOTTOM + 5;
-        if (step > 0) {
-            Button back = addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> {
-                step--;
-                listScroll = 0;
-                detailScroll = 0;
-                rebuildWidgets();
-            }).bounds(panelX(), buttonY, 80, 20).build());
-            back.active = !waiting;
-        } else if (mode != Mode.CREATE) {
-            addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose()).bounds(panelX(), buttonY, 80, 20).build());
+        List<Tab> tabs = new ArrayList<>();
+        if (mode != Mode.CLASS) {
+            tabs.add(Tab.ORIGIN);
         }
-        boolean last = current == Step.CONFIRM;
-        Button next = addRenderableWidget(Button.builder(last ? Component.translatable("mythbound.screen.confirm") : CommonComponents.GUI_CONTINUE,
-                button -> next()).bounds(panelX() + panelWidth() - 100, buttonY, 100, 20).build());
-        next.active = !waiting && (last ? ready() : selected(path(current)) != null);
-        buildDetails();
-        stats = StatPreview.rows(previewPassives());
+        if (mode != Mode.ORIGIN) {
+            tabs.add(Tab.CLASS);
+        }
+        tabs.add(Tab.STATS);
+        return tabs;
     }
+
+    private Component tabLabel(Tab tab) {
+        if (tab == Tab.EVOLUTION && current() == Step.CLASS) {
+            return Component.translatable("mythbound.screen.tab.specialization");
+        }
+        return Component.translatable("mythbound.screen.tab." + tab.name().toLowerCase(Locale.ROOT));
+    }
+
+    private void selectTab(Tab selected) {
+        if (tab != selected) {
+            tab = selected;
+            details.resetScroll();
+            click();
+            rebuildWidgets();
+        }
+    }
+
+    // Choices
 
     private static PathType path(Step step) {
         return step == Step.ORIGIN ? PathType.ORIGIN : PathType.CLASS;
@@ -230,13 +269,25 @@ public class CreationScreen extends Screen {
         return path == PathType.ORIGIN ? origin : clazz;
     }
 
+    @Nullable
+    private PathDefinition definition(PathType path) {
+        Identifier id = selected(path);
+        return id == null ? null : defs().paths(path).get(id);
+    }
+
+    @Nullable
+    private SkillTree tree(@Nullable PathDefinition definition) {
+        return definition == null ? null : defs().trees().get(definition.tree());
+    }
+
     private void select(PathType path, Identifier id) {
         if (path == PathType.ORIGIN) {
             origin = id;
         } else {
             clazz = id;
         }
-        detailScroll = 0;
+        branch = null;
+        details.resetScroll();
     }
 
     private boolean ready() {
@@ -247,12 +298,18 @@ public class CreationScreen extends Screen {
         };
     }
 
+    private void changeStep(int delta) {
+        step += delta;
+        rowScroll = 0;
+        tab = tabs().getFirst();
+        branch = null;
+        details.resetScroll();
+        rebuildWidgets();
+    }
+
     private void next() {
         if (current() != Step.CONFIRM) {
-            step++;
-            listScroll = 0;
-            detailScroll = 0;
-            rebuildWidgets();
+            changeStep(1);
             return;
         }
         if (!ready()) {
@@ -275,7 +332,179 @@ public class CreationScreen extends Screen {
         }
     }
 
-    // Stats
+    private void click() {
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
+    // Choice row
+
+    private static int tileWidth(PathDefinition definition) {
+        int name = MythDraw.width(definition.name()) + 12;
+        return 26 + Math.max(name, MythDraw.width(definition.subtitle())) + 6;
+    }
+
+    private boolean rowOverflows() {
+        int total = -TILE_GAP;
+        for (Tile tile : tiles) {
+            total += tileWidth(tile.definition()) + TILE_GAP;
+        }
+        return total > innerWidth();
+    }
+
+    private int tilesX() {
+        return innerX() + (rowOverflows() ? ARROW + TILE_GAP : 0);
+    }
+
+    private int tilesRight() {
+        return innerX() + innerWidth() - (rowOverflows() ? ARROW + TILE_GAP : 0);
+    }
+
+    /** The x of each tile from {@link #rowScroll} on, or -1 when it is scrolled away or does not fit completely. */
+    private int[] tileXs() {
+        int[] xs = new int[tiles.size()];
+        int x = tilesX();
+        for (int i = 0; i < tiles.size(); i++) {
+            int tileWidth = tileWidth(tiles.get(i).definition());
+            xs[i] = i < rowScroll || x + tileWidth > tilesRight() ? -1 : x;
+            if (i >= rowScroll) {
+                x += tileWidth + TILE_GAP;
+            }
+        }
+        return xs;
+    }
+
+    private boolean lastTileVisible() {
+        int[] xs = tileXs();
+        return xs.length == 0 || xs[xs.length - 1] >= 0;
+    }
+
+    private void scrollRow(int delta) {
+        if (delta < 0 && rowScroll > 0 || delta > 0 && !lastTileVisible()) {
+            rowScroll += delta;
+            rebuildWidgets();
+        }
+    }
+
+    private List<Tile> buildTiles() {
+        if (current() != Step.CONFIRM) {
+            PathType path = path(current());
+            return defs().sorted(path).stream().map(id -> new Tile(id, defs().paths(path).get(id))).toList();
+        }
+        List<Tile> cards = new ArrayList<>();
+        for (PathType path : PathType.values()) {
+            PathDefinition definition = definition(path);
+            if (definition != null && (mode == Mode.CREATE || (mode == Mode.ORIGIN) == (path == PathType.ORIGIN))) {
+                cards.add(new Tile(null, definition));
+            }
+        }
+        return cards;
+    }
+
+    /** Scrolls the row so that the selected choice is completely visible. */
+    private void showSelectedTile() {
+        if (!rowOverflows()) {
+            rowScroll = 0;
+            return;
+        }
+        rowScroll = Math.clamp(rowScroll, 0, tiles.size() - 1);
+        Identifier chosen = current() == Step.CONFIRM ? null : selected(path(current()));
+        for (int i = 0; i < tiles.size(); i++) {
+            if (tiles.get(i).id() != null && tiles.get(i).id().equals(chosen)) {
+                rowScroll = Math.min(rowScroll, i);
+                while (tileXs()[i] < 0 && rowScroll < i) {
+                    rowScroll++;
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void init() {
+        Step current = current();
+        if (current != Step.CONFIRM) {
+            PathType path = path(current);
+            List<Identifier> ids = defs().sorted(path);
+            if (selected(path) == null && !ids.isEmpty()) {
+                select(path, ids.getFirst());
+            }
+        }
+        if (!tabs().contains(tab)) {
+            tab = tabs().getFirst();
+        }
+        tiles = buildTiles();
+        showSelectedTile();
+        if (rowOverflows()) {
+            Button left = addRenderableWidget(Button.builder(Component.literal("<"), button -> scrollRow(-1))
+                    .bounds(innerX(), rowY(), ARROW, TILE_HEIGHT).build());
+            left.active = rowScroll > 0;
+            Button right = addRenderableWidget(Button.builder(Component.literal(">"), button -> scrollRow(1))
+                    .bounds(innerX() + innerWidth() - ARROW, rowY(), ARROW, TILE_HEIGHT).build());
+            right.active = !lastTileVisible();
+        }
+
+        int right = frameX() + frameWidth();
+        boolean last = current == Step.CONFIRM;
+        Button next = addRenderableWidget(Button.builder(last ? Component.translatable("mythbound.screen.confirm") : CommonComponents.GUI_CONTINUE,
+                button -> next()).bounds(right - nextWidth(), footerY(), nextWidth(), FOOTER).build());
+        next.active = !waiting && (last ? ready() : selected(path(current)) != null);
+        if (step > 0) {
+            Button back = addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> changeStep(-1))
+                    .bounds(right - nextWidth() - 4 - backWidth(), footerY(), backWidth(), FOOTER).build());
+            back.active = !waiting;
+        } else if (mode != Mode.CREATE) {
+            addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
+                    .bounds(right - nextWidth() - 4 - backWidth(), footerY(), backWidth(), FOOTER).build());
+        }
+        buildDetails();
+    }
+
+    // Details
+
+    private void buildDetails() {
+        details.bounds(detailX() + 6, contentY(), detailWidth() - 9, mainBottom() - 4 - contentY());
+        details.clear();
+        evolutionLink = Optional.empty();
+        if (noContent()) {
+            details.text(Component.translatable("mythbound.screen.no_content"), Palette.BAD);
+            return;
+        }
+        Step current = current();
+        if (current != Step.CONFIRM) {
+            PathDefinition definition = definition(path(current));
+            if (definition == null) {
+                return;
+            }
+            SkillTree tree = tree(definition);
+            evolutionLink = PathPages.evolutionLink(tree);
+            switch (tab) {
+                case SKILLS -> PathPages.skills(details, tree);
+                case EVOLUTION -> PathPages.evolution(details, definition, tree, branch, this::selectBranch);
+                case STATS -> details.add(new DetailView.Stats(StatPreview.rows(previewPassives())));
+                default -> PathPages.overview(details, definition, tree, mode == Mode.CREATE);
+            }
+            return;
+        }
+        if (tab == Tab.STATS) {
+            details.add(new DetailView.Stats(StatPreview.rows(previewPassives())));
+            return;
+        }
+        if (mode != Mode.CREATE) {
+            details.text(Component.translatable(replacing ? "mythbound.screen.replace_note" : "mythbound.screen.change_warning"), Palette.WARNING);
+            details.gap(4);
+        }
+        PathDefinition definition = definition(tab == Tab.ORIGIN ? PathType.ORIGIN : PathType.CLASS);
+        if (definition != null) {
+            PathPages.overview(details, definition, tree(definition), true);
+        }
+    }
+
+    private void selectBranch(String key) {
+        if (!key.equals(branch)) {
+            branch = key;
+            click();
+            rebuildWidgets();
+        }
+    }
 
     /**
      * Origin and class as the stats show them: the chosen or viewed one at level 1; on step 1 of the creation the class
@@ -286,11 +515,10 @@ public class CreationScreen extends Screen {
         for (PathType path : PathType.values()) {
             boolean changing = mode == Mode.CREATE || (mode == Mode.ORIGIN) == (path == PathType.ORIGIN);
             if (changing) {
-                Identifier id = selected(path);
+                PathDefinition definition = definition(path);
                 boolean counted = path == PathType.ORIGIN || current() != Step.ORIGIN;
-                PathDefinition definition = id == null ? null : defs().paths(path).get(id);
                 if (counted && definition != null) {
-                    passives.addAll(StatPreview.levelOne(definition, defs().trees().get(definition.tree())));
+                    passives.addAll(StatPreview.levelOne(definition, tree(definition)));
                 }
             } else {
                 passives.addAll(CharacterLogic.passives(ClientState.definition(path), ClientState.tree(path), ClientState.character().path(path)));
@@ -299,110 +527,7 @@ public class CreationScreen extends Screen {
         return passives;
     }
 
-    // Details
-
-    private record DetailLine(@Nullable FormattedCharSequence text, int color, List<ItemStack> items) {
-    }
-
-    private void buildDetails() {
-        details.clear();
-        int width = detailWidth() - 10;
-        if (defs().origins().isEmpty() || defs().classes().isEmpty()) {
-            text(Component.translatable("mythbound.screen.no_content"), Palette.BAD, width);
-            return;
-        }
-        Step current = current();
-        if (current == Step.CONFIRM) {
-            if (mode != Mode.CLASS && origin != null) {
-                describe(PathType.ORIGIN, origin, width, true);
-            }
-            if (mode != Mode.ORIGIN && clazz != null) {
-                describe(PathType.CLASS, clazz, width, true);
-            }
-            if (mode != Mode.CREATE) {
-                text(Component.translatable(replacing ? "mythbound.screen.replace_note" : "mythbound.screen.change_warning"), Palette.WARNING, width);
-            }
-            return;
-        }
-        Identifier id = selected(path(current));
-        if (id != null) {
-            describe(path(current), id, width, false);
-        }
-    }
-
-    private void describe(PathType path, Identifier id, int width, boolean summary) {
-        PathDefinition definition = defs().paths(path).get(id);
-        if (definition == null) {
-            return;
-        }
-        SkillTree tree = defs().trees().get(definition.tree());
-        text(Component.translatable("mythbound.screen." + path.getSerializedName()).append(": ").append(definition.name()), Palette.TITLE, width);
-        if (!summary) {
-            text(definition.description(), Palette.TEXT, width);
-        }
-        List<Component> abilities = definition.abilities().stream().flatMap(entry -> entry.description().stream()).toList();
-        if (!abilities.isEmpty()) {
-            heading("mythbound.screen.abilities");
-            abilities.forEach(line -> text(Component.literal("+ ").append(line), Palette.GOOD, width));
-        }
-        List<Component> weaknesses = definition.weaknesses().stream().map(AbilityEntry::description).flatMap(Optional::stream).toList();
-        heading("mythbound.screen.weaknesses");
-        if (weaknesses.isEmpty()) {
-            text(Component.translatable("mythbound.screen.none"), Palette.MUTED, width);
-        }
-        weaknesses.forEach(line -> text(Component.literal("− ").append(line), Palette.BAD, width));
-        ResourceDefinition resource = definition.resource().map(defs().resources()::get).orElse(null);
-        if (resource != null) {
-            text(Component.translatable("mythbound.screen.resource", resource.name()), Palette.TEXT, width);
-        }
-        if (!summary && tree != null) {
-            List<Component> skills = new ArrayList<>();
-            tree.nodes().values().stream().filter(node -> node.skill().isPresent())
-                    .forEach(node -> skills.add(Component.translatable("mythbound.screen.skill_level", node.name(), node.level())));
-            if (!skills.isEmpty()) {
-                heading("mythbound.screen.skills");
-                skills.forEach(line -> text(line, Palette.SKILL, width));
-            }
-            heading("mythbound.screen.evolution");
-            Map<Integer, List<SkillNode>> evolutions = CharacterLogic.evolutionsByLevel(tree);
-            if (evolutions.isEmpty()) {
-                text(Component.translatable("mythbound.screen.none"), Palette.MUTED, width);
-            }
-            evolutions.forEach((level, nodes) -> {
-                Component names = Component.empty();
-                for (int i = 0; i < nodes.size(); i++) {
-                    names = names.copy().append(i == 0 ? Component.empty() : Component.literal(" / ")).append(nodes.get(i).evolution().orElseThrow().name());
-                }
-                text(Component.translatable(nodes.size() > 1 ? "mythbound.screen.evolution_choice" : "mythbound.screen.evolution_stage", level, names),
-                        Palette.EVOLUTION, width);
-            });
-        }
-        List<ItemStack> kit = definition.starterKit().stream().map(ItemStackTemplate::create).toList();
-        if (!kit.isEmpty() && (mode == Mode.CREATE || summary)) {
-            heading("mythbound.screen.starter_kit");
-            int perRow = Math.max(1, width / 18);
-            for (int i = 0; i < kit.size(); i += perRow) {
-                details.add(new DetailLine(null, 0, kit.subList(i, Math.min(kit.size(), i + perRow))));
-            }
-        }
-        details.add(new DetailLine(FormattedCharSequence.EMPTY, 0, List.of()));
-    }
-
-    private void heading(String key) {
-        details.add(new DetailLine(Component.translatable(key).withStyle(ChatFormatting.UNDERLINE).getVisualOrderText(), 0xFFFFFFFF, List.of()));
-    }
-
-    private void text(Component text, int color, int width) {
-        for (FormattedCharSequence line : MythDraw.wrap(text, width)) {
-            details.add(new DetailLine(line, color, List.of()));
-        }
-    }
-
-    private int lineHeight(DetailLine line) {
-        return line.items().isEmpty() ? MythDraw.LINE_HEIGHT : 18;
-    }
-
-    // Rendering and input
+    // Rendering
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
@@ -411,63 +536,174 @@ public class CreationScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        MythDraw.centered(graphics, title, width / 2, 8, 0xFFFFFFFF);
+        MythDraw.text(graphics, title, frameX(), frameY(), 0xFFFFFFFF);
         Component stepLabel = Component.translatable("mythbound.screen.step", step + 1, steps.size(),
                 Component.translatable("mythbound.screen.step." + current().name().toLowerCase(Locale.ROOT)));
-        MythDraw.centered(graphics, stepLabel, width / 2, 19, 0xFFB0B0B0);
-        MythDraw.panel(graphics, panelX(), TOP, panelWidth(), height - TOP - BOTTOM);
-        int labelY = TOP + PAD + 1;
-        if (current() != Step.CONFIRM) {
-            MythDraw.label(graphics, Component.translatable("mythbound.screen.list." + path(current()).getSerializedName()), contentX() + 1, labelY, Palette.LABEL);
-            MythDraw.inset(graphics, contentX(), insetTop(), listWidth(), insetBottom() - insetTop());
-        }
-        int middle = middleX();
-        MythDraw.label(graphics, Component.translatable("mythbound.screen.preview"), middle + 1, labelY, Palette.LABEL);
-        MythDraw.inset(graphics, middle, insetTop(), middleWidth(), previewBottom() - GAP - insetTop());
-        MythDraw.label(graphics, Component.translatable("mythbound.screen.stats"), middle + 1, statsTop() - LABEL_HEIGHT + 2, Palette.LABEL);
-        MythDraw.inset(graphics, middle, statsTop(), middleWidth(), statsHeight());
-        MythDraw.label(graphics, Component.translatable(current() == Step.CONFIRM ? "mythbound.screen.summary" : "mythbound.screen.details"),
-                detailX() + 1, labelY, Palette.LABEL);
-        MythDraw.inset(graphics, detailX(), insetTop(), detailWidth(), insetBottom() - insetTop());
+        MythDraw.text(graphics, stepLabel, frameX(), frameY() + 11, 0xFFB0B0B0);
+        MythDraw.panel(graphics, frameX(), panelY(), frameWidth(), panelBottom() - panelY());
+        MythDraw.inset(graphics, innerX(), mainY(), previewWidth(), mainBottom() - mainY());
+        MythDraw.inset(graphics, detailX(), mainY(), detailWidth(), mainBottom() - mainY());
 
         super.extractRenderState(graphics, mouseX, mouseY, a);
 
+        drawTiles(graphics, mouseX, mouseY);
         if (minecraft.player != null) {
-            int previewTop = insetTop() + 2;
-            int previewHeight = previewBottom() - GAP - 2 - previewTop;
-            int size = (int) Math.max(8, Math.min((previewHeight - 6) / 2.1, (middleWidth() - 8) / 1.2));
-            EntityPreview.rotating(graphics, minecraft.player, middle + 2, previewTop, middle + middleWidth() - 2, previewTop + previewHeight, size);
+            int top = mainY() + 3;
+            int bottom = mainBottom() - 3;
+            int size = (int) Math.max(8, Math.min((bottom - top - 8) / 2.1, (previewWidth() - 8) / 1.2));
+            EntityPreview.rotating(graphics, minecraft.player, innerX() + 2, top, innerX() + previewWidth() - 2, bottom, size);
         }
-        StatPreview.render(graphics, stats, middle + 5, statsTop() + 5, middleWidth() - 10);
-        int x = detailX();
-        int top = insetTop();
-        int bottom = insetBottom();
-        MythDraw.scissor(graphics, x + 2, top + 2, x + detailWidth() - 2, bottom - 2);
-        int y = top + 5 - detailScroll;
-        for (DetailLine line : details) {
-            if (line.text() != null) {
-                MythDraw.line(graphics, line.text(), x + 5, y, line.color(), true);
-            } else {
-                for (int i = 0; i < line.items().size(); i++) {
-                    MythDraw.itemWithCount(graphics, line.items().get(i), x + 5 + i * 18, y);
+        drawDetailHeader(graphics, mouseX, mouseY);
+        details.render(graphics, mouseX, mouseY);
+        drawEvolutionLink(graphics, mouseX, mouseY);
+    }
+
+    private void drawTiles(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int[] xs = tileXs();
+        Identifier chosen = current() == Step.CONFIRM ? null : selected(path(current()));
+        for (int i = 0; i < tiles.size(); i++) {
+            if (xs[i] < 0) {
+                continue;
+            }
+            Tile tile = tiles.get(i);
+            int x = xs[i];
+            int y = rowY();
+            int tileWidth = tileWidth(tile.definition());
+            boolean selected = tile.id() != null && tile.id().equals(chosen);
+            boolean hovered = tile.id() != null && !waiting && mouseX >= x && mouseX < x + tileWidth && mouseY >= y && mouseY < y + TILE_HEIGHT;
+            MythDraw.button(graphics, x, y, tileWidth, TILE_HEIGHT, !waiting || selected, hovered || selected);
+            if (selected) {
+                MythDraw.frame(graphics, x - 1, y - 1, tileWidth + 2, TILE_HEIGHT + 2, Palette.TITLE);
+            }
+            MythDraw.item(graphics, MythDraw.icon(tile.definition().icon()), x + 4, y + 4);
+            boolean subtitle = !tile.definition().subtitle().getString().isEmpty();
+            int nameY = subtitle ? y + 3 : y + 8;
+            MythDraw.text(graphics, tile.definition().name(), x + 24, nameY, selected ? Palette.TITLE : 0xFFFFFFFF);
+            if (subtitle) {
+                MythDraw.text(graphics, tile.definition().subtitle(), x + 24, y + 13, 0xFFC8C8C8);
+            }
+            if (selected) {
+                MythDraw.text(graphics, Component.literal("✔"), x + tileWidth - 11, nameY, Palette.TITLE);
+            }
+        }
+    }
+
+    private void drawDetailHeader(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int x = detailX() + 6;
+        int right = detailX() + detailWidth() - 6;
+        if (hasName() && !noContent()) {
+            PathDefinition definition = definition(path(current()));
+            if (definition != null) {
+                float scale = Math.min(NAME_SCALE, (right - x) / (float) Math.max(1, MythDraw.width(definition.name())));
+                MythDraw.scaled(graphics, definition.name(), x, mainY() + 6, scale, Palette.TITLE, true);
+                MythDraw.text(graphics, definition.subtitle(), x, mainY() + 20, Palette.SOFT);
+            }
+        }
+        int tabX = x;
+        int y = tabsY();
+        for (Tab each : tabs()) {
+            Component label = tabLabel(each);
+            int labelWidth = MythDraw.width(label);
+            boolean active = each == tab;
+            boolean hovered = !waiting && mouseX >= tabX - 2 && mouseX < tabX + labelWidth + 2 && mouseY >= y - 2 && mouseY < y + TAB_HEIGHT;
+            MythDraw.text(graphics, label, tabX, y + 1, active ? Palette.TITLE : hovered ? 0xFFFFFFFF : Palette.MUTED);
+            if (active) {
+                MythDraw.fill(graphics, tabX - 1, y + TAB_HEIGHT - 2, tabX + labelWidth + 1, y + TAB_HEIGHT, Palette.TITLE);
+            }
+            tabX += labelWidth + TAB_GAP;
+        }
+        MythDraw.fill(graphics, x, y + TAB_HEIGHT, right, y + TAB_HEIGHT + 1, Palette.RULE);
+    }
+
+    /** The evolution link, wrapped to the space left of the footer buttons. */
+    private List<FormattedCharSequence> linkLines(boolean hovered) {
+        Component link = evolutionLink.orElse(Component.empty());
+        if (hovered) {
+            link = link.copy().withStyle(ChatFormatting.UNDERLINE);
+        }
+        return MythDraw.wrap(link, frameWidth() - nextWidth() - 4 - backWidth() - 8);
+    }
+
+    private boolean showsLink() {
+        return evolutionLink.isPresent() && current() != Step.CONFIRM;
+    }
+
+    private int linkY(int lines) {
+        return footerY() + (FOOTER - lines * MythDraw.LINE_HEIGHT) / 2 + 1;
+    }
+
+    private boolean overLink(double mouseX, double mouseY) {
+        if (!showsLink()) {
+            return false;
+        }
+        List<FormattedCharSequence> lines = linkLines(false);
+        int widest = lines.stream().mapToInt(line -> MythDraw.font().width(line)).max().orElse(0);
+        int y = linkY(lines.size());
+        return mouseX >= frameX() && mouseX < frameX() + widest && mouseY >= y - 1 && mouseY < y + lines.size() * MythDraw.LINE_HEIGHT;
+    }
+
+    private void drawEvolutionLink(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (!showsLink()) {
+            return;
+        }
+        boolean hovered = !waiting && overLink(mouseX, mouseY);
+        List<FormattedCharSequence> lines = linkLines(hovered);
+        int y = linkY(lines.size());
+        for (FormattedCharSequence line : lines) {
+            MythDraw.line(graphics, line, frameX(), y, hovered ? Palette.TITLE : Palette.EVOLUTION, true);
+            y += MythDraw.LINE_HEIGHT;
+        }
+    }
+
+    // Input
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (super.mouseClicked(event, doubleClick)) {
+            return true;
+        }
+        if (event.button() != 0 || waiting) {
+            return false;
+        }
+        double mouseX = event.x();
+        double mouseY = event.y();
+        if (current() != Step.CONFIRM && mouseY >= rowY() && mouseY < rowY() + TILE_HEIGHT) {
+            int[] xs = tileXs();
+            for (int i = 0; i < tiles.size(); i++) {
+                Tile tile = tiles.get(i);
+                if (tile.id() != null && xs[i] >= 0 && mouseX >= xs[i] && mouseX < xs[i] + tileWidth(tile.definition())) {
+                    if (!tile.id().equals(selected(path(current())))) {
+                        select(path(current()), tile.id());
+                        click();
+                        rebuildWidgets();
+                    }
+                    return true;
                 }
             }
-            y += lineHeight(line);
         }
-        MythDraw.endScissor(graphics);
+        int tabX = detailX() + 6;
+        for (Tab each : tabs()) {
+            int labelWidth = MythDraw.width(tabLabel(each));
+            if (mouseX >= tabX - 2 && mouseX < tabX + labelWidth + 2 && mouseY >= tabsY() - 2 && mouseY < tabsY() + TAB_HEIGHT) {
+                selectTab(each);
+                return true;
+            }
+            tabX += labelWidth + TAB_GAP;
+        }
+        if (overLink(mouseX, mouseY)) {
+            selectTab(Tab.EVOLUTION);
+            return true;
+        }
+        return details.clicked(mouseX, mouseY);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (mouseX >= detailX()) {
-            int total = details.stream().mapToInt(this::lineHeight).sum();
-            int max = Math.max(0, total - (insetBottom() - insetTop()) + 10);
-            detailScroll = Math.max(0, Math.min(max, detailScroll - (int) (scrollY * 12)));
-            return true;
+        if (details.contains(mouseX, mouseY)) {
+            return details.scrolled(scrollY);
         }
-        if (current() != Step.CONFIRM && mouseX < contentX() + listWidth()) {
-            listScroll = Math.max(0, listScroll - (int) Math.signum(scrollY));
-            rebuildWidgets();
+        if (rowOverflows() && mouseY >= rowY() && mouseY < rowY() + TILE_HEIGHT) {
+            scrollRow(scrollY > 0 ? -1 : 1);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);

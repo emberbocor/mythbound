@@ -42,7 +42,7 @@ Monsters that give kill XP are in the entity type tag `mythbound:aggressive_mobs
 
 ### Character creation
 
-- The wizard has three steps. In the origin and class steps the list is on the left, the rotating model and the stats in the middle, the details on the right. The confirm step shows the model and the stats of origin and class together, with a summary.
+- The wizard has three steps. In the origin and class steps the choices are a row of buttons on top (with arrows or the mouse wheel when there are more than fit), the rotating model is on the left and the details are on the right in tabs: Overview (abilities, weaknesses, starting skill, resource, starter kit), Skills (the skills of the base tree by level), Evolution or Specialization (each branch with its skills) and Stats. A link under the panel opens the Evolution tab. The confirm step shows the chosen origin and class on top and their summaries and the combined stats in tabs.
 - The stats show Max Health, Armor, Armor Toughness, Attack Damage, Attack Speed, Movement Speed (in percent of vanilla) and Knockback Resistance at level 1: white when they are the same as vanilla, green with + when higher, red with − when lower.
 - After Confirm the wizard waits for the server and then closes; it opens once in every game mode.
 - The Stats tab of the character screen shows the same stats for your character now, with every unlocked node, as the server calculates them (without armor and items).
@@ -157,7 +157,7 @@ Content lives in `data/<namespace>/mythbound/`:
 
 | Folder | Content |
 |---|---|
-| `origin/<id>.json` | An origin: name, description, icon, `order`, `resource`, `tree`, `abilities`, `weaknesses`, `starter_kit`, `xp_sources` |
+| `origin/<id>.json` | An origin: `name`, `subtitle` (a short line under the name), `description`, `icon` (an item id, a book when left out), `order`, `resource`, `tree`, `abilities`, `weaknesses` (each with an optional `name` and `description` for the wizard), `starter_kit`, `xp_sources` |
 | `class/<id>.json` | A class, same format |
 | `skill_tree/<path>.json` | A skill tree: `nodes` with `name`, `description`, `icon`, `position` (`[column, row]`, decimals allowed), `size` (`large` or `small`, default `large`), `level`, `cost`, `requires`, `auto`, `exclusive_group`, `abilities`, `skill`, `evolution`, `revokes` |
 | `resource/<id>.json` | A resource bar: `name`, `color` (fill colour of the bar, `#RRGGBB`), `max`, `start`, `combat_timeout`, `gain`, `regen` |
@@ -178,6 +178,7 @@ The sample files in the mod jar (`data/mythbound/mythbound/`) show every field. 
 All types are in the `mythbound` namespace (`mythbound:area_burst`); the namespace may be left out. A condition without fields can be written as its id alone (`"condition": "mythbound:blocking"`).
 
 - XP sources: `kill` takes `entities` (ids or `#tags`, all when left out), `exclude`, `damage_types`, `xp` and `xp_per_health`; players and baby animals never count. `mine_block` takes `blocks` and `xp`, so each entry can be worth a different amount (rare ores more). Mining XP is only given for a block that drops its items: not in creative, not with a tool that cannot harvest it. The same rule applies on NeoForge, Forge and Fabric. Activity XP is never given in creative or spectator. Brewing XP goes to the last player who put an ingredient into the brewing stand, when the brew finishes. Renamed types (`kill_entity` → `kill`, `use_skill` → `skill_use`, `attribute` → `attribute_modifier`, `dash` → `movement`, `area_effect` → `area_burst`, `heal` → `self_buff`) make the file be skipped with that message in the log.
+- `name`, `subtitle` and `description` are text components (`{"translate": "key"}` or `{"text": "..."}`) and may be left out. The wizard shows the `description` of large nodes in the Skills and Evolution tabs, and that of an evolution node as the description of its branch; the character screen shows it in the node tooltip.
 - A file that does not parse is skipped and the error is written to the server log; the rest still loads. An origin or class whose skill tree does not exist is skipped; references to missing nodes or resource bars are reported.
 - `/reload` applies changes right away and sends them to every player.
 - If an origin or class a player has is removed, their progress stays saved but does nothing; they are told and can choose a new one from the character screen without a scroll. If the file comes back, the old progress is active again.
