@@ -8,6 +8,7 @@ import io.github.emberbocor.mythbound.core.ability.runtime.Concealment;
 import io.github.emberbocor.mythbound.core.ability.runtime.Crafting;
 import io.github.emberbocor.mythbound.core.ability.runtime.Delays;
 import io.github.emberbocor.mythbound.core.ability.runtime.Displays;
+import io.github.emberbocor.mythbound.core.ability.runtime.FreshSpawn;
 import io.github.emberbocor.mythbound.core.ability.runtime.Lines;
 import io.github.emberbocor.mythbound.core.ability.runtime.Marks;
 import io.github.emberbocor.mythbound.core.ability.runtime.Missiles;
@@ -135,7 +136,7 @@ public final class MythboundEvents {
 
     /** {@code false} for leftover summons and zone markers loaded again after a restart: they are removed. */
     public static boolean keepLoadedEntity(Entity entity) {
-        return !(entity.entityTags().contains(Summons.TAG) && !Summons.isTracked(entity)
+        return FreshSpawn.isJoining(entity) || !(entity.entityTags().contains(Summons.TAG) && !Summons.isTracked(entity)
                 || entity.entityTags().contains(Zones.TAG) && !Zones.isTracked(entity) && !Displays.isTracked(entity)
                 && !Missiles.isTracked(entity) && !SpectralWeapons.isTracked(entity));
     }

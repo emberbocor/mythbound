@@ -46,6 +46,7 @@ import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.VanillaGameEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
 
 @Mod(Mythbound.MODID)
 public final class MythboundForge {
@@ -105,8 +106,8 @@ public final class MythboundForge {
             }
             return false;
         });
-        ShieldBlockEvent.BUS.addListener((event, cancelled) -> {
-            if (!cancelled && !event.getEntity().level().isClientSide()) {
+        ShieldBlockEvent.BUS.addListener(Priority.LOWEST, event -> {
+            if (!event.getEntity().level().isClientSide()) {
                 MythboundEvents.shieldBlocked(event.getEntity(), event.getDamageSource());
             }
         });
@@ -141,8 +142,8 @@ public final class MythboundForge {
             event.setResult(critical.critical() ? Result.ALLOW : Result.DENY);
             event.setDamageModifier(critical.multiplier());
         });
-        PlayerInteractEvent.RightClickBlock.BUS.addListener((event, cancelled) -> {
-            if (!cancelled && event.getEntity() instanceof ServerPlayer player) {
+        PlayerInteractEvent.RightClickBlock.BUS.addListener(Priority.LOWEST, event -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
                 MythboundEvents.interactBlock(player, event.getHand(), event.getHitVec());
             }
         });
@@ -150,24 +151,24 @@ public final class MythboundForge {
             event.setDuration(MythboundEvents.useItemTick(event.getEntity(), event.getItem(), event.getDuration()));
             return false;
         });
-        BabyEntitySpawnEvent.BUS.addListener((event, cancelled) -> {
-            if (!cancelled && event.getCausedByPlayer() instanceof ServerPlayer player) {
+        BabyEntitySpawnEvent.BUS.addListener(Priority.LOWEST, event -> {
+            if (event.getCausedByPlayer() instanceof ServerPlayer player) {
                 MythboundEvents.bred(player, event.getParentA());
             }
         });
         PotionBrewEvent.Post.BUS.addListener(event -> MythboundEvents.brewed(event::getItem, event.getLength()));
-        LivingDamageEvent.BUS.addListener((event, cancelled) -> {
-            if (!cancelled && !event.getEntity().level().isClientSide()) {
+        LivingDamageEvent.BUS.addListener(Priority.LOWEST, event -> {
+            if (!event.getEntity().level().isClientSide()) {
                 MythboundEvents.damaged(event.getEntity(), event.getSource(), event.getAmount());
             }
         });
-        LivingDeathEvent.BUS.addListener((event, cancelled) -> {
-            if (!cancelled && !event.getEntity().level().isClientSide()) {
+        LivingDeathEvent.BUS.addListener(Priority.LOWEST, event -> {
+            if (!event.getEntity().level().isClientSide()) {
                 MythboundEvents.entityDied(event.getEntity(), event.getSource());
             }
         });
-        BlockEvent.BreakEvent.BUS.addListener((event, cancelled) -> {
-            if (!cancelled && event.getPlayer() instanceof ServerPlayer player && !player.isCreative()
+        BlockEvent.BreakEvent.BUS.addListener(Priority.LOWEST, event -> {
+            if (event.getPlayer() instanceof ServerPlayer player && !player.isCreative()
                     && event.getState().canHarvestBlock(event.getLevel(), event.getPos(), player)) {
                 MythboundEvents.blockBroken(player, event.getState());
             }

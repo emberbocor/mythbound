@@ -122,7 +122,7 @@ public final class Displays {
             return loaded;
         });
         if (entity != null) {
-            level.addFreshEntity(entity);
+            FreshSpawn.add(level, entity);
         }
         return entity;
     }

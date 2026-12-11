@@ -93,7 +93,7 @@ public final class Summons {
         }
         entity.addTag(TAG);
         SummonCredit.bind(entity, owner, skill.killXpMultiplier(), path);
-        level.addFreshEntity(entity);
+        FreshSpawn.add(level, entity);
         level.sendParticles(ParticleTypes.POOF, entity.getX(), entity.getY() + 0.5, entity.getZ(), 20, 0.5, 0.5, 0.5, 0.02);
         return entity;
     }

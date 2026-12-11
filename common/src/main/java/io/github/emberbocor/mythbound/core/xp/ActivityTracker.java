@@ -62,7 +62,8 @@ public final class ActivityTracker {
     public static void tick(ServerPlayer player, State state) {
         AbstractContainerMenu menu = player.containerMenu;
         merchant(player, state, menu);
-        crafted(player, state, menu);
+        smelted(player, state, menu);
+        smithing(player, state, menu);
         anvil(player, state, menu);
         brewing(player, state, menu);
         enchant(player, state);
@@ -141,31 +142,54 @@ public final class ActivityTracker {
         state.merchant = null;
     }
 
-    // Furnaces and smithing tables (result taken = crafted statistic of the result item)
+    // Furnaces (result taken = crafted statistic of the result item)
 
-    private static void crafted(ServerPlayer player, State state, AbstractContainerMenu menu) {
-        int resultSlot = menu instanceof AbstractFurnaceMenu ? 2 : menu instanceof SmithingMenu ? 3 : -1;
-        if (resultSlot < 0 || menu != state.craftMenu) {
-            state.craftMenu = resultSlot < 0 ? null : menu;
+    private static void smelted(ServerPlayer player, State state, AbstractContainerMenu menu) {
+        if (!(menu instanceof AbstractFurnaceMenu) || menu != state.craftMenu) {
+            state.craftMenu = menu instanceof AbstractFurnaceMenu ? menu : null;
             state.watched = null;
-            if (resultSlot < 0) {
+            if (state.craftMenu == null) {
                 return;
             }
         }
         if (state.watched != null) {
             int now = stat(player, Stats.ITEM_CRAFTED.get(state.watched));
             if (now > state.watchedStat) {
-                award(player, menu instanceof SmithingMenu
-                        ? new Activity(Activity.Kind.USE_STATION, null, ItemStack.EMPTY, Blocks.SMITHING_TABLE.defaultBlockState(), 1)
-                        : new Activity(Activity.Kind.SMELT, null, new ItemStack(state.watched), null, now - state.watchedStat));
+                award(player, new Activity(Activity.Kind.SMELT, null, new ItemStack(state.watched), null, now - state.watchedStat));
             }
             state.watchedStat = now;
         }
-        ItemStack result = menu.getSlot(resultSlot).getItem();
+        ItemStack result = menu.getSlot(2).getItem();
         if (!result.isEmpty() && result.getItem() != state.watched) {
             state.watched = result.getItem();
             state.watchedStat = stat(player, Stats.ITEM_CRAFTED.get(state.watched));
         }
+    }
+
+    // Smithing tables: the crafted statistic misses shift-clicked results, so a use is the template and the base used
+    // up in the same tick while the result left the table for the player
+
+    private static void smithing(ServerPlayer player, State state, AbstractContainerMenu menu) {
+        if (!(menu instanceof SmithingMenu)) {
+            state.smithingMenu = null;
+            return;
+        }
+        int template = menu.getSlot(0).getItem().getCount();
+        int base = menu.getSlot(1).getItem().getCount();
+        ItemStack result = menu.getSlot(3).getItem();
+        if (state.smithingMenu == menu && state.smithingResult != null && template < state.smithingTemplate && base < state.smithingBase
+                && result.isEmpty() && held(player, menu, state.smithingResult) > state.smithingHeld) {
+            award(player, new Activity(Activity.Kind.USE_STATION, null, ItemStack.EMPTY, Blocks.SMITHING_TABLE.defaultBlockState(), 1));
+        }
+        state.smithingMenu = menu;
+        state.smithingTemplate = template;
+        state.smithingBase = base;
+        state.smithingResult = result.isEmpty() ? null : result.getItem();
+        state.smithingHeld = state.smithingResult == null ? 0 : held(player, menu, state.smithingResult);
+    }
+
+    private static int held(ServerPlayer player, AbstractContainerMenu menu, Item item) {
+        return player.getInventory().countItem(item) + (menu.getCarried().is(item) ? menu.getCarried().getCount() : 0);
     }
 
     /** Anvils cost levels: a drop in level while an anvil is open is a use. */
@@ -328,6 +352,13 @@ public final class ActivityTracker {
         @Nullable
         Item watched;
         int watchedStat;
+        @Nullable
+        AbstractContainerMenu smithingMenu;
+        int smithingTemplate;
+        int smithingBase;
+        @Nullable
+        Item smithingResult;
+        int smithingHeld;
         @Nullable
         AbstractContainerMenu anvilMenu;
         int anvilLevel;

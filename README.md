@@ -116,7 +116,7 @@ The scroll is used up only when the change is confirmed. No starter kit is given
 | | NeoForge | Forge | Fabric |
 |---|---|---|---|
 | Minecraft | 26.1 to 26.1.2 | 26.1 to 26.1.2 | 26.1 to 26.1.2 |
-| Loader | NeoForge 26.1.0.1-beta or newer | Forge 62.0.0+ for 26.1, 63.0.0+ for 26.1.1, 64.0.0+ for 26.1.2 | Fabric Loader 0.18.4 or newer |
+| Loader | NeoForge 26.1.0.1-beta or newer | Forge 62.0.3+ for 26.1, 63.0.0+ for 26.1.1, 64.0.0+ for 26.1.2 | Fabric Loader 0.18.4 or newer |
 | Java | 25 | 25 | 25 |
 | Other | | | Fabric API 0.144.0 or newer |
 | Jar | `mythbound-neoforge-26.1-26.1.2-<version>.jar` | `mythbound-forge-26.1-26.1.2-<version>.jar` | `mythbound-fabric-26.1-26.1.2-<version>.jar` |
