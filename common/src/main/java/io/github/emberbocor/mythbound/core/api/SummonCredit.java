@@ -13,8 +13,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
 /**
- * Kill XP for summons. A summoning ability binds its summon to the owner; when the summon kills, the owner gets the kill
- * XP of their origin and class times the multiplier. A binding lasts while the summon is loaded.
+ * Kill XP for summons. A summoning ability binds its summon to the owner and the path (origin or class) of the
+ * ability; when the summon kills (or deals the killing blow as the direct cause of skill damage), the owner gets the kill
+ * XP of that path times the multiplier. A binding lasts while the summon is loaded.
  */
 public final class SummonCredit {
     public static final double DEFAULT_KILL_XP_MULTIPLIER = 0.5;
@@ -23,14 +24,14 @@ public final class SummonCredit {
             .optionalFieldOf("kill_xp_multiplier", DEFAULT_KILL_XP_MULTIPLIER);
     private static final Map<Entity, Binding> BINDINGS = new WeakHashMap<>();
 
-    public record Binding(UUID owner, double multiplier) {
+    public record Binding(UUID owner, double multiplier, PathType path) {
     }
 
     private SummonCredit() {
     }
 
-    public static synchronized void bind(Entity summon, ServerPlayer owner, double multiplier) {
-        BINDINGS.put(summon, new Binding(owner.getUUID(), multiplier));
+    public static synchronized void bind(Entity summon, ServerPlayer owner, double multiplier, PathType path) {
+        BINDINGS.put(summon, new Binding(owner.getUUID(), multiplier, path));
     }
 
     public static synchronized void unbind(Entity summon) {

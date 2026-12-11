@@ -6,6 +6,7 @@
   "mixins": [
     "AnimalMixin",
     "BrewingStandBlockEntityMixin",
+    "EnderManMixin",
     "FabricPlayerMixin",
     "FarmlandBlockMixin",
     "LivingEntityMixin"

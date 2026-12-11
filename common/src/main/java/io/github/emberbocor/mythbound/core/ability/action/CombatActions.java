@@ -8,10 +8,16 @@ import io.github.emberbocor.mythbound.core.ability.runtime.Marks;
 import io.github.emberbocor.mythbound.core.ability.runtime.MobControl;
 import io.github.emberbocor.mythbound.core.api.AbilityAction;
 import io.github.emberbocor.mythbound.core.api.AbilityContext;
+import io.github.emberbocor.mythbound.core.ability.TargetFilter;
+import io.github.emberbocor.mythbound.core.ability.runtime.Fx;
+import io.github.emberbocor.mythbound.core.data.ParticleSpec;
+import io.github.emberbocor.mythbound.core.registry.MythboundDamageTypes;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.damagesource.DamageSource;
@@ -142,6 +148,52 @@ public final class CombatActions {
         @Override
         public String getSerializedName() {
             return this == INCOMING ? "incoming" : "outgoing";
+        }
+    }
+
+    /**
+     * A fan-shaped shockwave behind the target, away from the player: entities within {@code range} of the target and
+     * within {@code angle} degrees of that direction that match {@code targets} take {@code fraction} of the damage in
+     * the context (the hit that caused it) as skill damage; {@code particles} draw the fan.
+     */
+    public record ShockwaveBehind(double range, double angle, float fraction, TargetFilter targets, List<ParticleSpec> particles) implements AbilityAction {
+        public static final MapCodec<ShockwaveBehind> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.doubleRange(0.5, 16).optionalFieldOf("range", 3.0).forGetter(ShockwaveBehind::range),
+                Codec.doubleRange(1, 360).optionalFieldOf("angle", 90.0).forGetter(ShockwaveBehind::angle),
+                Codec.floatRange(0, 10).optionalFieldOf("fraction", 0.4f).forGetter(ShockwaveBehind::fraction),
+                TargetFilter.CODEC.optionalFieldOf("targets", TargetFilter.ENEMIES).forGetter(ShockwaveBehind::targets),
+                ParticleSpec.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(ShockwaveBehind::particles)
+        ).apply(instance, ShockwaveBehind::new));
+
+        @Override
+        public MapCodec<ShockwaveBehind> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public void run(AbilityContext context) {
+            if (!(context.target() instanceof LivingEntity victim) || context.amount() <= 0) {
+                return;
+            }
+            Vec3 direction = victim.position().subtract(context.player().position()).multiply(1, 0, 1);
+            if (direction.lengthSqr() < 1.0E-4) {
+                return;
+            }
+            Vec3 forward = direction.normalize();
+            double cos = Math.cos(Math.toRadians(angle / 2));
+            float damage = context.amount() * fraction;
+            ServerLevel level = context.level();
+            for (int i = 1; i <= 3; i++) {
+                Vec3 at = victim.position().add(forward.scale(range * i / 3)).add(0, victim.getBbHeight() / 2, 0);
+                Fx.particles(level, particles, at.x, at.y, at.z);
+            }
+            DamageSource source = new DamageSource(MythboundDamageTypes.holder(level, MythboundDamageTypes.SKILL), context.player());
+            for (LivingEntity other : targets.around(context.player(), victim.position(), range)) {
+                Vec3 to = other.position().subtract(victim.position()).multiply(1, 0, 1);
+                if (other != victim && other != context.player() && to.lengthSqr() > 1.0E-4 && to.normalize().dot(forward) >= cos) {
+                    AbilityRuntime.skillDamage(() -> other.hurtServer(level, source, damage));
+                }
+            }
         }
     }
 }

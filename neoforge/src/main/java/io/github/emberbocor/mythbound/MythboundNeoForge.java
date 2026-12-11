@@ -38,7 +38,10 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.living.EnderManAngerEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
@@ -119,7 +122,22 @@ public final class MythboundNeoForge {
             }
         });
         bus.addListener(EventPriority.HIGHEST, (LivingDeathEvent event) -> {
-            if (!event.getEntity().level().isClientSide() && !MythboundEvents.allowDeath(event.getEntity())) {
+            if (!event.getEntity().level().isClientSide() && !MythboundEvents.allowDeath(event.getEntity(), event.getSource())) {
+                event.setCanceled(true);
+            }
+        });
+        bus.addListener((MobEffectEvent.Applicable event) -> {
+            if (!event.getEntity().level().isClientSide() && !MythboundEvents.canBeAffected(event.getEntity(), event.getEffectInstance())) {
+                event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            }
+        });
+        bus.addListener((LivingChangeTargetEvent event) -> {
+            if (!event.getEntity().level().isClientSide() && !MythboundEvents.allowTarget(event.getEntity(), event.getNewAboutToBeSetTarget())) {
+                event.setCanceled(true);
+            }
+        });
+        bus.addListener((EnderManAngerEvent event) -> {
+            if (!MythboundEvents.allowEndermanStare(event.getPlayer())) {
                 event.setCanceled(true);
             }
         });

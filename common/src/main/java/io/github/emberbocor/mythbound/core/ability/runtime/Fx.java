@@ -3,7 +3,7 @@ package io.github.emberbocor.mythbound.core.ability.runtime;
 import io.github.emberbocor.mythbound.core.data.ParticleSpec;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -16,7 +16,8 @@ public final class Fx {
     }
 
     public static void particles(ServerLevel level, ParticleSpec particle, double x, double y, double z) {
-        if (BuiltInRegistries.PARTICLE_TYPE.getValue(particle.type()) instanceof SimpleParticleType type) {
+        ParticleOptions type = particle.options();
+        if (type != null) {
             level.sendParticles(type, x, y, z, particle.count(), particle.spread(), particle.spread(), particle.spread(), particle.speed());
         }
     }
@@ -30,7 +31,8 @@ public final class Fx {
     /** Particles spread on a ring of {@code radius} around the point. */
     public static void ring(ServerLevel level, List<ParticleSpec> particles, Vec3 center, double radius) {
         for (ParticleSpec particle : particles) {
-            if (BuiltInRegistries.PARTICLE_TYPE.getValue(particle.type()) instanceof SimpleParticleType type) {
+            ParticleOptions type = particle.options();
+            if (type != null) {
                 int points = Math.max(8, (int) (radius * 6));
                 for (int i = 0; i < points; i++) {
                     double angle = Math.PI * 2 * i / points;
@@ -45,7 +47,8 @@ public final class Fx {
     public static void line(ServerLevel level, List<ParticleSpec> particles, Vec3 from, Vec3 to, double step) {
         double length = from.distanceTo(to);
         for (ParticleSpec particle : particles) {
-            if (BuiltInRegistries.PARTICLE_TYPE.getValue(particle.type()) instanceof SimpleParticleType type) {
+            ParticleOptions type = particle.options();
+            if (type != null) {
                 for (double d = 0; d <= length; d += step) {
                     Vec3 at = from.lerp(to, length == 0 ? 0 : d / length);
                     level.sendParticles(type, at.x, at.y, at.z, 1, particle.spread() * 0.1, particle.spread() * 0.1, particle.spread() * 0.1, particle.speed());

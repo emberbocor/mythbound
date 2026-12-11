@@ -1,0 +1,67 @@
+{
+  "name": {
+    "translate": "mythbound.resource.heat"
+  },
+  "color": "#E8572A",
+  "max": 100,
+  "start": 50,
+  "gain": [
+    {
+      "on": "mythbound:deal_damage",
+      "amount": 2
+    }
+  ],
+  "regen": [
+    {
+      "amount": 1,
+      "interval": 40
+    },
+    {
+      "amount": 2,
+      "interval": 20,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": {
+          "type": "mythbound:biome",
+          "biomes": "#mythbound:hot_biomes"
+        }
+      }
+    },
+    {
+      "amount": 2,
+      "interval": 20,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": {
+          "type": "mythbound:near_blocks",
+          "blocks": "#mythbound:heat_sources",
+          "radius": 2
+        }
+      }
+    },
+    {
+      "amount": 1,
+      "interval": 20,
+      "when": "mythbound:in_combat"
+    },
+    {
+      "amount": -2,
+      "interval": 20,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": {
+          "type": "mythbound:biome",
+          "biomes": "#mythbound:cold_biomes"
+        }
+      }
+    },
+    {
+      "amount": -4,
+      "interval": 20,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": "mythbound:in_water"
+      }
+    }
+  ]
+}

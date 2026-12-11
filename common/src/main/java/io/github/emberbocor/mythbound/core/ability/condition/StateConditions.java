@@ -11,10 +11,12 @@ import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.data.IdOrTagList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -91,7 +93,8 @@ public final class StateConditions {
 
     /**
      * Flag conditions without fields: {@code blocking}, {@code in_water}, {@code sky_visible}, {@code sprinting},
-     * {@code sneaking} and {@code skill_damage} (the damage comes from a skill).
+     * {@code sneaking}, {@code skill_damage} (the damage comes from a skill), {@code underwater} (eyes in water) and
+     * {@code in_sunlight} (daylight would burn an undead mob here).
      */
     public record Flag(Kind kind) implements AbilityCondition {
         public static final MapCodec<Flag> BLOCKING = MapCodec.unit(new Flag(Kind.BLOCKING));
@@ -100,9 +103,11 @@ public final class StateConditions {
         public static final MapCodec<Flag> SPRINTING = MapCodec.unit(new Flag(Kind.SPRINTING));
         public static final MapCodec<Flag> SNEAKING = MapCodec.unit(new Flag(Kind.SNEAKING));
         public static final MapCodec<Flag> SKILL_DAMAGE = MapCodec.unit(new Flag(Kind.SKILL_DAMAGE));
+        public static final MapCodec<Flag> UNDERWATER = MapCodec.unit(new Flag(Kind.UNDERWATER));
+        public static final MapCodec<Flag> IN_SUNLIGHT = MapCodec.unit(new Flag(Kind.IN_SUNLIGHT));
 
         public enum Kind {
-            BLOCKING, IN_WATER, SKY_VISIBLE, SPRINTING, SNEAKING, SKILL_DAMAGE
+            BLOCKING, IN_WATER, SKY_VISIBLE, SPRINTING, SNEAKING, SKILL_DAMAGE, UNDERWATER, IN_SUNLIGHT
         }
 
         @Override
@@ -114,6 +119,8 @@ public final class StateConditions {
                 case SPRINTING -> SPRINTING;
                 case SNEAKING -> SNEAKING;
                 case SKILL_DAMAGE -> SKILL_DAMAGE;
+                case UNDERWATER -> UNDERWATER;
+                case IN_SUNLIGHT -> IN_SUNLIGHT;
             };
         }
 
@@ -127,7 +134,52 @@ public final class StateConditions {
                 case SPRINTING -> player.isSprinting();
                 case SNEAKING -> player.isShiftKeyDown();
                 case SKILL_DAMAGE -> AbilityRuntime.isSkillDamage();
+                case UNDERWATER -> player.isUnderWater();
+                case IN_SUNLIGHT -> inSunlight(player);
             };
+        }
+    }
+
+    /**
+     * Whether daylight would set an undead mob on fire where the player stands (without the random chance): monsters
+     * burn in this dimension now, the light is bright, the sky is visible from the eyes, and no water, rain or powder snow.
+     */
+    public static boolean inSunlight(ServerPlayer player) {
+        if (!player.level().environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, player.position())
+                || brightness(player) <= 0.5F || player.isInWaterOrRain() || player.isInPowderSnow || player.wasInPowderSnow) {
+            return false;
+        }
+        return player.level().canSeeSky(BlockPos.containing(player.getX(), player.getEyeY(), player.getZ()));
+    }
+
+    /** The light level at the player's eyes on the 0-1 curve vanilla uses for undead burning and mob spawning. */
+    public static float brightness(ServerPlayer player) {
+        float light = player.level().getMaxLocalRawBrightness(BlockPos.containing(player.getX(), player.getEyeY(), player.getZ())) / 15.0F;
+        return Mth.lerp(player.level().dimensionType().ambientLight(), light / (4.0F - 3.0F * light), 1.0F);
+    }
+
+    /** {@code near_blocks}: a block of {@code blocks} within {@code radius} blocks (a cube) of the player. */
+    public record NearBlocks(IdOrTagList<Block> blocks, int radius) implements AbilityCondition {
+        public static final MapCodec<NearBlocks> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                IdOrTagList.codec(Registries.BLOCK).fieldOf("blocks").forGetter(NearBlocks::blocks),
+                ExtraCodecs.intRange(1, 4).optionalFieldOf("radius", 2).forGetter(NearBlocks::radius)
+        ).apply(instance, NearBlocks::new));
+
+        @Override
+        public MapCodec<NearBlocks> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean test(AbilityContext context) {
+            ServerPlayer player = context.player();
+            BlockPos center = player.blockPosition();
+            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+                if (blocks.matchesAny(player.level().getBlockState(pos).typeHolder())) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 

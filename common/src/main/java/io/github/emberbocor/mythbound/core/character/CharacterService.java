@@ -13,6 +13,7 @@ import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityState;
 import io.github.emberbocor.mythbound.core.ability.runtime.Fx;
 import io.github.emberbocor.mythbound.core.ability.runtime.Projectiles;
+import io.github.emberbocor.mythbound.core.ability.runtime.SpectralWeapons;
 import io.github.emberbocor.mythbound.core.ability.runtime.Summons;
 import io.github.emberbocor.mythbound.core.api.AbilityCondition;
 import io.github.emberbocor.mythbound.core.api.AbilityTriggers;
@@ -163,11 +164,13 @@ public final class CharacterService {
     /** Dimension change: summons stay behind (they are removed), passives are applied again. */
     public static void onChangedDimension(ServerPlayer player) {
         Summons.removeAll(player);
+        SpectralWeapons.removeAll(player);
         onRespawn(player);
     }
 
     public static void onLeave(ServerPlayer player) {
         Summons.removeAll(player);
+        SpectralWeapons.removeAll(player);
     }
 
     public static void onDefinitionsReloaded(ServerPlayer player) {
@@ -437,10 +440,12 @@ public final class CharacterService {
             }
         }
         ServerLevel level = player.level();
+        AbilityState.ElementMemory element = AbilityRuntime.cast(player, skill.element());
         if (!skill.effect().activate(new ActiveSkill.Context(player, level, path, key))) {
+            AbilityRuntime.uncast(player, element);
             return;
         }
-        if (payer != null) {
+        if (payer != null && !AbilityRuntime.freeCast(player, data.path(PathType.ORIGIN) == payer ? PathType.ORIGIN : PathType.CLASS)) {
             payer.setResource(payer.resource() - cost);
         }
         int cooldown = (int) Math.round(skill.cooldown() * config().cooldownMultiplier);
@@ -543,6 +548,12 @@ public final class CharacterService {
         PathProgress progress = get(player).path(path);
         ResourceDefinition resource = progress.resourceId().map(defs().resources()::get).orElse(null);
         return resource == null ? -1 : progress.resource() / resource.max();
+    }
+
+    /** The current amount of the resource of {@code path}, 0 without one. */
+    public static float resource(ServerPlayer player, PathType path) {
+        PathProgress progress = get(player).path(path);
+        return progress.resourceId().map(defs().resources()::get).isPresent() ? progress.resource() : 0;
     }
 
     public static void addResource(ServerPlayer player, PathType path, float amount) {
@@ -671,22 +682,23 @@ public final class CharacterService {
         }
         fire(player, data, new ResourceEvent(ResourceEvent.Kind.KILL, player, 1, victim));
         AbilityRuntime.fire(player, AbilityTriggers.ON_KILL, victim, source, 0);
-        awardKillXp(player, data, victim, source, 1);
+        awardKillXp(player, data, victim, source, 1, List.of(PathType.values()));
     }
 
-    /** A summon of {@code owner} killed {@code victim}: the owner's kill XP times {@code multiplier}. */
-    public static void onSummonKill(ServerPlayer owner, LivingEntity victim, DamageSource source, double multiplier) {
+    /** A summon of {@code owner} killed {@code victim}: kill XP of the summoning ability's path only, times the multiplier. */
+    public static void onSummonKill(ServerPlayer owner, LivingEntity victim, DamageSource source, double multiplier, PathType path) {
         CharacterData data = get(owner);
         if (data.created()) {
-            awardKillXp(owner, data, victim, source, multiplier);
+            awardKillXp(owner, data, victim, source, multiplier, List.of(path));
         }
     }
 
-    private static void awardKillXp(ServerPlayer player, CharacterData data, LivingEntity victim, DamageSource damage, double multiplier) {
+    private static void awardKillXp(ServerPlayer player, CharacterData data, LivingEntity victim, DamageSource damage, double multiplier,
+                                    List<PathType> paths) {
         if (!earnsXp(player)) {
             return;
         }
-        for (PathType path : PathType.values()) {
+        for (PathType path : paths) {
             PathDefinition definition = definition(data, path);
             if (definition != null) {
                 int xp = 0;
@@ -772,6 +784,7 @@ public final class CharacterService {
         for (CharacterData.AppliedEffect effect : data.appliedEffects) {
             player.addEffect(new MobEffectInstance(effect.effect(), EFFECT_DURATION, effect.amplifier(), true, effect.showIcon(), effect.showIcon()));
         }
+        AbilityRuntime.restoreTemporary(player);
         AbilityRuntime.refreshConditionals(player);
     }
 

@@ -30,13 +30,36 @@ public final class Displays {
     /** An item display that stays until its owner discards it. */
     @Nullable
     public static Entity item(ServerLevel level, Identifier item, Vec3 pos, String billboard) {
+        return item(level, item, pos, billboard, 0, false);
+    }
+
+    /**
+     * An item display that stays until its owner discards it; the client smooths moves over {@code teleportDuration}
+     * ticks, and {@code glint} adds the enchantment shimmer.
+     */
+    @Nullable
+    public static Entity item(ServerLevel level, Identifier item, Vec3 pos, String billboard, int teleportDuration, boolean glint) {
         CompoundTag stack = new CompoundTag();
         stack.putString("id", item.toString());
         stack.putInt("count", 1);
+        if (glint) {
+            CompoundTag components = new CompoundTag();
+            components.putBoolean("minecraft:enchantment_glint_override", true);
+            stack.put("components", components);
+        }
         CompoundTag tag = base(EntityType.ITEM_DISPLAY);
         tag.put("item", stack);
         tag.putString("billboard", billboard);
+        if (teleportDuration > 0) {
+            tag.putInt("teleport_duration", teleportDuration);
+        }
         return spawn(level, tag, pos, 0);
+    }
+
+    /** An invisible marker (never sent to clients) that stays until its owner discards it. */
+    @Nullable
+    public static Entity marker(ServerLevel level, Vec3 pos) {
+        return spawn(level, base(EntityType.MARKER), pos, 0);
     }
 
     /** An item display that flies from {@code pos} with {@code velocity} blocks per tick for {@code life} ticks. */

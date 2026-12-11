@@ -1,0 +1,102 @@
+{
+  "name": {
+    "translate": "mythbound.class.mage"
+  },
+  "subtitle": {
+    "translate": "mythbound.class.mage.subtitle"
+  },
+  "description": {
+    "translate": "mythbound.class.mage.description"
+  },
+  "icon": "minecraft:enchanted_book",
+  "order": 3,
+  "resource": "mythbound:mana",
+  "tree": "mythbound:class/mage",
+  "abilities": [
+    {
+      "type": "mythbound:enchant_cost",
+      "reduction": 1,
+      "name": {
+        "translate": "mythbound.class.mage.ability.arcane_affinity"
+      },
+      "description": {
+        "translate": "mythbound.class.mage.ability.arcane_affinity.description"
+      }
+    },
+    {
+      "type": "mythbound:resource_regen",
+      "amount": 1,
+      "interval": 20,
+      "condition": "mythbound:out_of_combat",
+      "name": {
+        "translate": "mythbound.class.mage.ability.calm_mind"
+      },
+      "description": {
+        "translate": "mythbound.class.mage.ability.calm_mind.description"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:damage_modifier",
+      "direction": "incoming",
+      "multiplier": 1.15,
+      "condition": {
+        "type": "mythbound:damage_type",
+        "types": [
+          "minecraft:player_attack",
+          "minecraft:mob_attack",
+          "minecraft:mob_attack_no_aggro"
+        ]
+      },
+      "name": {
+        "translate": "mythbound.class.mage.weakness.fragile"
+      },
+      "description": {
+        "translate": "mythbound.class.mage.weakness.fragile.description"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:leather_chestplate",
+      "components": {
+        "minecraft:dyed_color": 8011711
+      }
+    },
+    {
+      "id": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:healing"
+        }
+      }
+    },
+    {
+      "id": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:healing"
+        }
+      }
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:kill",
+      "entities": "#mythbound:aggressive_mobs",
+      "damage_types": [
+        "mythbound:skill"
+      ],
+      "xp": 3
+    },
+    {
+      "type": "mythbound:enchant",
+      "xp": 3
+    },
+    {
+      "type": "mythbound:brew",
+      "xp": 2
+    }
+  ]
+}

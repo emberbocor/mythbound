@@ -23,6 +23,8 @@ public final class AbilityTriggers {
     public static final Identifier ON_SHIELD_DISABLED = register(Mythbound.id("on_shield_disabled"));
     /** Health dropped below the trigger's {@code threshold}. */
     public static final Identifier ON_LOW_HEALTH = register(Mythbound.id("on_low_health"));
+    /** A living entity died within the trigger's {@code radius} of the player, whoever killed it; the target is the dead entity. */
+    public static final Identifier ON_NEARBY_DEATH = register(Mythbound.id("on_nearby_death"));
     public static final Codec<Identifier> CODEC = Identifier.CODEC.validate(id -> IDS.contains(id) ? DataResult.success(id)
             : DataResult.error(() -> "Unknown ability trigger '" + id + "', known: " + IDS));
 

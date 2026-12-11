@@ -1,13 +1,17 @@
 package io.github.emberbocor.mythbound.core.client;
 
 import io.github.emberbocor.mythbound.core.MythboundEvents;
+import io.github.emberbocor.mythbound.core.ability.WingsAbility;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterScreen;
 import io.github.emberbocor.mythbound.core.client.screen.CreationScreen;
 import io.github.emberbocor.mythbound.core.config.ClientConfig;
 import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
 import io.github.emberbocor.mythbound.core.platform.ClientServices;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffects;
 
 /** Client entry points called by each loader. */
 public final class MythboundClient {
@@ -18,6 +22,9 @@ public final class MythboundClient {
         ClientConfig.load();
         MythboundEvents.clientDrawTime = player -> player == Minecraft.getInstance().player ? ClientState.drawTimeMultiplier() : 1.0;
         MythboundEvents.clientSwimSpeed = player -> player == Minecraft.getInstance().player ? ClientState.swimSpeedMultiplier() : 1.0;
+        MythboundEvents.clientCanGlide = player -> player == Minecraft.getInstance().player && !player.onGround() && !player.isPassenger()
+                && !player.isInWater() && !player.hasEffect(MobEffects.LEVITATION) && ClientState.wings() != null;
+        MythboundEvents.clientLavaSwim = player -> player == Minecraft.getInstance().player ? ClientState.lavaSwim() : null;
     }
 
     public static void tick() {
@@ -29,6 +36,9 @@ public final class MythboundClient {
             ClientState.tickCooldowns();
         }
         NightSight.tick(minecraft);
+        if (!minecraft.isPaused()) {
+            wings(minecraft.player);
+        }
         if (KeyBindings.characterScreen() == null || !ClientState.received()) {
             return;
         }
@@ -50,6 +60,14 @@ public final class MythboundClient {
                     }
                 }
             }
+        }
+    }
+
+    /** Wings climb and stall: the client moves its own player; the server only pays the resource. */
+    private static void wings(LocalPlayer player) {
+        Map.Entry<PathType, WingsAbility> wings = ClientState.wings();
+        if (wings != null && player.isFallFlying()) {
+            wings.getValue().move(player, player.input.keyPresses.forward(), ClientState.character().path(wings.getKey()).resource() > 0);
         }
     }
 }

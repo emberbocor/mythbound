@@ -58,7 +58,7 @@ public final class Summons {
         }
         boolean spawned = false;
         for (int i = 0; i < skill.count(); i++) {
-            Entity entity = spawn(owner, skill, i);
+            Entity entity = spawn(owner, path, skill, i);
             if (entity != null) {
                 summons.add(new Summon(entity, path, skill, level.getGameTime() + skill.duration()));
                 spawned = true;
@@ -68,7 +68,7 @@ public final class Summons {
     }
 
     @Nullable
-    private static Entity spawn(ServerPlayer owner, SummonSkill skill, int index) {
+    private static Entity spawn(ServerPlayer owner, PathType path, SummonSkill skill, int index) {
         ServerLevel level = owner.level();
         Entity entity = skill.entity().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (entity == null) {
@@ -80,7 +80,7 @@ public final class Summons {
         Vec3 offset = look.yRot((float) angle).scale(2);
         entity.snapTo(owner.getX() + offset.x, owner.getY(), owner.getZ() + offset.z, owner.getYRot(), 0);
         if (entity instanceof Mob mob) {
-            skill.equipment().forEach((slot, item) -> {
+            skill.equipmentFor(index).forEach((slot, item) -> {
                 mob.setItemSlot(slot, item.create());
                 mob.setDropChance(slot, 0);
             });
@@ -92,7 +92,7 @@ public final class Summons {
             entity.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(owner.getGameProfile()));
         }
         entity.addTag(TAG);
-        SummonCredit.bind(entity, owner, skill.killXpMultiplier());
+        SummonCredit.bind(entity, owner, skill.killXpMultiplier(), path);
         level.addFreshEntity(entity);
         level.sendParticles(ParticleTypes.POOF, entity.getX(), entity.getY() + 0.5, entity.getZ(), 20, 0.5, 0.5, 0.5, 0.02);
         return entity;

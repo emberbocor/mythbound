@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -133,6 +134,51 @@ public interface PassiveAbility {
 
     /** Extra durability restored by anvil repairs, as a fraction of the vanilla repair. */
     default double anvilRepairBonus() {
+        return 0;
+    }
+
+    /** Mob effects that never apply to the player. */
+    default boolean blocksEffect(Holder<MobEffect> effect) {
+        return false;
+    }
+
+    /** Instant Health hurts and Instant Damage heals, as for undead mobs. */
+    default boolean invertedHealing() {
+        return false;
+    }
+
+    /** Piglins treat the player as if they wore gold armor. */
+    default boolean piglinNeutral() {
+        return false;
+    }
+
+    /** Endermen do not get angry when the player looks at them. */
+    default boolean stareImmune() {
+        return false;
+    }
+
+    /** {@code mob} does not attack the player unless the player hit it first. */
+    default boolean ignoredBy(Mob mob) {
+        return false;
+    }
+
+    /** Chance (0-1) that a hit leaves {@code armor} without durability loss. */
+    default float armorSaveChance(ItemStack armor) {
+        return 0;
+    }
+
+    /** Levels taken off enchanting table costs (never below 1). */
+    default int enchantCostReduction() {
+        return 0;
+    }
+
+    /** Damage taken after every other modifier, before armor; may move part of it onto the path's resource. */
+    default float absorbDamage(AbilityContext context, float amount) {
+        return amount;
+    }
+
+    /** Chance (0-1) that an active skill paid from this ability's path costs nothing. */
+    default float freeCastChance() {
         return 0;
     }
 }

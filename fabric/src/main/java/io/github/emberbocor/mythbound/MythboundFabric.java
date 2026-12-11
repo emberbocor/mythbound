@@ -77,7 +77,7 @@ public final class MythboundFabric implements ModInitializer {
             }
             MythboundEvents.damaged(entity, source, damage);
         });
-        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> MythboundEvents.allowDeath(entity));
+        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> MythboundEvents.allowDeath(entity, source));
         ServerLivingEntityEvents.AFTER_DEATH.register(MythboundEvents::entityDied);
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (!MythboundEvents.keepLoadedEntity(entity)) {

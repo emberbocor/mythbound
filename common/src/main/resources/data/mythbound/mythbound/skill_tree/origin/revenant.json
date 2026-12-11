@@ -1,0 +1,1984 @@
+{
+  "nodes": {
+    "soul_harvest": {
+      "name": {
+        "translate": "mythbound.node.revenant.soul_harvest"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.soul_harvest.description"
+      },
+      "icon": "minecraft:soul_lantern",
+      "skill": {
+        "type": "mythbound:temporary_ability",
+        "duration": 200,
+        "abilities": [
+          {
+            "type": "mythbound:trigger",
+            "on": "mythbound:on_nearby_death",
+            "radius": 12,
+            "actions": [
+              {
+                "type": "mythbound:resource",
+                "amount": 5
+              },
+              {
+                "type": "mythbound:heal",
+                "amount": 1
+              },
+              {
+                "type": "mythbound:particles",
+                "particle": {
+                  "type": "minecraft:soul",
+                  "count": 8,
+                  "spread": 0.4,
+                  "speed": 0.05
+                },
+                "at": "target"
+              }
+            ]
+          }
+        ],
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:soul",
+          "amount": 10
+        },
+        "particles": [
+          {
+            "type": "minecraft:soul",
+            "count": 15,
+            "spread": 0.8,
+            "speed": 0.05
+          }
+        ],
+        "sound": "minecraft:particle.soul_escape"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "level": 1,
+      "cost": 1
+    },
+    "soul_harvest_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "soul_harvest"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "soul_harvest_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "soul_harvest"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "soul_harvest_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "soul_harvest"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "soul_harvest_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "soul_harvest"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "night_stalker": {
+      "name": {
+        "translate": "mythbound.node.revenant.night_stalker"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.night_stalker.description"
+      },
+      "icon": "minecraft:clock",
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.1,
+          "operation": "add_multiplied_base",
+          "condition": {
+            "type": "mythbound:time",
+            "period": "night"
+          }
+        },
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 1,
+          "condition": {
+            "type": "mythbound:time",
+            "period": "night"
+          }
+        }
+      ],
+      "position": [
+        0,
+        2
+      ],
+      "level": 5,
+      "cost": 2,
+      "requires": [
+        "soul_harvest"
+      ]
+    },
+    "night_stalker_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "night_stalker"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "night_stalker_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "night_stalker"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "night_stalker_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "night_stalker"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "night_stalker_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "night_stalker"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "grave_chill": {
+      "name": {
+        "translate": "mythbound.node.revenant.grave_chill"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.grave_chill.description"
+      },
+      "icon": "minecraft:blue_ice",
+      "skill": {
+        "type": "mythbound:temporary_ability",
+        "duration": 160,
+        "abilities": [
+          {
+            "type": "mythbound:aura",
+            "radius": 5,
+            "interval": 20,
+            "targets": "enemies",
+            "actions": [
+              {
+                "type": "mythbound:apply_effect",
+                "effect": "minecraft:slowness",
+                "duration": 40,
+                "amplifier": 1,
+                "target": "target"
+              }
+            ],
+            "particles": [
+              {
+                "type": "minecraft:snowflake",
+                "count": 1,
+                "spread": 0.5,
+                "speed": 0.0
+              }
+            ]
+          }
+        ],
+        "cooldown": 500,
+        "cost": {
+          "resource": "mythbound:soul",
+          "amount": 25
+        },
+        "sound": "minecraft:entity.player.hurt_freeze"
+      },
+      "position": [
+        0,
+        4
+      ],
+      "level": 10,
+      "cost": 2,
+      "requires": [
+        "night_stalker"
+      ]
+    },
+    "grave_chill_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "grave_chill"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "grave_chill_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "grave_chill"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "grave_chill_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "grave_chill"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "grave_chill_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "grave_chill"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "bone_armor": {
+      "name": {
+        "translate": "mythbound.node.revenant.bone_armor"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.bone_armor.description"
+      },
+      "icon": "minecraft:bone_block",
+      "abilities": [
+        {
+          "type": "mythbound:damage_modifier",
+          "direction": "incoming",
+          "multiplier": 0.9
+        }
+      ],
+      "position": [
+        0,
+        6
+      ],
+      "level": 15,
+      "cost": 3,
+      "requires": [
+        "grave_chill"
+      ]
+    },
+    "bone_armor_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "bone_armor"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "bone_armor_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "bone_armor"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "bone_armor_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "bone_armor"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "bone_armor_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "bone_armor"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "sunward_veil": {
+      "name": {
+        "translate": "mythbound.node.revenant.sunward_veil"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.sunward_veil.description"
+      },
+      "icon": "minecraft:sunflower",
+      "abilities": [
+        {
+          "type": "mythbound:sunlight_tolerance",
+          "delay": 100,
+          "damage_multiplier": 0.5
+        }
+      ],
+      "position": [
+        0,
+        8
+      ],
+      "level": 20,
+      "cost": 3,
+      "requires": [
+        "bone_armor"
+      ]
+    },
+    "sunward_veil_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "sunward_veil"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "sunward_veil_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "sunward_veil"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "sunward_veil_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "sunward_veil"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "sunward_veil_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "sunward_veil"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "deaths_door": {
+      "name": {
+        "translate": "mythbound.node.revenant.deaths_door"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.deaths_door.description"
+      },
+      "icon": "minecraft:totem_of_undying",
+      "abilities": [
+        {
+          "type": "mythbound:death_prevention",
+          "health": 1,
+          "cooldown": 6000,
+          "actions": [
+            {
+              "type": "mythbound:apply_effect",
+              "effect": "minecraft:resistance",
+              "duration": 100,
+              "amplifier": 2,
+              "target": "self"
+            },
+            {
+              "type": "mythbound:particles",
+              "particle": {
+                "type": "minecraft:soul",
+                "count": 25,
+                "spread": 0.8,
+                "speed": 0.05
+              },
+              "at": "self"
+            },
+            {
+              "type": "mythbound:sound",
+              "sound": "minecraft:block.respawn_anchor.deplete",
+              "at": "self",
+              "pitch": 1.0
+            }
+          ]
+        }
+      ],
+      "position": [
+        0,
+        10
+      ],
+      "level": 25,
+      "cost": 4,
+      "requires": [
+        "sunward_veil"
+      ]
+    },
+    "deaths_door_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "deaths_door"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "deaths_door_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "deaths_door"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "deaths_door_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "deaths_door"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "deaths_door_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "deaths_door"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "lich": {
+      "name": {
+        "translate": "mythbound.node.revenant.lich"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.lich.description"
+      },
+      "icon": "minecraft:soul_lantern",
+      "evolution": {
+        "name": {
+          "translate": "mythbound.evolution.lich"
+        }
+      },
+      "position": [
+        -3,
+        12
+      ],
+      "level": 30,
+      "cost": 0,
+      "requires": [
+        "deaths_door"
+      ],
+      "exclusive_group": "evolution"
+    },
+    "soul_bolt": {
+      "name": {
+        "translate": "mythbound.node.revenant.soul_bolt"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.soul_bolt.description"
+      },
+      "icon": "minecraft:soul_torch",
+      "skill": {
+        "type": "mythbound:projectile",
+        "speed": 1.2,
+        "range": 24,
+        "on_hit": [
+          {
+            "type": "mythbound:damage",
+            "amount": 6,
+            "damage_type": "mythbound:skill"
+          },
+          {
+            "type": "mythbound:particles",
+            "particle": {
+              "type": "minecraft:soul",
+              "count": 10,
+              "spread": 0.4,
+              "speed": 0.0
+            },
+            "at": "target"
+          }
+        ],
+        "particles": [
+          {
+            "type": "minecraft:soul_fire_flame",
+            "count": 2,
+            "spread": 0.05,
+            "speed": 0.01
+          },
+          {
+            "type": "minecraft:sculk_soul",
+            "count": 1,
+            "spread": 0.05,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 100,
+        "cost": {
+          "resource": "mythbound:soul",
+          "amount": 15
+        },
+        "sound": "minecraft:particle.soul_escape"
+      },
+      "position": [
+        -3,
+        13
+      ],
+      "level": 32,
+      "cost": 4,
+      "requires": [
+        "lich"
+      ]
+    },
+    "soul_bolt_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "soul_bolt"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "soul_bolt_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "soul_bolt"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "soul_bolt_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "soul_bolt"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "soul_bolt_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "soul_bolt"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "wither_field": {
+      "name": {
+        "translate": "mythbound.node.revenant.wither_field"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.wither_field.description"
+      },
+      "icon": "minecraft:wither_rose",
+      "skill": {
+        "type": "mythbound:zone",
+        "center": "aim",
+        "range": 12,
+        "radius": 3.5,
+        "duration": 120,
+        "interval": 20,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:wither",
+            "duration": 60,
+            "amplifier": 1,
+            "target": "target"
+          }
+        ],
+        "marker": "minecraft:wither_rose",
+        "particles": [
+          {
+            "type": "minecraft:smoke",
+            "count": 1,
+            "spread": 0.5,
+            "speed": 0.0
+          },
+          {
+            "type": "minecraft:sculk_soul",
+            "count": 1,
+            "spread": 0.5,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:soul",
+          "amount": 35
+        },
+        "sound": "minecraft:entity.wither.ambient"
+      },
+      "position": [
+        -3,
+        15
+      ],
+      "level": 37,
+      "cost": 5,
+      "requires": [
+        "soul_bolt"
+      ]
+    },
+    "wither_field_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "wither_field"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "wither_field_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "wither_field"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "wither_field_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "wither_field"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "wither_field_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "wither_field"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "soul_siphon": {
+      "name": {
+        "translate": "mythbound.node.revenant.soul_siphon"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.soul_siphon.description"
+      },
+      "icon": "minecraft:ghast_tear",
+      "abilities": [
+        {
+          "type": "mythbound:trigger",
+          "on": "mythbound:on_hit",
+          "actions": [
+            {
+              "type": "mythbound:heal",
+              "damage_fraction": 0.15
+            }
+          ]
+        }
+      ],
+      "position": [
+        -3,
+        17
+      ],
+      "level": 42,
+      "cost": 5,
+      "requires": [
+        "wither_field"
+      ]
+    },
+    "soul_siphon_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "soul_siphon"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "soul_siphon_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "soul_siphon"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "soul_siphon_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "soul_siphon"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "soul_siphon_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "soul_siphon"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "raise_dead": {
+      "name": {
+        "translate": "mythbound.node.revenant.raise_dead"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.raise_dead.description"
+      },
+      "icon": "minecraft:skeleton_skull",
+      "skill": {
+        "type": "mythbound:summon",
+        "entity": "minecraft:skeleton",
+        "count": 4,
+        "max": 4,
+        "duration": 600,
+        "recast": "replace",
+        "kill_xp_multiplier": 0.5,
+        "equipment_sets": [
+          {
+            "mainhand": {
+              "id": "minecraft:iron_sword"
+            },
+            "head": {
+              "id": "minecraft:chainmail_helmet"
+            },
+            "chest": {
+              "id": "minecraft:chainmail_chestplate"
+            },
+            "legs": {
+              "id": "minecraft:chainmail_leggings"
+            },
+            "feet": {
+              "id": "minecraft:chainmail_boots"
+            }
+          },
+          {
+            "mainhand": {
+              "id": "minecraft:bow"
+            },
+            "head": {
+              "id": "minecraft:chainmail_helmet"
+            },
+            "chest": {
+              "id": "minecraft:chainmail_chestplate"
+            },
+            "legs": {
+              "id": "minecraft:chainmail_leggings"
+            },
+            "feet": {
+              "id": "minecraft:chainmail_boots"
+            }
+          }
+        ],
+        "cooldown": 2400,
+        "cost": {
+          "resource": "mythbound:soul",
+          "amount": 60
+        },
+        "particles": [
+          {
+            "type": "minecraft:soul",
+            "count": 30,
+            "spread": 1.5,
+            "speed": 0.05
+          }
+        ],
+        "sound": "minecraft:entity.wither_skeleton.ambient"
+      },
+      "position": [
+        -3,
+        19
+      ],
+      "level": 47,
+      "cost": 6,
+      "requires": [
+        "soul_siphon"
+      ]
+    },
+    "death_knight": {
+      "name": {
+        "translate": "mythbound.node.revenant.death_knight"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.death_knight.description"
+      },
+      "icon": "minecraft:netherite_sword",
+      "evolution": {
+        "name": {
+          "translate": "mythbound.evolution.death_knight"
+        }
+      },
+      "position": [
+        3,
+        12
+      ],
+      "level": 30,
+      "cost": 0,
+      "requires": [
+        "deaths_door"
+      ],
+      "exclusive_group": "evolution"
+    },
+    "death_grip": {
+      "name": {
+        "translate": "mythbound.node.revenant.death_grip"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.death_grip.description"
+      },
+      "icon": "minecraft:chain",
+      "skill": {
+        "type": "mythbound:movement",
+        "mode": "pull",
+        "distance": 16,
+        "on_hit": [
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:slowness",
+            "duration": 40,
+            "amplifier": 1,
+            "target": "target"
+          }
+        ],
+        "cooldown": 300,
+        "cost": {
+          "resource": "mythbound:soul",
+          "amount": 20
+        },
+        "particles": [
+          {
+            "type": "minecraft:sculk_soul",
+            "count": 10,
+            "spread": 0.4,
+            "speed": 0.0
+          }
+        ],
+        "sound": "minecraft:block.chain.break"
+      },
+      "position": [
+        3,
+        13
+      ],
+      "level": 32,
+      "cost": 4,
+      "requires": [
+        "death_knight"
+      ]
+    },
+    "death_grip_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "death_grip"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "death_grip_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "death_grip"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "death_grip_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "death_grip"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "death_grip_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "death_grip"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "unholy_strike": {
+      "name": {
+        "translate": "mythbound.node.revenant.unholy_strike"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.unholy_strike.description"
+      },
+      "icon": "minecraft:netherite_sword",
+      "skill": {
+        "type": "mythbound:weapon_imbue",
+        "duration": 200,
+        "hits": 1,
+        "damage_multiplier": 2.5,
+        "on_hit": [
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:wither",
+            "duration": 60,
+            "amplifier": 1,
+            "target": "target"
+          },
+          {
+            "type": "mythbound:particles",
+            "particle": {
+              "type": "minecraft:sculk_soul",
+              "count": 15,
+              "spread": 0.5,
+              "speed": 0.0
+            },
+            "at": "target"
+          }
+        ],
+        "cooldown": 400,
+        "cost": {
+          "resource": "mythbound:soul",
+          "amount": 25
+        },
+        "sound": "minecraft:entity.wither.shoot"
+      },
+      "position": [
+        3,
+        15
+      ],
+      "level": 37,
+      "cost": 5,
+      "requires": [
+        "death_grip"
+      ]
+    },
+    "unholy_strike_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "unholy_strike"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "unholy_strike_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "unholy_strike"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "unholy_strike_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "unholy_strike"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "unholy_strike_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "unholy_strike"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "dread_aura": {
+      "name": {
+        "translate": "mythbound.node.revenant.dread_aura"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.dread_aura.description"
+      },
+      "icon": "minecraft:wither_skeleton_skull",
+      "abilities": [
+        {
+          "type": "mythbound:aura",
+          "radius": 6,
+          "interval": 40,
+          "targets": "enemies",
+          "actions": [
+            {
+              "type": "mythbound:apply_effect",
+              "effect": "minecraft:weakness",
+              "duration": 60,
+              "amplifier": 0,
+              "target": "target"
+            }
+          ],
+          "particles": [
+            {
+              "type": "minecraft:smoke",
+              "count": 1,
+              "spread": 0.5,
+              "speed": 0.0
+            }
+          ]
+        }
+      ],
+      "position": [
+        3,
+        17
+      ],
+      "level": 42,
+      "cost": 5,
+      "requires": [
+        "unholy_strike"
+      ]
+    },
+    "dread_aura_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "dread_aura"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "dread_aura_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "dread_aura"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "dread_aura_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "dread_aura"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "dread_aura_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "dread_aura"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "army_of_one": {
+      "name": {
+        "translate": "mythbound.node.revenant.army_of_one"
+      },
+      "description": {
+        "translate": "mythbound.node.revenant.army_of_one.description"
+      },
+      "icon": "minecraft:netherite_chestplate",
+      "skill": {
+        "type": "mythbound:self_buff",
+        "actions": [
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:strength",
+            "duration": 200,
+            "amplifier": 1,
+            "target": "self"
+          },
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:resistance",
+            "duration": 200,
+            "amplifier": 0,
+            "target": "self"
+          },
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:speed",
+            "duration": 200,
+            "amplifier": 0,
+            "target": "self"
+          }
+        ],
+        "cooldown": 1800,
+        "cost": {
+          "resource": "mythbound:soul",
+          "amount": 60
+        },
+        "particles": [
+          {
+            "type": "minecraft:soul_fire_flame",
+            "count": 25,
+            "spread": 0.8,
+            "speed": 0.05
+          }
+        ],
+        "sound": "minecraft:entity.wither.spawn"
+      },
+      "position": [
+        3,
+        19
+      ],
+      "level": 47,
+      "cost": 6,
+      "requires": [
+        "dread_aura"
+      ]
+    }
+  }
+}

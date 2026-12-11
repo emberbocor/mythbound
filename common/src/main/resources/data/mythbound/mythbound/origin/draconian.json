@@ -1,0 +1,112 @@
+{
+  "name": {
+    "translate": "mythbound.origin.draconian"
+  },
+  "subtitle": {
+    "translate": "mythbound.origin.draconian.subtitle"
+  },
+  "description": {
+    "translate": "mythbound.origin.draconian.description"
+  },
+  "icon": "minecraft:dragon_breath",
+  "order": 4,
+  "resource": "mythbound:heat",
+  "tree": "mythbound:origin/draconian",
+  "abilities": [
+    {
+      "type": "mythbound:attribute_modifier",
+      "attribute": "minecraft:armor",
+      "amount": 2,
+      "name": {
+        "translate": "mythbound.origin.draconian.ability.scales"
+      },
+      "description": {
+        "translate": "mythbound.origin.draconian.ability.scales.description"
+      }
+    },
+    {
+      "type": "mythbound:damage_modifier",
+      "direction": "incoming",
+      "multiplier": 0.5,
+      "condition": {
+        "type": "mythbound:all_of",
+        "conditions": [
+          {
+            "type": "mythbound:damage_type",
+            "types": "#minecraft:is_fire"
+          },
+          {
+            "type": "mythbound:not",
+            "condition": {
+              "type": "mythbound:damage_type",
+              "types": "minecraft:lava"
+            }
+          }
+        ]
+      },
+      "name": {
+        "translate": "mythbound.origin.draconian.ability.fireblood"
+      },
+      "description": {
+        "translate": "mythbound.origin.draconian.ability.fireblood.description"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:effect",
+      "effect": "minecraft:slowness",
+      "condition": {
+        "type": "mythbound:biome",
+        "biomes": "#mythbound:cold_biomes"
+      },
+      "name": {
+        "translate": "mythbound.origin.draconian.weakness.cold_blooded"
+      },
+      "description": {
+        "translate": "mythbound.origin.draconian.weakness.cold_blooded.description"
+      }
+    },
+    {
+      "type": "mythbound:freeze_modifier",
+      "multiplier": 2,
+      "name": {
+        "translate": "mythbound.origin.draconian.weakness.frostbitten"
+      },
+      "description": {
+        "translate": "mythbound.origin.draconian.weakness.frostbitten.description"
+      }
+    },
+    {
+      "type": "mythbound:effect",
+      "effect": "minecraft:weakness",
+      "condition": "mythbound:underwater",
+      "name": {
+        "translate": "mythbound.origin.draconian.weakness.water_averse"
+      },
+      "description": {
+        "translate": "mythbound.origin.draconian.weakness.water_averse.description"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:flint_and_steel"
+    },
+    {
+      "id": "minecraft:coal",
+      "count": 8
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:kill",
+      "entities": "#mythbound:aggressive_mobs",
+      "xp": 2
+    },
+    {
+      "type": "mythbound:smelt",
+      "xp": 1
+    }
+  ]
+}

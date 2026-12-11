@@ -59,4 +59,19 @@ public final class TargetConditions {
             return context.target() instanceof Mob mob && mob.getTarget() == context.player();
         }
     }
+
+    /** {@code target_burning}: the target is on fire. */
+    public record Burning() implements AbilityCondition {
+        public static final MapCodec<Burning> CODEC = MapCodec.unit(new Burning());
+
+        @Override
+        public MapCodec<Burning> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean test(AbilityContext context) {
+            return context.target() != null && context.target().isOnFire();
+        }
+    }
 }

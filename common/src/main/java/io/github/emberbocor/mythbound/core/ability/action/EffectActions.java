@@ -60,12 +60,13 @@ public final class EffectActions {
         }
     }
 
-    /** Heals {@code amount} plus {@code fraction} of max health. */
-    public record Heal(float amount, float fraction, ActionTarget target) implements AbilityAction {
+    /** Heals {@code amount} plus {@code fraction} of max health plus {@code damage_fraction} of the damage in the context (lifesteal on a hit). */
+    public record Heal(float amount, float fraction, ActionTarget target, float damageFraction) implements AbilityAction {
         public static final MapCodec<Heal> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.floatRange(0, 1000).optionalFieldOf("amount", 0f).forGetter(Heal::amount),
                 Codec.floatRange(0, 1).optionalFieldOf("fraction", 0f).forGetter(Heal::fraction),
-                ActionTarget.CODEC.optionalFieldOf("target", ActionTarget.SELF).forGetter(Heal::target)
+                ActionTarget.CODEC.optionalFieldOf("target", ActionTarget.SELF).forGetter(Heal::target),
+                Codec.floatRange(0, 10).optionalFieldOf("damage_fraction", 0f).forGetter(Heal::damageFraction)
         ).apply(instance, Heal::new));
 
         @Override
@@ -77,7 +78,7 @@ public final class EffectActions {
         public void run(AbilityContext context) {
             LivingEntity entity = target.living(context);
             if (entity != null) {
-                entity.heal(amount + fraction * entity.getMaxHealth());
+                entity.heal(amount + fraction * entity.getMaxHealth() + damageFraction * context.amount());
             }
         }
     }

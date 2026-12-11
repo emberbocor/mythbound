@@ -5,11 +5,13 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.emberbocor.mythbound.core.ability.Aim;
 import io.github.emberbocor.mythbound.core.ability.SummonSkill;
+import io.github.emberbocor.mythbound.core.ability.ZoneSkill;
 import io.github.emberbocor.mythbound.core.ability.runtime.Displays;
 import io.github.emberbocor.mythbound.core.ability.runtime.Projectiles;
 import io.github.emberbocor.mythbound.core.ability.runtime.Summons;
 import io.github.emberbocor.mythbound.core.api.AbilityAction;
 import io.github.emberbocor.mythbound.core.api.AbilityContext;
+import io.github.emberbocor.mythbound.core.api.ActiveSkill;
 import java.util.Locale;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
@@ -106,6 +108,21 @@ public final class SpawnActions {
         @Override
         public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** Places a zone as the {@code mythbound:zone} skill does (same fields), for example from another skill's actions. */
+    public record Zone(ZoneSkill zone) implements AbilityAction {
+        public static final MapCodec<Zone> CODEC = ZoneSkill.CODEC.xmap(Zone::new, Zone::zone);
+
+        @Override
+        public MapCodec<Zone> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public void run(AbilityContext context) {
+            zone.activate(new ActiveSkill.Context(context.player(), context.level(), context.path(), ""));
         }
     }
 }

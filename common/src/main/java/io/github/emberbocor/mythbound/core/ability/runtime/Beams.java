@@ -5,6 +5,7 @@ import io.github.emberbocor.mythbound.core.api.AbilityActions;
 import io.github.emberbocor.mythbound.core.api.AbilityContext;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
@@ -48,9 +49,14 @@ public final class Beams {
             }
             if (age % skill.interval() == 0) {
                 AbilityContext base = AbilityContext.of(owner, beam.path());
-                for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(skill.width()),
+                List<LivingEntity> targets = new ArrayList<>(owner.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(skill.width()),
                         entity -> entity != owner && skill.targets().matches(owner, entity)
-                                && entity.getBoundingBox().inflate(skill.width()).clip(eye, end).isPresent())) {
+                                && entity.getBoundingBox().inflate(skill.width()).clip(eye, end).isPresent()));
+                targets.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(eye)));
+                if (skill.maxTargets() > 0 && targets.size() > skill.maxTargets()) {
+                    targets = targets.subList(0, skill.maxTargets());
+                }
+                for (LivingEntity target : targets) {
                     AbilityActions.runAll(skill.actions(), base.withTarget(target));
                 }
             }

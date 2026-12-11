@@ -8,7 +8,11 @@ import io.github.emberbocor.mythbound.core.api.AbilityAction;
 import io.github.emberbocor.mythbound.core.api.AbilityContext;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.data.MythCodecs;
+import io.github.emberbocor.mythbound.Mythbound;
 import java.util.Optional;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.util.ExtraCodecs;
 
 /** {@code resource}, {@code reduce_cooldown} and {@code shield_cooldown}. */
@@ -65,6 +69,37 @@ public final class ResourceActions {
         @Override
         public void run(AbilityContext context) {
             AbilityRuntime.scaleShieldCooldown(context.player(), multiplier);
+        }
+    }
+
+    /**
+     * Turns up to {@code max} of the path's resource into absorption: one heart (2 points) per {@code per_heart}
+     * spent, lasting {@code duration} ticks.
+     */
+    public record AbsorbResource(float max, float perHeart, int duration) implements AbilityAction {
+        public static final MapCodec<AbsorbResource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.floatRange(0, 10000).fieldOf("max").forGetter(AbsorbResource::max),
+                Codec.floatRange(0.01f, 10000).optionalFieldOf("per_heart", 10f).forGetter(AbsorbResource::perHeart),
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("duration", 200).forGetter(AbsorbResource::duration)
+        ).apply(instance, AbsorbResource::new));
+
+        @Override
+        public MapCodec<AbsorbResource> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public void run(AbilityContext context) {
+            ServerPlayer player = context.player();
+            float spent = Math.min(max, AbilityRuntime.resource(player, context.path()));
+            float points = spent / perHeart * 2;
+            if (points <= 0) {
+                return;
+            }
+            AbilityRuntime.addResource(player, context.path(), -spent);
+            AbilityRuntime.addTimedAttribute(player, Attributes.MAX_ABSORPTION,
+                    new AttributeModifier(Mythbound.id("absorb_resource"), points, AttributeModifier.Operation.ADD_VALUE), duration);
+            player.setAbsorptionAmount(player.getAbsorptionAmount() + points);
         }
     }
 }

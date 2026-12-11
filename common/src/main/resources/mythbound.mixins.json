@@ -8,6 +8,8 @@
     "CraftingMenuMixin",
     "EnchantmentHelperMixin",
     "LivingEntityGlideMixin",
+    "LivingEntityStatusMixin",
+    "PiglinAiMixin",
     "PlayerMixin",
     "SmithingMenuMixin"
   ],

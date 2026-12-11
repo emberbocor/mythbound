@@ -1,0 +1,2277 @@
+{
+  "nodes": {
+    "fire_breath": {
+      "name": {
+        "translate": "mythbound.node.draconian.fire_breath"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.fire_breath.description"
+      },
+      "icon": "minecraft:blaze_powder",
+      "skill": {
+        "type": "mythbound:projectile",
+        "count": 7,
+        "spread": 50,
+        "speed": 0.7,
+        "range": 6,
+        "pierce": 16,
+        "hit_radius": 0.7,
+        "on_hit": [
+          {
+            "type": "mythbound:damage",
+            "amount": 3,
+            "damage_type": "mythbound:skill"
+          },
+          {
+            "type": "mythbound:ignite",
+            "seconds": 4,
+            "target": "target"
+          }
+        ],
+        "particles": [
+          {
+            "type": "minecraft:flame",
+            "count": 2,
+            "spread": 0.1,
+            "speed": 0.01
+          },
+          {
+            "type": "minecraft:small_flame",
+            "count": 1,
+            "spread": 0.1,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 200,
+        "cost": {
+          "resource": "mythbound:heat",
+          "amount": 20
+        },
+        "sound": "minecraft:entity.blaze.shoot"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "level": 1,
+      "cost": 1
+    },
+    "fire_breath_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "fire_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "fire_breath_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "fire_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "fire_breath_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "fire_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "fire_breath_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "fire_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "heatproof_scales": {
+      "name": {
+        "translate": "mythbound.node.draconian.heatproof_scales"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.heatproof_scales.description"
+      },
+      "icon": "minecraft:magma_cream",
+      "abilities": [
+        {
+          "type": "mythbound:damage_modifier",
+          "direction": "incoming",
+          "multiplier": 0.7,
+          "condition": {
+            "type": "mythbound:damage_type",
+            "types": "#minecraft:is_fire"
+          }
+        },
+        {
+          "type": "mythbound:burn_duration",
+          "multiplier": 0.5
+        }
+      ],
+      "position": [
+        0,
+        2
+      ],
+      "level": 5,
+      "cost": 2,
+      "requires": [
+        "fire_breath"
+      ]
+    },
+    "heatproof_scales_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "heatproof_scales"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "heatproof_scales_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "heatproof_scales"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "heatproof_scales_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "heatproof_scales"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "heatproof_scales_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "heatproof_scales"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "wing_buffet": {
+      "name": {
+        "translate": "mythbound.node.draconian.wing_buffet"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.wing_buffet.description"
+      },
+      "icon": "minecraft:phantom_membrane",
+      "skill": {
+        "type": "mythbound:area_burst",
+        "radius": 4,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:knockback",
+            "strength": 1.5,
+            "lift": 0.5
+          }
+        ],
+        "self_actions": [
+          {
+            "type": "mythbound:launch",
+            "strength": 0.6,
+            "target": "self"
+          }
+        ],
+        "center_particles": [
+          {
+            "type": "minecraft:cloud",
+            "count": 25,
+            "spread": 1.5,
+            "speed": 0.1
+          }
+        ],
+        "cooldown": 300,
+        "cost": {
+          "resource": "mythbound:heat",
+          "amount": 15
+        },
+        "sound": "minecraft:entity.ender_dragon.flap"
+      },
+      "position": [
+        0,
+        4
+      ],
+      "level": 10,
+      "cost": 2,
+      "requires": [
+        "heatproof_scales"
+      ]
+    },
+    "wing_buffet_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "wing_buffet"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "wing_buffet_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "wing_buffet"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "wing_buffet_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "wing_buffet"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "wing_buffet_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "wing_buffet"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "draconic_presence": {
+      "name": {
+        "translate": "mythbound.node.draconian.draconic_presence"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.draconic_presence.description"
+      },
+      "icon": "minecraft:dragon_head",
+      "abilities": [
+        {
+          "type": "mythbound:mob_fear",
+          "entities": [
+            "minecraft:creeper",
+            "minecraft:phantom"
+          ],
+          "radius": 8
+        }
+      ],
+      "position": [
+        0,
+        6
+      ],
+      "level": 15,
+      "cost": 3,
+      "requires": [
+        "wing_buffet"
+      ]
+    },
+    "draconic_presence_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "draconic_presence"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "draconic_presence_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "draconic_presence"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "draconic_presence_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "draconic_presence"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "draconic_presence_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "draconic_presence"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "hoard_instinct": {
+      "name": {
+        "translate": "mythbound.node.draconian.hoard_instinct"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.hoard_instinct.description"
+      },
+      "icon": "minecraft:gold_ingot",
+      "abilities": [
+        {
+          "type": "mythbound:piglin_neutral"
+        },
+        {
+          "type": "mythbound:armor_affinity",
+          "items": [
+            "minecraft:golden_helmet",
+            "minecraft:golden_chestplate",
+            "minecraft:golden_leggings",
+            "minecraft:golden_boots"
+          ],
+          "durability_chance": 0.5,
+          "modifiers": [
+            {
+              "attribute": "minecraft:armor",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "position": [
+        0,
+        8
+      ],
+      "level": 20,
+      "cost": 3,
+      "requires": [
+        "draconic_presence"
+      ]
+    },
+    "hoard_instinct_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "hoard_instinct"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "hoard_instinct_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "hoard_instinct"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "hoard_instinct_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "hoard_instinct"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "hoard_instinct_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "hoard_instinct"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "molten_core": {
+      "name": {
+        "translate": "mythbound.node.draconian.molten_core"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.molten_core.description"
+      },
+      "icon": "minecraft:magma_block",
+      "abilities": [
+        {
+          "type": "mythbound:trigger",
+          "on": "mythbound:on_hurt",
+          "cooldown": 600,
+          "condition": {
+            "type": "mythbound:all_of",
+            "conditions": [
+              {
+                "type": "mythbound:health_below",
+                "fraction": 0.3
+              },
+              {
+                "type": "mythbound:damage_type",
+                "types": [
+                  "minecraft:player_attack",
+                  "minecraft:mob_attack",
+                  "minecraft:mob_attack_no_aggro"
+                ]
+              }
+            ]
+          },
+          "actions": [
+            {
+              "type": "mythbound:ignite",
+              "seconds": 5,
+              "target": "target"
+            },
+            {
+              "type": "mythbound:apply_effect",
+              "effect": "minecraft:fire_resistance",
+              "duration": 100,
+              "amplifier": 0,
+              "target": "self"
+            },
+            {
+              "type": "mythbound:particles",
+              "particle": {
+                "type": "minecraft:lava",
+                "count": 12,
+                "spread": 0.6,
+                "speed": 0.0
+              },
+              "at": "self"
+            },
+            {
+              "type": "mythbound:sound",
+              "sound": "minecraft:item.firecharge.use",
+              "at": "self",
+              "pitch": 1.0
+            }
+          ]
+        }
+      ],
+      "position": [
+        0,
+        10
+      ],
+      "level": 25,
+      "cost": 4,
+      "requires": [
+        "hoard_instinct"
+      ]
+    },
+    "molten_core_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "molten_core"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "molten_core_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "molten_core"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "molten_core_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "molten_core"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "molten_core_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "molten_core"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "infernal": {
+      "name": {
+        "translate": "mythbound.node.draconian.infernal"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.infernal.description"
+      },
+      "icon": "minecraft:fire_charge",
+      "evolution": {
+        "name": {
+          "translate": "mythbound.evolution.infernal"
+        }
+      },
+      "position": [
+        -3,
+        12
+      ],
+      "level": 30,
+      "cost": 0,
+      "requires": [
+        "molten_core"
+      ],
+      "exclusive_group": "evolution"
+    },
+    "infernal_wings": {
+      "name": {
+        "translate": "mythbound.node.draconian.dragon_wings"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.dragon_wings.description"
+      },
+      "icon": "minecraft:elytra",
+      "abilities": [
+        {
+          "type": "mythbound:wings",
+          "climb_min_pitch": 10,
+          "climb_max_pitch": 40,
+          "stall_pitch": 60,
+          "thrust": 0.06,
+          "stall_drag": 0.9,
+          "cost_per_second": 4
+        }
+      ],
+      "position": [
+        -3,
+        13
+      ],
+      "level": 31,
+      "cost": 3,
+      "requires": [
+        "infernal"
+      ]
+    },
+    "infernal_wings_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        14
+      ],
+      "level": 31,
+      "cost": 1,
+      "requires": [
+        "infernal_wings"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "infernal_wings_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        14
+      ],
+      "level": 31,
+      "cost": 1,
+      "requires": [
+        "infernal_wings"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "infernal_wings_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        14
+      ],
+      "level": 31,
+      "cost": 1,
+      "requires": [
+        "infernal_wings"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "infernal_wings_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        14
+      ],
+      "level": 31,
+      "cost": 1,
+      "requires": [
+        "infernal_wings"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "inferno_breath": {
+      "name": {
+        "translate": "mythbound.node.draconian.inferno_breath"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.inferno_breath.description"
+      },
+      "icon": "minecraft:fire_charge",
+      "skill": {
+        "type": "mythbound:projectile",
+        "count": 9,
+        "spread": 60,
+        "speed": 0.7,
+        "range": 8,
+        "pierce": 16,
+        "hit_radius": 0.7,
+        "on_hit": [
+          {
+            "type": "mythbound:damage",
+            "amount": 6,
+            "damage_type": "mythbound:skill"
+          },
+          {
+            "type": "mythbound:ignite",
+            "seconds": 6,
+            "target": "target"
+          }
+        ],
+        "particles": [
+          {
+            "type": "minecraft:flame",
+            "count": 2,
+            "spread": 0.1,
+            "speed": 0.01
+          },
+          {
+            "type": "minecraft:small_flame",
+            "count": 1,
+            "spread": 0.1,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 300,
+        "cost": {
+          "resource": "mythbound:heat",
+          "amount": 35
+        },
+        "sound": "minecraft:entity.blaze.shoot",
+        "actions": [
+          {
+            "type": "mythbound:zone",
+            "center": "aim",
+            "range": 8,
+            "radius": 3,
+            "duration": 100,
+            "interval": 10,
+            "targets": "enemies",
+            "actions": [
+              {
+                "type": "mythbound:damage",
+                "amount": 2,
+                "damage_type": "mythbound:skill"
+              },
+              {
+                "type": "mythbound:ignite",
+                "seconds": 3,
+                "target": "target"
+              }
+            ],
+            "particles": [
+              {
+                "type": "minecraft:flame",
+                "count": 1,
+                "spread": 0.1,
+                "speed": 0.01
+              },
+              {
+                "type": "minecraft:lava",
+                "count": 1,
+                "spread": 0.5,
+                "speed": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      "position": [
+        -3,
+        15
+      ],
+      "level": 34,
+      "cost": 4,
+      "requires": [
+        "infernal_wings"
+      ]
+    },
+    "inferno_breath_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        16
+      ],
+      "level": 34,
+      "cost": 1,
+      "requires": [
+        "inferno_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "inferno_breath_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        16
+      ],
+      "level": 34,
+      "cost": 1,
+      "requires": [
+        "inferno_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "inferno_breath_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        16
+      ],
+      "level": 34,
+      "cost": 1,
+      "requires": [
+        "inferno_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "inferno_breath_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        16
+      ],
+      "level": 34,
+      "cost": 1,
+      "requires": [
+        "inferno_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "magma_skin": {
+      "name": {
+        "translate": "mythbound.node.draconian.magma_skin"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.magma_skin.description"
+      },
+      "icon": "minecraft:lava_bucket",
+      "abilities": [
+        {
+          "type": "mythbound:damage_modifier",
+          "direction": "incoming",
+          "multiplier": 0,
+          "condition": {
+            "type": "mythbound:damage_type",
+            "types": "#minecraft:is_fire"
+          }
+        },
+        {
+          "type": "mythbound:effect",
+          "effect": "minecraft:fire_resistance",
+          "show_icon": false
+        },
+        {
+          "type": "mythbound:lava_swim",
+          "acceleration": 1.0,
+          "drag": 0.8
+        }
+      ],
+      "position": [
+        -3,
+        17
+      ],
+      "level": 38,
+      "cost": 5,
+      "requires": [
+        "inferno_breath"
+      ]
+    },
+    "magma_skin_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        18
+      ],
+      "level": 38,
+      "cost": 1,
+      "requires": [
+        "magma_skin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "magma_skin_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        18
+      ],
+      "level": 38,
+      "cost": 1,
+      "requires": [
+        "magma_skin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "magma_skin_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        18
+      ],
+      "level": 38,
+      "cost": 1,
+      "requires": [
+        "magma_skin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "magma_skin_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        18
+      ],
+      "level": 38,
+      "cost": 1,
+      "requires": [
+        "magma_skin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "meteor": {
+      "name": {
+        "translate": "mythbound.node.draconian.meteor"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.meteor.description"
+      },
+      "icon": "minecraft:magma_block",
+      "skill": {
+        "type": "mythbound:projectile",
+        "item": "minecraft:magma_block",
+        "from": "sky",
+        "height": 14,
+        "range": 24,
+        "speed": 0.8,
+        "on_impact": [
+          {
+            "type": "mythbound:explode",
+            "radius": 4,
+            "damage": 10,
+            "knockback": 1.0
+          },
+          {
+            "type": "mythbound:area",
+            "radius": 4,
+            "actions": [
+              {
+                "type": "mythbound:ignite",
+                "seconds": 5,
+                "target": "target"
+              }
+            ]
+          }
+        ],
+        "particles": [
+          {
+            "type": "minecraft:flame",
+            "count": 4,
+            "spread": 0.3,
+            "speed": 0.02
+          },
+          {
+            "type": "minecraft:large_smoke",
+            "count": 2,
+            "spread": 0.3,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:heat",
+          "amount": 40
+        },
+        "sound": "minecraft:entity.ender_dragon.shoot"
+      },
+      "position": [
+        -3,
+        19
+      ],
+      "level": 43,
+      "cost": 5,
+      "requires": [
+        "magma_skin"
+      ]
+    },
+    "meteor_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        20
+      ],
+      "level": 43,
+      "cost": 1,
+      "requires": [
+        "meteor"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "meteor_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        20
+      ],
+      "level": 43,
+      "cost": 1,
+      "requires": [
+        "meteor"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "meteor_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        20
+      ],
+      "level": 43,
+      "cost": 1,
+      "requires": [
+        "meteor"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "meteor_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        20
+      ],
+      "level": 43,
+      "cost": 1,
+      "requires": [
+        "meteor"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "blazing_wrath": {
+      "name": {
+        "translate": "mythbound.node.draconian.blazing_wrath"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.blazing_wrath.description"
+      },
+      "icon": "minecraft:blaze_rod",
+      "abilities": [
+        {
+          "type": "mythbound:trigger",
+          "on": "mythbound:on_hit",
+          "condition": {
+            "type": "mythbound:damage_type",
+            "types": "minecraft:player_attack"
+          },
+          "actions": [
+            {
+              "type": "mythbound:ignite",
+              "seconds": 3,
+              "target": "target"
+            }
+          ]
+        },
+        {
+          "type": "mythbound:damage_modifier",
+          "direction": "outgoing",
+          "multiplier": 1.3,
+          "condition": "mythbound:target_burning"
+        }
+      ],
+      "position": [
+        -3,
+        21
+      ],
+      "level": 48,
+      "cost": 6,
+      "requires": [
+        "meteor"
+      ]
+    },
+    "voidscale": {
+      "name": {
+        "translate": "mythbound.node.draconian.voidscale"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.voidscale.description"
+      },
+      "icon": "minecraft:dragon_breath",
+      "evolution": {
+        "name": {
+          "translate": "mythbound.evolution.voidscale"
+        }
+      },
+      "position": [
+        3,
+        12
+      ],
+      "level": 30,
+      "cost": 0,
+      "requires": [
+        "molten_core"
+      ],
+      "exclusive_group": "evolution"
+    },
+    "voidscale_wings": {
+      "name": {
+        "translate": "mythbound.node.draconian.dragon_wings"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.dragon_wings.description"
+      },
+      "icon": "minecraft:elytra",
+      "abilities": [
+        {
+          "type": "mythbound:wings",
+          "climb_min_pitch": 10,
+          "climb_max_pitch": 40,
+          "stall_pitch": 60,
+          "thrust": 0.06,
+          "stall_drag": 0.9,
+          "cost_per_second": 4
+        }
+      ],
+      "position": [
+        3,
+        13
+      ],
+      "level": 31,
+      "cost": 3,
+      "requires": [
+        "voidscale"
+      ]
+    },
+    "voidscale_wings_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        14
+      ],
+      "level": 31,
+      "cost": 1,
+      "requires": [
+        "voidscale_wings"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "voidscale_wings_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        14
+      ],
+      "level": 31,
+      "cost": 1,
+      "requires": [
+        "voidscale_wings"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "voidscale_wings_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        14
+      ],
+      "level": 31,
+      "cost": 1,
+      "requires": [
+        "voidscale_wings"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "voidscale_wings_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        14
+      ],
+      "level": 31,
+      "cost": 1,
+      "requires": [
+        "voidscale_wings"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "blink": {
+      "name": {
+        "translate": "mythbound.node.draconian.blink"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.blink.description"
+      },
+      "icon": "minecraft:ender_pearl",
+      "skill": {
+        "type": "mythbound:movement",
+        "mode": "teleport",
+        "distance": 8,
+        "cooldown": 160,
+        "cost": {
+          "resource": "mythbound:heat",
+          "amount": 15
+        },
+        "particles": [
+          {
+            "type": "minecraft:portal",
+            "count": 30,
+            "spread": 0.5,
+            "speed": 0.3
+          }
+        ],
+        "sound": "minecraft:entity.enderman.teleport"
+      },
+      "position": [
+        3,
+        15
+      ],
+      "level": 34,
+      "cost": 4,
+      "requires": [
+        "voidscale_wings"
+      ]
+    },
+    "blink_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        16
+      ],
+      "level": 34,
+      "cost": 1,
+      "requires": [
+        "blink"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "blink_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        16
+      ],
+      "level": 34,
+      "cost": 1,
+      "requires": [
+        "blink"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "blink_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        16
+      ],
+      "level": 34,
+      "cost": 1,
+      "requires": [
+        "blink"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "blink_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        16
+      ],
+      "level": 34,
+      "cost": 1,
+      "requires": [
+        "blink"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "dragons_breath": {
+      "name": {
+        "translate": "mythbound.node.draconian.dragons_breath"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.dragons_breath.description"
+      },
+      "icon": "minecraft:dragon_breath",
+      "skill": {
+        "type": "mythbound:zone",
+        "center": "aim",
+        "range": 12,
+        "radius": 3,
+        "duration": 100,
+        "interval": 20,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:damage",
+            "amount": 3,
+            "damage_type": "mythbound:skill"
+          }
+        ],
+        "particles": [
+          {
+            "type": "minecraft:dragon_breath",
+            "count": 1,
+            "power": 1.0
+          }
+        ],
+        "self_actions": [
+          {
+            "type": "mythbound:particles",
+            "particle": {
+              "type": "minecraft:reverse_portal",
+              "count": 20,
+              "spread": 0.5,
+              "speed": 0.0
+            },
+            "at": "self"
+          }
+        ],
+        "cooldown": 400,
+        "cost": {
+          "resource": "mythbound:heat",
+          "amount": 30
+        },
+        "sound": "minecraft:entity.ender_dragon.shoot"
+      },
+      "position": [
+        3,
+        17
+      ],
+      "level": 38,
+      "cost": 5,
+      "requires": [
+        "blink"
+      ]
+    },
+    "dragons_breath_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        18
+      ],
+      "level": 38,
+      "cost": 1,
+      "requires": [
+        "dragons_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "dragons_breath_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        18
+      ],
+      "level": 38,
+      "cost": 1,
+      "requires": [
+        "dragons_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "dragons_breath_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        18
+      ],
+      "level": 38,
+      "cost": 1,
+      "requires": [
+        "dragons_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "dragons_breath_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        18
+      ],
+      "level": 38,
+      "cost": 1,
+      "requires": [
+        "dragons_breath"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "void_beam": {
+      "name": {
+        "translate": "mythbound.node.draconian.void_beam"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.void_beam.description"
+      },
+      "icon": "minecraft:end_crystal",
+      "skill": {
+        "type": "mythbound:beam",
+        "range": 20,
+        "duration": 40,
+        "interval": 5,
+        "width": 0.6,
+        "max_targets": 3,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:damage",
+            "amount": 2.5,
+            "damage_type": "mythbound:skill"
+          }
+        ],
+        "particles": [
+          {
+            "type": "minecraft:dust",
+            "count": 1,
+            "spread": 0.1,
+            "color": "#9B30FF"
+          },
+          {
+            "type": "minecraft:reverse_portal",
+            "count": 1,
+            "spread": 0.5,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 500,
+        "cost": {
+          "resource": "mythbound:heat",
+          "amount": 35
+        },
+        "sound": "minecraft:block.beacon.activate"
+      },
+      "position": [
+        3,
+        19
+      ],
+      "level": 43,
+      "cost": 5,
+      "requires": [
+        "dragons_breath"
+      ]
+    },
+    "void_beam_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        20
+      ],
+      "level": 43,
+      "cost": 1,
+      "requires": [
+        "void_beam"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "void_beam_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        20
+      ],
+      "level": 43,
+      "cost": 1,
+      "requires": [
+        "void_beam"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "void_beam_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        20
+      ],
+      "level": 43,
+      "cost": 1,
+      "requires": [
+        "void_beam"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "void_beam_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        20
+      ],
+      "level": 43,
+      "cost": 1,
+      "requires": [
+        "void_beam"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "end_ward": {
+      "name": {
+        "translate": "mythbound.node.draconian.end_ward"
+      },
+      "description": {
+        "translate": "mythbound.node.draconian.end_ward.description"
+      },
+      "icon": "minecraft:ender_eye",
+      "abilities": [
+        {
+          "type": "mythbound:stare_immunity"
+        },
+        {
+          "type": "mythbound:void_rescue",
+          "cooldown": 6000
+        }
+      ],
+      "position": [
+        3,
+        21
+      ],
+      "level": 48,
+      "cost": 6,
+      "requires": [
+        "void_beam"
+      ]
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "name": {
+    "translate": "mythbound.origin.revenant"
+  },
+  "subtitle": {
+    "translate": "mythbound.origin.revenant.subtitle"
+  },
+  "description": {
+    "translate": "mythbound.origin.revenant.description"
+  },
+  "icon": "minecraft:skeleton_skull",
+  "order": 5,
+  "resource": "mythbound:soul",
+  "tree": "mythbound:origin/revenant",
+  "abilities": [
+    {
+      "type": "mythbound:effect",
+      "effect": "minecraft:water_breathing",
+      "show_icon": false,
+      "name": {
+        "translate": "mythbound.origin.revenant.ability.breathless"
+      },
+      "description": {
+        "translate": "mythbound.origin.revenant.ability.breathless.description"
+      }
+    },
+    {
+      "type": "mythbound:effect_immunity",
+      "effects": [
+        "minecraft:poison"
+      ],
+      "name": {
+        "translate": "mythbound.origin.revenant.ability.poison_proof"
+      },
+      "description": {
+        "translate": "mythbound.origin.revenant.ability.poison_proof.description"
+      }
+    },
+    {
+      "type": "mythbound:mob_neutrality",
+      "entities": "#minecraft:undead",
+      "exclude": "#mythbound:bosses",
+      "name": {
+        "translate": "mythbound.origin.revenant.ability.kin_of_the_dead"
+      },
+      "description": {
+        "translate": "mythbound.origin.revenant.ability.kin_of_the_dead.description"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:sunlight_burn",
+      "fire_seconds": 8,
+      "helmet_wear": true,
+      "name": {
+        "translate": "mythbound.origin.revenant.weakness.sunburn"
+      },
+      "description": {
+        "translate": "mythbound.origin.revenant.weakness.sunburn.description"
+      }
+    },
+    {
+      "type": "mythbound:inverted_healing",
+      "name": {
+        "translate": "mythbound.origin.revenant.weakness.inverted_remedies"
+      },
+      "description": {
+        "translate": "mythbound.origin.revenant.weakness.inverted_remedies.description"
+      }
+    },
+    {
+      "type": "mythbound:enchantment_vulnerability",
+      "enchantment": "minecraft:smite",
+      "name": {
+        "translate": "mythbound.origin.revenant.weakness.holy_bane"
+      },
+      "description": {
+        "translate": "mythbound.origin.revenant.weakness.holy_bane.description"
+      }
+    },
+    {
+      "type": "mythbound:mob_hostility",
+      "entities": "minecraft:iron_golem",
+      "radius": 16,
+      "name": {
+        "translate": "mythbound.origin.revenant.weakness.golem_enmity"
+      },
+      "description": {
+        "translate": "mythbound.origin.revenant.weakness.golem_enmity.description"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:leather_helmet"
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:kill",
+      "exclude": [
+        "#minecraft:undead",
+        "minecraft:player"
+      ],
+      "xp": 2
+    }
+  ]
+}

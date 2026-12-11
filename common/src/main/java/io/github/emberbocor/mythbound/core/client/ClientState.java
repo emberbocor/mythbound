@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound.core.client;
 
+import io.github.emberbocor.mythbound.core.ability.LavaSwimAbility;
+import io.github.emberbocor.mythbound.core.ability.WingsAbility;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import io.github.emberbocor.mythbound.core.character.StatSummary;
@@ -85,6 +87,32 @@ public final class ClientState {
             strength = Math.max(strength, passive.nightSight());
         }
         return strength;
+    }
+
+    /** The wings passive of this client's player with the path it belongs to, or {@code null}. */
+    @Nullable
+    public static Map.Entry<PathType, WingsAbility> wings() {
+        if (received && character.created()) {
+            for (PathType path : PathType.values()) {
+                for (PassiveAbility passive : CharacterLogic.passives(definition(path), tree(path), character.path(path))) {
+                    if (passive instanceof WingsAbility wings) {
+                        return Map.entry(path, wings);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The lava swim passive of this client's player, or {@code null}. */
+    @Nullable
+    public static LavaSwimAbility lavaSwim() {
+        for (PassiveAbility passive : passives()) {
+            if (passive instanceof LavaSwimAbility swim) {
+                return swim;
+            }
+        }
+        return null;
     }
 
     private static List<PassiveAbility> passives() {

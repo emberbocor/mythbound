@@ -10,8 +10,11 @@ import io.github.emberbocor.mythbound.core.ability.runtime.Delays;
 import io.github.emberbocor.mythbound.core.ability.runtime.Displays;
 import io.github.emberbocor.mythbound.core.ability.runtime.Lines;
 import io.github.emberbocor.mythbound.core.ability.runtime.Marks;
+import io.github.emberbocor.mythbound.core.ability.runtime.Missiles;
+import io.github.emberbocor.mythbound.core.ability.runtime.MobRelations;
 import io.github.emberbocor.mythbound.core.ability.runtime.Pets;
 import io.github.emberbocor.mythbound.core.ability.runtime.Projectiles;
+import io.github.emberbocor.mythbound.core.ability.runtime.SpectralWeapons;
 import io.github.emberbocor.mythbound.core.ability.runtime.Summons;
 import io.github.emberbocor.mythbound.core.ability.runtime.Zones;
 import io.github.emberbocor.mythbound.core.api.Activity;
@@ -19,9 +22,13 @@ import io.github.emberbocor.mythbound.core.xp.BrewCredit;
 import io.github.emberbocor.mythbound.core.xp.PlantedTrees;
 import java.util.Map;
 import java.util.WeakHashMap;
+import io.github.emberbocor.mythbound.core.ability.LavaSwimAbility;
+import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -96,6 +103,8 @@ public final class MythboundEvents {
         Beams.tick(current);
         Delays.tick(current);
         Projectiles.tick(current);
+        Missiles.tick(current);
+        SpectralWeapons.tick(current);
         Concealment.tick(current);
         Displays.tick();
         if (current.getTickCount() % 20 == 0) {
@@ -116,15 +125,19 @@ public final class MythboundEvents {
         return AbilityRuntime.modifyDamage(victim, source, amount);
     }
 
-    /** {@code false} cancels the death: summons are removed instead, so they drop nothing. */
-    public static boolean allowDeath(LivingEntity entity) {
-        return Summons.allowDeath(entity);
+    /**
+     * {@code false} cancels the death: summons are removed instead, so they drop nothing, and a death prevention passive
+     * keeps a player alive (after a totem in hand, which goes first on every loader).
+     */
+    public static boolean allowDeath(LivingEntity entity, DamageSource source) {
+        return Summons.allowDeath(entity) && !(entity instanceof ServerPlayer player && AbilityRuntime.preventDeath(player, source));
     }
 
     /** {@code false} for leftover summons and zone markers loaded again after a restart: they are removed. */
     public static boolean keepLoadedEntity(Entity entity) {
         return !(entity.entityTags().contains(Summons.TAG) && !Summons.isTracked(entity)
-                || entity.entityTags().contains(Zones.TAG) && !Zones.isTracked(entity) && !Displays.isTracked(entity));
+                || entity.entityTags().contains(Zones.TAG) && !Zones.isTracked(entity) && !Displays.isTracked(entity)
+                && !Missiles.isTracked(entity) && !SpectralWeapons.isTracked(entity));
     }
 
     /** An entity was added to a server level (after {@link #keepLoadedEntity} allowed it). */
@@ -176,9 +189,51 @@ public final class MythboundEvents {
         return entity instanceof ServerPlayer player && CharacterService.get(player).created() ? AbilityRuntime.lootingBonus(player) : 0;
     }
 
-    /** Whether {@code entity} glides with a glide skill (no elytra needed). */
+    /** Whether the client's own player may glide without an elytra (wings); set by the client. */
+    public static volatile Predicate<Player> clientCanGlide = player -> false;
+
+    /** Whether {@code entity} glides with a glide skill or wings (no elytra needed), on both sides. */
     public static boolean canGlide(LivingEntity entity) {
-        return AbilityRuntime.canGlide(entity);
+        return entity instanceof Player player && player.level().isClientSide() ? clientCanGlide.test(player) : AbilityRuntime.canGlide(entity);
+    }
+
+    /** Lava swimming of the client's own player; set by the client. */
+    public static volatile Function<Player, LavaSwimAbility> clientLavaSwim = player -> null;
+
+    /** The lava swim passive of {@code entity}, on both sides; {@code null} for vanilla lava movement. */
+    @Nullable
+    public static LavaSwimAbility lavaSwim(LivingEntity entity) {
+        if (entity instanceof ServerPlayer player) {
+            return CharacterService.get(player).created() ? AbilityRuntime.lavaSwim(player) : null;
+        }
+        return entity instanceof Player player && player.level().isClientSide() ? clientLavaSwim.apply(player) : null;
+    }
+
+    /** {@code false} when {@code effect} must not be applied to {@code entity}. */
+    public static boolean canBeAffected(LivingEntity entity, MobEffectInstance effect) {
+        return !(entity instanceof ServerPlayer player && CharacterService.get(player).created()
+                && AbilityRuntime.any(player, ability -> ability.blocksEffect(effect.getEffect())));
+    }
+
+    /** Instant Health and Instant Damage are swapped for {@code entity}. */
+    public static boolean invertedHealing(LivingEntity entity) {
+        return entity instanceof ServerPlayer player && CharacterService.get(player).created() && AbilityRuntime.any(player, PassiveAbility::invertedHealing);
+    }
+
+    /** Piglins treat {@code entity} as if it wore gold armor. */
+    public static boolean piglinNeutral(LivingEntity entity) {
+        return entity instanceof ServerPlayer player && CharacterService.get(player).created() && AbilityRuntime.any(player, PassiveAbility::piglinNeutral);
+    }
+
+    /** {@code false} when an enderman must not get angry at {@code player} for being looked at. */
+    public static boolean allowEndermanStare(Player player) {
+        return !(player instanceof ServerPlayer serverPlayer && CharacterService.get(serverPlayer).created()
+                && AbilityRuntime.any(serverPlayer, PassiveAbility::stareImmune));
+    }
+
+    /** {@code false} when {@code mob} must not target {@code target} (neutral mobs before the player hits them). */
+    public static boolean allowTarget(LivingEntity mob, @Nullable LivingEntity target) {
+        return MobRelations.allowTarget(mob, target);
     }
 
     /** A crafting or smithing result before {@code player} takes it. */
@@ -193,10 +248,14 @@ public final class MythboundEvents {
 
     /** Damage that was dealt (after armor), for resource bars, combat state and triggers. */
     public static void damaged(LivingEntity victim, DamageSource source, float amount) {
+        if (victim instanceof ServerPlayer player) {
+            AbilityRuntime.spareArmor(player);
+        }
         if (amount <= 0) {
             return;
         }
         if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
+            MobRelations.hurt(attacker, victim);
             CharacterService.onDealDamage(attacker, victim, source, amount);
         }
         if (victim instanceof ServerPlayer player) {
@@ -272,17 +331,19 @@ public final class MythboundEvents {
 
     public static void entityDied(LivingEntity victim, DamageSource source) {
         Entity killer = source.getEntity();
-        if (killer instanceof ServerPlayer player) {
-            if (player != victim) {
-                CharacterService.onKill(player, victim, source);
-            }
-        } else if (killer != null && killer.level().getServer() != null) {
-            SummonCredit.Binding binding = SummonCredit.binding(killer);
-            ServerPlayer owner = binding == null ? null : killer.level().getServer().getPlayerList().getPlayer(binding.owner());
-            if (owner != null && owner != victim) {
-                CharacterService.onSummonKill(owner, victim, source, binding.multiplier());
-            }
+        SummonCredit.Binding binding = source.getDirectEntity() == null ? null : SummonCredit.binding(source.getDirectEntity());
+        if (binding == null && killer != null && !(killer instanceof ServerPlayer)) {
+            binding = SummonCredit.binding(killer);
         }
+        if (binding != null) {
+            ServerPlayer owner = victim.level().getServer() == null ? null : victim.level().getServer().getPlayerList().getPlayer(binding.owner());
+            if (owner != null && owner != victim) {
+                CharacterService.onSummonKill(owner, victim, source, binding.multiplier(), binding.path());
+            }
+        } else if (killer instanceof ServerPlayer player && player != victim) {
+            CharacterService.onKill(player, victim, source);
+        }
+        AbilityRuntime.nearbyDeath(victim, source);
         if (victim instanceof ServerPlayer player) {
             CharacterService.onDeath(player);
         }

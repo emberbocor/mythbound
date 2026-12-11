@@ -1,0 +1,14 @@
+{
+  "name": {
+    "translate": "mythbound.resource.mana"
+  },
+  "color": "#4F7BFF",
+  "max": 100,
+  "start": 100,
+  "regen": [
+    {
+      "amount": 1,
+      "interval": 20
+    }
+  ]
+}

@@ -3,6 +3,7 @@ package io.github.emberbocor.mythbound.mixin;
 import io.github.emberbocor.mythbound.core.MythboundEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -17,8 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Fabric has no events to change damage amounts, item use time, mob detection range or swimming speed; NeoForge and
- * Forge use their events and attributes.
+ * Fabric has no events to change damage amounts, item use time, mob detection range, swimming speed or which mob
+ * effects apply; NeoForge and Forge use their events and attributes.
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -44,5 +45,12 @@ public abstract class LivingEntityMixin {
             target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V"), index = 0)
     private float mythbound$swimSpeed(float speed) {
         return (float) (speed * MythboundEvents.swimSpeed((LivingEntity) (Object) this));
+    }
+
+    @Inject(method = "canBeAffected", at = @At("RETURN"), cancellable = true)
+    private void mythbound$canBeAffected(MobEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ() && !MythboundEvents.canBeAffected((LivingEntity) (Object) this, effect)) {
+            cir.setReturnValue(false);
+        }
     }
 }

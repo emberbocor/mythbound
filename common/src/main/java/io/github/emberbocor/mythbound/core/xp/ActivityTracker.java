@@ -181,12 +181,18 @@ public final class ActivityTracker {
         state.anvilLevel = player.experienceLevel;
     }
 
+    /** Enchanting raises a statistic; levels it cost above 1 may be given back by an enchant cost passive. */
     private static void enchant(ServerPlayer player, State state) {
         int enchanted = stat(player, Stats.CUSTOM.get(Stats.ENCHANT_ITEM));
         if (state.enchantStat >= 0 && enchanted > state.enchantStat) {
+            int refund = Math.min(AbilityRuntime.enchantCostReduction(player), state.enchantLevel - player.experienceLevel - 1);
+            if (refund > 0 && !player.hasInfiniteMaterials()) {
+                player.giveExperienceLevels(refund);
+            }
             award(player, new Activity(Activity.Kind.ENCHANT, null, ItemStack.EMPTY, null, enchanted - state.enchantStat));
         }
         state.enchantStat = enchanted;
+        state.enchantLevel = player.experienceLevel;
     }
 
     /** Putting an ingredient into a brewing stand makes the player the one credited for its next brew. */
@@ -326,6 +332,7 @@ public final class ActivityTracker {
         AbstractContainerMenu anvilMenu;
         int anvilLevel;
         int enchantStat = -1;
+        int enchantLevel;
         @Nullable
         AbstractContainerMenu brewMenu;
         ItemStack brewIngredient = ItemStack.EMPTY;

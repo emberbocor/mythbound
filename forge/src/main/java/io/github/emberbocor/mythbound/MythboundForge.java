@@ -27,7 +27,9 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.ShieldBlockEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
@@ -108,7 +110,15 @@ public final class MythboundForge {
                 MythboundEvents.shieldBlocked(event.getEntity(), event.getDamageSource());
             }
         });
-        LivingDeathEvent.BUS.addListener(event -> !event.getEntity().level().isClientSide() && !MythboundEvents.allowDeath(event.getEntity()));
+        LivingDeathEvent.BUS.addListener(event -> !event.getEntity().level().isClientSide()
+                && !MythboundEvents.allowDeath(event.getEntity(), event.getSource()));
+        MobEffectEvent.Applicable.BUS.addListener(event -> {
+            if (!event.getEntity().level().isClientSide() && !MythboundEvents.canBeAffected(event.getEntity(), event.getEffectInstance())) {
+                event.setResult(Result.DENY);
+            }
+        });
+        LivingChangeTargetEvent.BUS.addListener(event -> !event.getEntity().level().isClientSide()
+                && !MythboundEvents.allowTarget(event.getEntity(), event.getNewTarget()));
         EntityJoinLevelEvent.BUS.addListener(event -> {
             if (event.getLevel().isClientSide()) {
                 return false;

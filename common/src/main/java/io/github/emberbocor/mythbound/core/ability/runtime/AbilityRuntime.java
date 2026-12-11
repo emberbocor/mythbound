@@ -1,8 +1,14 @@
 package io.github.emberbocor.mythbound.core.ability.runtime;
 
 import io.github.emberbocor.mythbound.core.ability.Allies;
+import io.github.emberbocor.mythbound.core.ability.DeathPreventionAbility;
+import io.github.emberbocor.mythbound.core.ability.ElementMasteryAbility;
+import io.github.emberbocor.mythbound.core.ability.LavaSwimAbility;
 import io.github.emberbocor.mythbound.core.ability.MovementSkill;
+import io.github.emberbocor.mythbound.core.ability.SunlightAbility;
 import io.github.emberbocor.mythbound.core.ability.WeaponImbueSkill;
+import io.github.emberbocor.mythbound.core.ability.WingsAbility;
+import io.github.emberbocor.mythbound.core.ability.condition.StateConditions;
 import io.github.emberbocor.mythbound.core.api.AbilityActions;
 import io.github.emberbocor.mythbound.core.api.AbilityContext;
 import io.github.emberbocor.mythbound.core.api.AbilityTriggers;
@@ -11,14 +17,19 @@ import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.character.CharacterData;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
 import io.github.emberbocor.mythbound.core.registry.MythboundDamageTypes;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -26,7 +37,10 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -122,7 +136,19 @@ public final class AbilityRuntime {
             return false;
         }
         AbilityState.Glide glide = state(player).glide;
-        return glide != null && player.level().getGameTime() - glide.start() >= GLIDE_START;
+        return glide != null && player.level().getGameTime() - glide.start() >= GLIDE_START
+                || !player.hasEffect(MobEffects.LEVITATION) && wings(player) != null;
+    }
+
+    /** The wings passive of the player, if any. */
+    @Nullable
+    public static WingsAbility wings(ServerPlayer player) {
+        for (AbilityState.Entry entry : state(player).entries) {
+            if (entry.ability() instanceof WingsAbility wings) {
+                return wings;
+            }
+        }
+        return null;
     }
 
     /** A modifier on the player's {@code attribute} for {@code duration} ticks; the same id replaces the old one. */
@@ -148,6 +174,10 @@ public final class AbilityRuntime {
             }
         }
         state.timedAttributes.clear();
+        for (AbilityState.Temporary temporary : state.temporary) {
+            state.entries.removeAll(temporary.entries());
+        }
+        state.temporary.clear();
         state.clearRuntime();
     }
 
@@ -298,6 +328,7 @@ public final class AbilityRuntime {
                 amount = entry.ability().modifyOutgoingDamage(new AbilityContext(attacker, entry.path(), victim, source, amount), amount);
             }
             amount *= timedMultiplier(state, false, time);
+            amount = elementHit(attacker, state, victim, source, amount, time);
         }
         if (victim instanceof ServerPlayer player && CharacterService.get(player).created()) {
             AbilityState state = state(player);
@@ -309,6 +340,10 @@ public final class AbilityRuntime {
             }
             amount *= timedMultiplier(state, true, time);
             source.typeHolder().unwrapKey().ifPresent(key -> state.recentDamage.put(key, time));
+            for (AbilityState.Entry entry : List.copyOf(state.entries)) {
+                amount = entry.ability().absorbDamage(new AbilityContext(player, entry.path(), source.getEntity(), source, amount), amount);
+            }
+            rememberArmor(player, state, time);
         }
         return redirect(level, victim, Marks.damage(victim, amount), time);
     }
@@ -416,6 +451,13 @@ public final class AbilityRuntime {
         }
         tickLanding(player, state, time);
         tickGlide(player, state, time);
+        state.temporary.removeIf(temporary -> {
+            if (temporary.until() > time) {
+                return false;
+            }
+            state.entries.removeAll(temporary.entries());
+            return true;
+        });
     }
 
     /** Ticks the player stood still in a row. */
@@ -543,5 +585,244 @@ public final class AbilityRuntime {
             multiplier *= entry.ability().saturationMultiplier(food);
         }
         return multiplier;
+    }
+
+    // M2c: casting, elements, death, sunlight, void, armor, temporary passives
+
+    public static float resource(ServerPlayer player, PathType path) {
+        return CharacterService.resource(player, path);
+    }
+
+    /** Whether a skill paid from {@code path}'s resource is free this time (free cast chances of that path add up). */
+    public static boolean freeCast(ServerPlayer player, PathType path) {
+        float chance = 0;
+        for (AbilityState.Entry entry : state(player).entries) {
+            if (entry.path() == path) {
+                chance += entry.ability().freeCastChance();
+            }
+        }
+        if (chance <= 0 || player.getRandom().nextFloat() >= chance) {
+            return false;
+        }
+        player.level().sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.6, 0.4, 0.5);
+        return true;
+    }
+
+    /**
+     * A skill with {@code element} is being used: skill damage from now on, for a moment, counts as that element.
+     * Returns the element state before, for {@link #uncast} when the skill does nothing after all.
+     */
+    public static AbilityState.ElementMemory cast(ServerPlayer player, Optional<String> element) {
+        AbilityState state = state(player);
+        AbilityState.ElementMemory before = new AbilityState.ElementMemory(state.lastElement, state.elementCast);
+        if (element.isEmpty()) {
+            return before;
+        }
+        ElementMasteryAbility mastery = mastery(state);
+        if (mastery != null) {
+            boolean switched = state.lastElement != null && !state.lastElement.equals(element.get());
+            state.elementCast = new AbilityState.ElementCast(element.get(), switched ? mastery.switchMultiplier() : 1,
+                    player.level().getGameTime() + mastery.window());
+        }
+        state.lastElement = element.get();
+        return before;
+    }
+
+    public static void uncast(ServerPlayer player, AbilityState.ElementMemory before) {
+        AbilityState state = state(player);
+        state.lastElement = before.lastElement();
+        state.elementCast = before.cast();
+    }
+
+    @Nullable
+    private static ElementMasteryAbility mastery(AbilityState state) {
+        for (AbilityState.Entry entry : state.entries) {
+            if (entry.ability() instanceof ElementMasteryAbility mastery) {
+                return mastery;
+            }
+        }
+        return null;
+    }
+
+    private static float elementHit(ServerPlayer attacker, AbilityState state, LivingEntity victim, DamageSource source, float amount, long time) {
+        AbilityState.ElementCast cast = state.elementCast;
+        if (cast == null || cast.until() <= time || !isSkillDamage()) {
+            return amount;
+        }
+        for (AbilityState.Entry entry : state.entries) {
+            if (entry.ability() instanceof ElementMasteryAbility mastery) {
+                AbilityActions.runAll(mastery.effects().getOrDefault(cast.element(), List.of()),
+                        new AbilityContext(attacker, entry.path(), victim, source, amount));
+            }
+        }
+        return amount * cast.multiplier();
+    }
+
+    /**
+     * Damage would kill {@code player}: a death prevention passive off cooldown keeps them alive. Damage that bypasses
+     * invulnerability is never prevented, and a death protection item in hand (a Totem of Undying) goes first.
+     */
+    public static boolean preventDeath(ServerPlayer player, DamageSource source) {
+        if (!CharacterService.get(player).created() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (player.getItemInHand(hand).has(DataComponents.DEATH_PROTECTION)) {
+                return false;
+            }
+        }
+        AbilityState state = state(player);
+        long time = player.level().getGameTime();
+        for (AbilityState.Entry entry : state.entries) {
+            if (entry.ability() instanceof DeathPreventionAbility prevention) {
+                String key = entry.path().getSerializedName() + ":" + entry.key();
+                if (state.triggerCooldowns.getOrDefault(key, Long.MIN_VALUE) > time) {
+                    continue;
+                }
+                state.triggerCooldowns.put(key, time + prevention.cooldown());
+                player.setHealth(Math.min(player.getMaxHealth(), prevention.health()));
+                AbilityActions.runAll(prevention.actions(), AbilityContext.of(player, entry.path()));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Daylight burning: counts the time in the sun; {@code true} on a tick where an undead mob would catch fire. */
+    public static boolean sunBurnTick(ServerPlayer player, boolean inSun) {
+        AbilityState state = state(player);
+        state.sunExposure = inSun ? state.sunExposure + 1 : 0;
+        if (!inSun || player.isCreative() || player.isSpectator()) {
+            return false;
+        }
+        int delay = 0;
+        for (AbilityState.Entry entry : state.entries) {
+            if (entry.ability() instanceof SunlightAbility.Tolerance tolerance) {
+                delay = Math.max(delay, tolerance.delay());
+            }
+        }
+        float brightness = StateConditions.brightness(player);
+        return state.sunExposure >= delay && player.getRandom().nextFloat() * 30.0F < (brightness - 0.4F) * 2.0F;
+    }
+
+    /** Stores where the player last stood on solid ground (every 10 ticks). */
+    public static void rememberSafeGround(ServerPlayer player) {
+        if (player.tickCount % 10 == 0 && player.onGround() && !player.isInLiquid() && !player.isPassenger()
+                && player.getY() > player.level().getMinY()) {
+            AbilityState state = state(player);
+            state.safeGround = player.position();
+            state.safeDimension = player.level().dimension();
+        }
+    }
+
+    /** Takes the player out of the void to their last safe ground; {@code false} on cooldown or without one. */
+    public static boolean rescueFromVoid(ServerPlayer player, String key, int cooldown) {
+        AbilityState state = state(player);
+        long time = player.level().getGameTime();
+        if (state.safeGround == null || !player.level().dimension().equals(state.safeDimension)
+                || state.triggerCooldowns.getOrDefault(key, Long.MIN_VALUE) > time) {
+            return false;
+        }
+        state.triggerCooldowns.put(key, time + cooldown);
+        Vec3 to = state.safeGround;
+        player.teleportTo(to.x, to.y, to.z);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        player.hurtMarked = true;
+        player.level().sendParticles(ParticleTypes.PORTAL, to.x, to.y + 1, to.z, 40, 0.5, 1.0, 0.5, 0.2);
+        player.level().playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+        return true;
+    }
+
+    /** Before armor takes durability: remembers the damage of worn armor pieces that may be spared. */
+    private static void rememberArmor(ServerPlayer player, AbilityState state, long time) {
+        state.armorDamage.clear();
+        for (EquipmentSlot slot : EquipmentSlotGroup.ARMOR) {
+            ItemStack armor = player.getItemBySlot(slot);
+            if (armor.isDamageableItem() && armorSaveChance(state, armor) > 0) {
+                state.armorDamage.put(slot, armor.getDamageValue());
+            }
+        }
+        state.armorDamageTick = time;
+    }
+
+    private static float armorSaveChance(AbilityState state, ItemStack armor) {
+        float chance = 0;
+        for (AbilityState.Entry entry : state.entries) {
+            chance = Math.max(chance, entry.ability().armorSaveChance(armor));
+        }
+        return chance;
+    }
+
+    /** After the hit: armor remembered before it keeps its old durability with its save chance. */
+    public static void spareArmor(ServerPlayer player) {
+        AbilityState state = state(player);
+        if (state.armorDamageTick != player.level().getGameTime()) {
+            return;
+        }
+        state.armorDamage.forEach((slot, damage) -> {
+            ItemStack armor = player.getItemBySlot(slot);
+            if (armor.isDamageableItem() && armor.getDamageValue() > damage && player.getRandom().nextFloat() < armorSaveChance(state, armor)) {
+                armor.setDamageValue(damage);
+            }
+        });
+        state.armorDamage.clear();
+    }
+
+    /** Gives the player {@code abilities} for {@code duration} ticks; the same node replaces its earlier ones. */
+    public static void addTemporary(ServerPlayer player, PathType path, String node, List<PassiveAbility> abilities, int duration) {
+        AbilityState state = state(player);
+        state.temporary.removeIf(temporary -> {
+            if (temporary.path() == path && temporary.node().equals(node)) {
+                state.entries.removeAll(temporary.entries());
+                return true;
+            }
+            return false;
+        });
+        List<AbilityState.Entry> entries = new ArrayList<>();
+        for (int i = 0; i < abilities.size(); i++) {
+            entries.add(new AbilityState.Entry(path, "temporary/" + node + "/" + i, abilities.get(i)));
+        }
+        state.entries.addAll(entries);
+        state.temporary.add(new AbilityState.Temporary(path, node, entries, player.level().getGameTime() + duration));
+    }
+
+    /** After the passives are rebuilt: the temporary ones still running come back. */
+    public static void restoreTemporary(ServerPlayer player) {
+        AbilityState state = state(player);
+        for (AbilityState.Temporary temporary : state.temporary) {
+            state.entries.addAll(temporary.entries());
+        }
+    }
+
+    /** A living entity died: players nearby hear of it ({@code on_nearby_death}). */
+    public static void nearbyDeath(LivingEntity victim, DamageSource source) {
+        if (!(victim.level() instanceof ServerLevel level)) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (player != victim && player.distanceToSqr(victim) <= 32 * 32) {
+                fire(player, AbilityTriggers.ON_NEARBY_DEATH, victim, source, 0);
+            }
+        }
+    }
+
+    /** The lava swim passive of the player, if any. */
+    @Nullable
+    public static LavaSwimAbility lavaSwim(ServerPlayer player) {
+        for (AbilityState.Entry entry : state(player).entries) {
+            if (entry.ability() instanceof LavaSwimAbility swim) {
+                return swim;
+            }
+        }
+        return null;
+    }
+
+    public static int enchantCostReduction(ServerPlayer player) {
+        int reduction = 0;
+        for (AbilityState.Entry entry : state(player).entries) {
+            reduction += entry.ability().enchantCostReduction();
+        }
+        return reduction;
     }
 }

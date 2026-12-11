@@ -1,0 +1,27 @@
+{
+  "name": {
+    "translate": "mythbound.resource.soul"
+  },
+  "color": "#5FD3E6",
+  "max": 100,
+  "start": 20,
+  "gain": [
+    {
+      "on": "mythbound:kill",
+      "amount": 5
+    }
+  ],
+  "regen": [
+    {
+      "amount": 1,
+      "interval": 40,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": {
+          "type": "mythbound:time",
+          "period": "night"
+        }
+      }
+    }
+  ]
+}

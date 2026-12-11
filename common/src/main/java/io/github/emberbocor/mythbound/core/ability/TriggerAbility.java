@@ -20,17 +20,19 @@ import net.minecraft.util.ExtraCodecs;
 /**
  * {@code mythbound:trigger}: runs {@code actions} when the event {@code on} happens and {@code condition} holds, with
  * {@code chance} (0-1) and at most once per {@code cooldown} ticks. {@code on_low_health} fires when health drops below
- * {@code threshold} (a fraction of max health) and again only after it went back above.
+ * {@code threshold} (a fraction of max health) and again only after it went back above; {@code on_nearby_death} only
+ * for deaths within {@code radius} blocks.
  */
 public record TriggerAbility(Identifier on, float threshold, int cooldown, float chance, Optional<AbilityCondition> condition,
-                             List<AbilityAction> actions) implements PassiveAbility {
+                             List<AbilityAction> actions, double radius) implements PassiveAbility {
     public static final MapCodec<TriggerAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             AbilityTriggers.CODEC.fieldOf("on").forGetter(TriggerAbility::on),
             Codec.floatRange(0, 1).optionalFieldOf("threshold", 0.3f).forGetter(TriggerAbility::threshold),
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("cooldown", 0).forGetter(TriggerAbility::cooldown),
             Codec.floatRange(0, 1).optionalFieldOf("chance", 1f).forGetter(TriggerAbility::chance),
             AbilityConditions.CODEC.optionalFieldOf("condition").forGetter(TriggerAbility::condition),
-            AbilityActions.LIST.fieldOf("actions").forGetter(TriggerAbility::actions)
+            AbilityActions.LIST.fieldOf("actions").forGetter(TriggerAbility::actions),
+            Codec.doubleRange(1, 32).optionalFieldOf("radius", 16.0).forGetter(TriggerAbility::radius)
     ).apply(instance, TriggerAbility::new));
 
     @Override
@@ -40,7 +42,8 @@ public record TriggerAbility(Identifier on, float threshold, int cooldown, float
 
     @Override
     public void onTrigger(String key, Identifier trigger, AbilityContext context) {
-        if (trigger.equals(on) && !on.equals(AbilityTriggers.ON_LOW_HEALTH)) {
+        if (trigger.equals(on) && !on.equals(AbilityTriggers.ON_LOW_HEALTH) && (!on.equals(AbilityTriggers.ON_NEARBY_DEATH)
+                || context.target() != null && context.target().distanceTo(context.player()) <= radius)) {
             run(key, context);
         }
     }
