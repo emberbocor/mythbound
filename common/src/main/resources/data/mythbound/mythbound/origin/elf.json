@@ -15,6 +15,7 @@
   "abilities": [
     {
       "type": "mythbound:no_trample",
+      "icon": "minecraft:wheat_seeds",
       "name": {
         "translate": "mythbound.origin.elf.ability.light_tread"
       },
@@ -24,6 +25,7 @@
     },
     {
       "type": "mythbound:fall_damage_modifier",
+      "icon": "minecraft:feather",
       "multiplier": 0.7,
       "name": {
         "translate": "mythbound.origin.elf.ability.graceful_fall"
@@ -34,6 +36,7 @@
     },
     {
       "type": "mythbound:silent_steps",
+      "icon": "minecraft:sculk_sensor",
       "name": {
         "translate": "mythbound.origin.elf.ability.soundless_steps"
       },
@@ -45,6 +48,7 @@
   "weaknesses": [
     {
       "type": "mythbound:attribute_modifier",
+      "icon": "minecraft:stick",
       "attribute": "minecraft:max_health",
       "amount": -2,
       "name": {
@@ -56,6 +60,7 @@
     },
     {
       "type": "mythbound:food_modifier",
+      "icon": "minecraft:porkchop",
       "items": "#mythbound:meat",
       "nutrition": 0.5,
       "saturation": 0.5,

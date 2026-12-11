@@ -42,7 +42,6 @@ public final class MythDraw {
     private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
     private static final Identifier DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
     private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
-    private static final Identifier BUTTON_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");
     private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
     private static final Identifier SCROLLER = Identifier.withDefaultNamespace("widget/scroller");
     private static final Identifier SCROLLER_BACKGROUND = Identifier.withDefaultNamespace("widget/scroller_background");
@@ -85,9 +84,18 @@ public final class MythDraw {
         graphics.blit(RenderPipelines.GUI_TEXTURED, DIRT, 0, 0, 0, 0, width, height, 32, 32, 0xFF404040);
     }
 
-    /** The vanilla button background, for buttons the screen draws itself. */
-    public static void button(GuiGraphicsExtractor graphics, int x, int y, int width, int height, boolean active, boolean highlighted) {
-        sprite(graphics, !active ? BUTTON_DISABLED : highlighted ? BUTTON_HIGHLIGHTED : BUTTON, x, y, width, height);
+    /**
+     * A choice button the screen draws itself: the plain vanilla button, a little lighter while hovered and with a
+     * yellow border instead of its own when selected.
+     */
+    public static void choice(GuiGraphicsExtractor graphics, int x, int y, int width, int height, boolean active, boolean hovered, boolean selected) {
+        sprite(graphics, active ? BUTTON : BUTTON_DISABLED, x, y, width, height);
+        if (hovered && active) {
+            fill(graphics, x + 1, y + 1, x + width - 1, y + height - 1, 0x22FFFFFF);
+        }
+        if (selected) {
+            frame(graphics, x, y, width, height, Palette.TITLE);
+        }
     }
 
     /** A vertical scroll bar for {@code content} pixels shown in {@code height}, scrolled by {@code scroll}. */

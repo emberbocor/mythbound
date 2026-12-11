@@ -12,16 +12,14 @@ import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
-import io.github.emberbocor.mythbound.core.client.ClientState;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
 import io.github.emberbocor.mythbound.core.data.AbilityEntry;
 import io.github.emberbocor.mythbound.core.data.PathDefinition;
-import io.github.emberbocor.mythbound.core.data.ResourceDefinition;
 import io.github.emberbocor.mythbound.core.data.SkillNode;
 import io.github.emberbocor.mythbound.core.data.SkillTree;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 
@@ -31,6 +29,8 @@ import net.minecraft.world.item.ItemStackTemplate;
  * what an evolution node leads to until the next evolution.
  */
 final class PathPages {
+    private static final Identifier FALLBACK_ICON = Identifier.withDefaultNamespace("book");
+
     private PathPages() {
     }
 
@@ -83,38 +83,18 @@ final class PathPages {
 
     // Pages
 
-    static void overview(DetailView view, PathDefinition definition, @Nullable SkillTree tree, boolean starterKit) {
+    /** Lore, then the abilities and weaknesses with their icons, then the starter kit. */
+    static void overview(DetailView view, PathDefinition definition, boolean starterKit) {
         if (!definition.description().getString().isEmpty()) {
             view.text(definition.description(), Palette.TEXT);
             view.gap(5);
         }
-        boolean any = false;
-        for (AbilityEntry entry : definition.abilities()) {
-            any |= entry(view, entry, Palette.HEADING);
+        definition.abilities().forEach(entry -> entry(view, entry, Palette.HEADING));
+        definition.weaknesses().forEach(entry -> entry(view, entry, Palette.BAD));
+        if (definition.weaknesses().stream().noneMatch(PathPages::shown)) {
+            view.add(DetailView.EntryRow.of(ItemStack.EMPTY, Component.translatable("mythbound.screen.weaknesses"), Palette.HEADING,
+                    Component.translatable("mythbound.screen.none"), view.width()));
         }
-        boolean weakness = false;
-        for (AbilityEntry entry : definition.weaknesses()) {
-            weakness |= entry(view, entry, Palette.BAD);
-        }
-        if (!weakness) {
-            view.entry(Component.translatable("mythbound.screen.weaknesses"), Palette.HEADING, Component.translatable("mythbound.screen.none"));
-        }
-        if (any || weakness) {
-            view.gap(1);
-        }
-        int column = DetailView.Columns.columnWidth(view.width());
-        List<DetailView.Block> skills = new ArrayList<>();
-        skills.add(heading(Component.translatable("mythbound.screen.starting_skill"), column));
-        List<SkillNode> starting = baseNodes(tree).stream().filter(node -> node.skill().isPresent() && node.level() <= 1).toList();
-        if (starting.isEmpty()) {
-            skills.add(lines(Component.translatable("mythbound.screen.none"), column));
-        }
-        starting.forEach(node -> skills.add(lines(Component.translatable("mythbound.screen.skill_level", node.name(), node.level()), column)));
-        List<DetailView.Block> resource = new ArrayList<>();
-        resource.add(heading(Component.translatable("mythbound.screen.resource"), column));
-        ResourceDefinition definitionResource = definition.resource().map(ClientState.definitions().resources()::get).orElse(null);
-        resource.add(lines(definitionResource == null ? Component.translatable("mythbound.screen.none") : definitionResource.name(), column));
-        view.add(new DetailView.Columns(skills, resource));
         List<ItemStack> kit = definition.starterKit().stream().map(ItemStackTemplate::create).toList();
         if (starterKit && !kit.isEmpty()) {
             view.gap(2);
@@ -125,26 +105,16 @@ final class PathPages {
         }
     }
 
-    private static DetailView.Lines heading(Component text, int width) {
-        return new DetailView.Lines(MythDraw.wrap(text.copy().withStyle(ChatFormatting.BOLD), width), Palette.HEADING);
+    private static boolean shown(AbilityEntry entry) {
+        return entry.name().isPresent() || entry.description().isPresent();
     }
 
-    private static DetailView.Lines lines(Component text, int width) {
-        return new DetailView.Lines(MythDraw.wrap(text, width), Palette.SOFT);
-    }
-
-    /** One ability or weakness: its name in bold over its description; without a name only the description. */
-    private static boolean entry(DetailView view, AbilityEntry entry, int titleColor) {
-        if (entry.name().isPresent()) {
-            view.entry(entry.name().get(), titleColor, entry.description().orElse(Component.empty()));
-            return true;
+    /** One ability or weakness as a row with its icon (a book without one); nothing without name and description. */
+    private static void entry(DetailView view, AbilityEntry entry, int titleColor) {
+        if (shown(entry)) {
+            view.add(DetailView.EntryRow.of(MythDraw.icon(entry.icon().orElse(FALLBACK_ICON)), entry.name().orElse(Component.empty()), titleColor,
+                    entry.description().orElse(Component.empty()), view.width()));
         }
-        if (entry.description().isPresent()) {
-            view.text(entry.description().get(), Palette.SOFT);
-            view.gap(3);
-            return true;
-        }
-        return false;
     }
 
     static void skills(DetailView view, @Nullable SkillTree tree) {

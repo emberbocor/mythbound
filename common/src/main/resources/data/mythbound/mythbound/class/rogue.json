@@ -15,6 +15,7 @@
   "abilities": [
     {
       "type": "mythbound:attribute_modifier",
+      "icon": "minecraft:sugar",
       "attribute": "minecraft:attack_speed",
       "amount": 0.1,
       "operation": "add_multiplied_base",
@@ -27,6 +28,7 @@
     },
     {
       "type": "mythbound:critical_modifier",
+      "icon": "minecraft:target",
       "multiplier": 1.2,
       "name": {
         "translate": "mythbound.class.rogue.ability.precision"
@@ -39,6 +41,7 @@
   "weaknesses": [
     {
       "type": "mythbound:damage_modifier",
+      "icon": "minecraft:glass_pane",
       "direction": "incoming",
       "multiplier": 1.1,
       "condition": {
@@ -58,6 +61,7 @@
     },
     {
       "type": "mythbound:damage_modifier",
+      "icon": "minecraft:arrow",
       "direction": "incoming",
       "multiplier": 1.25,
       "condition": {

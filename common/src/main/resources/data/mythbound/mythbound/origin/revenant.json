@@ -15,6 +15,7 @@
   "abilities": [
     {
       "type": "mythbound:effect",
+      "icon": "minecraft:turtle_helmet",
       "effect": "minecraft:water_breathing",
       "show_icon": false,
       "name": {
@@ -26,6 +27,7 @@
     },
     {
       "type": "mythbound:effect_immunity",
+      "icon": "minecraft:spider_eye",
       "effects": [
         "minecraft:poison"
       ],
@@ -38,6 +40,7 @@
     },
     {
       "type": "mythbound:mob_neutrality",
+      "icon": "minecraft:zombie_head",
       "entities": "#minecraft:undead",
       "exclude": "#mythbound:bosses",
       "name": {
@@ -51,6 +54,7 @@
   "weaknesses": [
     {
       "type": "mythbound:sunlight_burn",
+      "icon": "minecraft:sunflower",
       "fire_seconds": 8,
       "helmet_wear": true,
       "name": {
@@ -62,6 +66,7 @@
     },
     {
       "type": "mythbound:inverted_healing",
+      "icon": "minecraft:glistering_melon_slice",
       "name": {
         "translate": "mythbound.origin.revenant.weakness.inverted_remedies"
       },
@@ -71,6 +76,7 @@
     },
     {
       "type": "mythbound:enchantment_vulnerability",
+      "icon": "minecraft:golden_sword",
       "enchantment": "minecraft:smite",
       "name": {
         "translate": "mythbound.origin.revenant.weakness.holy_bane"
@@ -81,6 +87,7 @@
     },
     {
       "type": "mythbound:mob_hostility",
+      "icon": "minecraft:iron_block",
       "entities": "minecraft:iron_golem",
       "radius": 16,
       "name": {

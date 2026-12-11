@@ -8,7 +8,7 @@ This version ships six origins (Human, Elf, Dwarf, Beastkin, Draconian, Revenant
 
 ## Features
 
-- **Character creation.** On first join every player goes through a short wizard: origin, class, confirm. It shows a rotating model of your character, how the choice changes your stats, abilities, weaknesses, active skills, the evolution path and the starter kits, and it cannot be closed before you finish.
+- **Character creation.** On first join every player goes through a short wizard: origin, class, confirm. It shows a rotating model of your character, the lore of each choice, its abilities, weaknesses, active skills, the evolution path and the starter kits, and it cannot be closed before you finish.
 - **Two separate paths.** Origin and class each have their own level (up to 50 by default), XP and skill points. Character XP is separate from vanilla experience.
 - **Skill trees.** Each origin and class has a branching tree with keystone nodes, active skills and small stat steps. Nodes can require a level and earlier nodes.
 - **Abilities.** Passive abilities change attributes, damage, critical hits, food, trades, fall damage, swimming, bow draw speed, how far mobs notice you, Looting and smithing, or react to hits, kills, shield blocks, nearby deaths and low health; others give wings, sunlight weakness, inverted potions, neutral or hostile mobs, lava swimming, a second chance at death or damage paid from Mana. Active skills dash, leap, dive, glide, burst, cast homing and falling spell projectiles, fire beams and lines of spikes, raise walls, leave zones and traps, summon allies, decoys and floating blades, empower the next hit or arrow, fire volleys, mark targets or take damage for allies. All of them are combined from data.
@@ -17,7 +17,7 @@ This version ships six origins (Human, Elf, Dwarf, Beastkin, Draconian, Revenant
 - **Resource bars.** Origins and classes can have their own bar (Resolve, Spirit, Grit, Instinct, Heat, Soul; Rage, Focus, Energy, Mana) that fills, drains and regenerates as its data says.
 - **Changing your mind.** Scrolls let you change origin, change class or reset your skill points. Each scroll can be turned off in the config, and admins can change everything with commands.
 - **HUD.** Resource bars in the style of the experience bar and skill slots in the style of hotbar slots, with cooldown countdowns and keybinds, in the bottom right corner; the position is configurable.
-- **Character screen.** Opened with **K** or with the small button in the inventory: a window with an Origin, a Class and a Stats tab, a skill tree you move by dragging, and your origin and class skill slots.
+- **Character screen.** Opened with **K** or with the small button in the inventory: a window with an Origin and a Class tab, a skill tree you move by dragging, and your origin and class skill slots.
 - **Data-driven.** Origins, classes, skill trees, evolution, starter kits, resource bars and XP sources are JSON files in datapacks, so modpacks can add and change content without code.
 
 ## How it works
@@ -76,10 +76,8 @@ Monsters that give kill XP are in the entity type tag `mythbound:aggressive_mobs
 
 ### Character creation
 
-- The wizard has three steps. In the origin and class steps the choices are a row of buttons on top (with arrows or the mouse wheel when there are more than fit), the rotating model is on the left and the details are on the right in tabs: Overview (a short description, abilities, weaknesses, starting skill, resource, starter kit), Skills (the skills of the base tree by level), Evolution or Specialization (each branch with its skills; "Spec." on narrow screens) and Stats. The confirm step shows the chosen origin and class on top and their summaries and the combined stats in tabs.
-- The stats show Max Health, Armor, Armor Toughness, Attack Damage, Attack Speed, Movement Speed (in percent of vanilla) and Knockback Resistance at level 1: white when they are the same as vanilla, green with + when higher, red with − when lower.
+- The wizard has three steps. In the origin and class steps the choices are a row of buttons on top (with arrows or the mouse wheel when there are more than fit), the rotating model is on the left and the details are on the right in tabs: Overview (the lore, the abilities and weaknesses with their icons, the starter kit), Skills (the skills of the base tree by level) and Evolution or Specialization (each branch with its lore and skills; "Spec." on narrow screens). The confirm step shows the chosen origin and class on top and their overviews in tabs. The selected choice has a yellow border.
 - After Confirm the wizard waits for the server and then closes; it opens once in every game mode.
-- The Stats tab of the character screen shows the same stats for your character now, with every unlocked node, as the server calculates them (without armor and items).
 
 ### Skill trees and evolution
 
@@ -192,7 +190,7 @@ Content lives in `data/<namespace>/mythbound/`:
 
 | Folder | Content |
 |---|---|
-| `origin/<id>.json` | An origin: `name`, `subtitle` (a short line under the name), `description`, `icon` (an item id, a book when left out), `order`, `resource`, `tree`, `abilities`, `weaknesses` (each with an optional `name` and `description` for the wizard), `starter_kit`, `xp_sources` |
+| `origin/<id>.json` | An origin: `name`, `subtitle` (a short line under the name), `description`, `icon` (an item id, a book when left out), `order`, `resource`, `tree`, `abilities`, `weaknesses` (each with an optional `icon` (an item id, a book when left out), `name` and `description` for the wizard), `starter_kit`, `xp_sources` |
 | `class/<id>.json` | A class, same format |
 | `skill_tree/<path>.json` | A skill tree: `nodes` with `name`, `description`, `icon`, `position` (`[column, row]`, decimals allowed), `size` (`large` or `small`, default `large`), `level`, `cost`, `requires`, `auto`, `exclusive_group`, `abilities`, `skill`, `evolution`, `revokes` |
 | `resource/<id>.json` | A resource bar: `name`, `color` (fill colour of the bar, `#RRGGBB`), `max`, `start`, `combat_timeout`, `gain`, `regen` |

@@ -15,6 +15,7 @@
   "abilities": [
     {
       "type": "mythbound:attribute_modifier",
+      "icon": "minecraft:rabbit_foot",
       "attribute": "minecraft:movement_speed",
       "amount": 0.1,
       "operation": "add_multiplied_base",
@@ -28,6 +29,7 @@
     },
     {
       "type": "mythbound:attribute_modifier",
+      "icon": "minecraft:slime_ball",
       "attribute": "minecraft:jump_strength",
       "amount": 0.08,
       "name": {
@@ -39,6 +41,7 @@
     },
     {
       "type": "mythbound:food_modifier",
+      "icon": "minecraft:rotten_flesh",
       "items": "#mythbound:meat",
       "block_effects": "minecraft:hunger",
       "name": {
@@ -52,6 +55,7 @@
   "weaknesses": [
     {
       "type": "mythbound:food_modifier",
+      "icon": "minecraft:wheat",
       "exclude": "#mythbound:meat",
       "nutrition": 0.5,
       "saturation": 0.5,
@@ -64,6 +68,7 @@
     },
     {
       "type": "mythbound:food_modifier",
+      "icon": "minecraft:cooked_porkchop",
       "exhaustion": 1.3,
       "name": {
         "translate": "mythbound.origin.beastkin.weakness.high_metabolism"

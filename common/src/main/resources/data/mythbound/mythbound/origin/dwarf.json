@@ -15,6 +15,7 @@
   "abilities": [
     {
       "type": "mythbound:attribute_modifier",
+      "icon": "minecraft:anvil",
       "attribute": "minecraft:knockback_resistance",
       "amount": 0.2,
       "name": {
@@ -26,6 +27,7 @@
     },
     {
       "type": "mythbound:damage_modifier",
+      "icon": "minecraft:tnt",
       "direction": "incoming",
       "multiplier": 0.8,
       "condition": {
@@ -41,6 +43,7 @@
     },
     {
       "type": "mythbound:attribute_modifier",
+      "icon": "minecraft:iron_pickaxe",
       "attribute": "minecraft:block_break_speed",
       "amount": 0.1,
       "operation": "add_multiplied_base",
@@ -55,6 +58,7 @@
   "weaknesses": [
     {
       "type": "mythbound:attribute_modifier",
+      "icon": "minecraft:leather_boots",
       "attribute": "minecraft:movement_speed",
       "amount": -0.05,
       "operation": "add_multiplied_base",
@@ -67,6 +71,7 @@
     },
     {
       "type": "mythbound:swim_speed",
+      "icon": "minecraft:bone_block",
       "multiplier": 0.7,
       "name": {
         "translate": "mythbound.origin.dwarf.weakness.heavy_bones"

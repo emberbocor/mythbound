@@ -4,7 +4,6 @@ import io.github.emberbocor.mythbound.core.ability.LavaSwimAbility;
 import io.github.emberbocor.mythbound.core.ability.WingsAbility;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.character.CharacterLogic;
-import io.github.emberbocor.mythbound.core.character.StatSummary;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,7 +29,6 @@ public final class ClientState {
     private static CharacterPayload.PathStatus[] status = {new CharacterPayload.PathStatus(0, 0), new CharacterPayload.PathStatus(0, 0)};
     private static final Map<String, Integer> COOLDOWNS = new HashMap<>();
     private static final Map<String, Integer> COOLDOWN_TOTALS = new HashMap<>();
-    private static List<StatSummary.StatValue> stats = List.of();
     private static boolean received;
 
     private ClientState() {
@@ -53,10 +51,6 @@ public final class ClientState {
         return received;
     }
 
-    /** The stats Mythbound gives the player, as the server computed them. */
-    public static List<StatSummary.StatValue> stats() {
-        return stats;
-    }
 
     /** How much longer bows and crossbows take to draw for this client's player. */
     public static double drawTimeMultiplier() {
@@ -163,7 +157,6 @@ public final class ClientState {
     static void setCharacter(CharacterPayload payload) {
         character = payload.data();
         status = new CharacterPayload.PathStatus[] {payload.origin(), payload.clazz()};
-        stats = payload.stats();
         setCooldowns(character.cooldowns());
         received = true;
     }
@@ -195,7 +188,6 @@ public final class ClientState {
         definitions = DefinitionSet.EMPTY;
         settings = ServerSettings.DEFAULT;
         character = new CharacterData();
-        stats = List.of();
         COOLDOWNS.clear();
         COOLDOWN_TOTALS.clear();
         received = false;

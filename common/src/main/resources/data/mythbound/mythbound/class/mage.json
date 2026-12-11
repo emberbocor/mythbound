@@ -15,6 +15,7 @@
   "abilities": [
     {
       "type": "mythbound:enchant_cost",
+      "icon": "minecraft:enchanting_table",
       "reduction": 1,
       "name": {
         "translate": "mythbound.class.mage.ability.arcane_affinity"
@@ -25,6 +26,7 @@
     },
     {
       "type": "mythbound:resource_regen",
+      "icon": "minecraft:lapis_lazuli",
       "amount": 1,
       "interval": 20,
       "condition": "mythbound:out_of_combat",
@@ -39,6 +41,7 @@
   "weaknesses": [
     {
       "type": "mythbound:damage_modifier",
+      "icon": "minecraft:glass_pane",
       "direction": "incoming",
       "multiplier": 1.15,
       "condition": {

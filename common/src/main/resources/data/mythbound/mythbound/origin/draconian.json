@@ -15,6 +15,7 @@
   "abilities": [
     {
       "type": "mythbound:attribute_modifier",
+      "icon": "minecraft:turtle_scute",
       "attribute": "minecraft:armor",
       "amount": 2,
       "name": {
@@ -26,6 +27,7 @@
     },
     {
       "type": "mythbound:damage_modifier",
+      "icon": "minecraft:blaze_powder",
       "direction": "incoming",
       "multiplier": 0.5,
       "condition": {
@@ -55,6 +57,7 @@
   "weaknesses": [
     {
       "type": "mythbound:effect",
+      "icon": "minecraft:snowball",
       "effect": "minecraft:slowness",
       "condition": {
         "type": "mythbound:biome",
@@ -69,6 +72,7 @@
     },
     {
       "type": "mythbound:freeze_modifier",
+      "icon": "minecraft:powder_snow_bucket",
       "multiplier": 2,
       "name": {
         "translate": "mythbound.origin.draconian.weakness.frostbitten"
@@ -79,6 +83,7 @@
     },
     {
       "type": "mythbound:effect",
+      "icon": "minecraft:water_bucket",
       "effect": "minecraft:weakness",
       "condition": "mythbound:underwater",
       "name": {

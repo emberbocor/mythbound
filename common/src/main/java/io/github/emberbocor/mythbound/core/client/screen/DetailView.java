@@ -14,7 +14,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * A scrolled column of blocks (text, skill rows, branch buttons, items, stats) in a rectangle, with a small scroll bar
+ * A scrolled column of blocks (text, skill and ability rows, branch buttons, items) in a rectangle, with a small scroll bar
  * when the content is taller than the rectangle. Blocks are laid out for {@link #width()}.
  */
 final class DetailView {
@@ -88,15 +88,6 @@ final class DetailView {
         blocks.add(new Rule());
     }
 
-    /** A title in bold with a text below, as one entry of a list. */
-    void entry(Component title, int titleColor, Component text) {
-        heading(title, titleColor);
-        if (!text.getString().isEmpty()) {
-            text(text, Palette.SOFT);
-        }
-        gap(3);
-    }
-
     // Input and rendering
 
     boolean contains(double mouseX, double mouseY) {
@@ -167,37 +158,6 @@ final class DetailView {
         public void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY) {
             for (int i = 0; i < lines.size(); i++) {
                 MythDraw.line(graphics, lines.get(i), x, y + i * MythDraw.LINE_HEIGHT, color, true);
-            }
-        }
-    }
-
-    /** Two blocks side by side, each in half of the width. */
-    record Columns(List<Block> left, List<Block> right) implements Block {
-        static int columnWidth(int width) {
-            return (width - 6) / 2;
-        }
-
-        private static int height(List<Block> blocks) {
-            return blocks.stream().mapToInt(Block::height).sum();
-        }
-
-        @Override
-        public int height() {
-            return Math.max(height(left), height(right));
-        }
-
-        @Override
-        public void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY) {
-            int column = columnWidth(width);
-            int blockY = y;
-            for (Block block : left) {
-                block.draw(graphics, x, blockY, column, mouseX, mouseY);
-                blockY += block.height();
-            }
-            blockY = y;
-            for (Block block : right) {
-                block.draw(graphics, x + width - column, blockY, column, mouseX, mouseY);
-                blockY += block.height();
             }
         }
     }
@@ -286,6 +246,39 @@ final class DetailView {
         }
     }
 
+    /** An ability or weakness: icon, name in bold and description below; a row without icon keeps the indentation. */
+    record EntryRow(ItemStack icon, List<FormattedCharSequence> name, int nameColor, List<FormattedCharSequence> text) implements Block {
+        private static final int TEXT_X = 20;
+
+        static EntryRow of(ItemStack icon, Component name, int nameColor, Component description, int width) {
+            int textWidth = width - TEXT_X;
+            List<FormattedCharSequence> nameLines = name.getString().isEmpty() ? List.of() : MythDraw.wrap(name.copy().withStyle(ChatFormatting.BOLD), textWidth);
+            List<FormattedCharSequence> lines = description.getString().isEmpty() ? List.of() : MythDraw.wrap(description, textWidth);
+            return new EntryRow(icon, nameLines, nameColor, lines);
+        }
+
+        @Override
+        public int height() {
+            return Math.max(18, (name.size() + text.size()) * MythDraw.LINE_HEIGHT) + ROW_GAP + 2;
+        }
+
+        @Override
+        public void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY) {
+            if (!icon.isEmpty()) {
+                MythDraw.item(graphics, icon, x, y);
+            }
+            int lineY = y;
+            for (FormattedCharSequence line : name) {
+                MythDraw.line(graphics, line, x + TEXT_X, lineY, nameColor, true);
+                lineY += MythDraw.LINE_HEIGHT;
+            }
+            for (FormattedCharSequence line : text) {
+                MythDraw.line(graphics, line, x + TEXT_X, lineY, Palette.SOFT, true);
+                lineY += MythDraw.LINE_HEIGHT;
+            }
+        }
+    }
+
     record Branch(String key, Identifier icon, Component name) {
     }
 
@@ -325,10 +318,7 @@ final class DetailView {
                 int by = buttonY(y, i);
                 boolean chosen = branch.key().equals(selected);
                 boolean hovered = mouseX >= bx && mouseX < bx + buttonWidth && mouseY >= by && mouseY < by + HEIGHT;
-                MythDraw.button(graphics, bx, by, buttonWidth, HEIGHT, true, hovered || chosen);
-                if (chosen) {
-                    MythDraw.frame(graphics, bx, by, buttonWidth, HEIGHT, Palette.TITLE);
-                }
+                MythDraw.choice(graphics, bx, by, buttonWidth, HEIGHT, true, hovered, chosen);
                 int textWidth = MythDraw.width(branch.name());
                 int contentX = bx + Math.max(3, (buttonWidth - 18 - textWidth) / 2);
                 MythDraw.item(graphics, MythDraw.icon(branch.icon()), contentX, by + 2);
@@ -347,18 +337,6 @@ final class DetailView {
                 }
             }
             return false;
-        }
-    }
-
-    record Stats(List<StatPreview.Row> rows) implements Block {
-        @Override
-        public int height() {
-            return StatPreview.height();
-        }
-
-        @Override
-        public void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY) {
-            StatPreview.render(graphics, rows, x, y, width);
         }
     }
 }

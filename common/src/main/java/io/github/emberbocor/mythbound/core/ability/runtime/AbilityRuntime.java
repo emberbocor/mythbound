@@ -512,10 +512,9 @@ public final class AbilityRuntime {
         CharacterService.setCooldown(player, glide.path(), glide.node(), glide.cooldown()[0]);
     }
 
-    /** Adds or removes modifiers and effects whose condition changed; a change sends the new stats to the player. */
+    /** Adds or removes modifiers and effects whose condition changed. */
     public static void refreshConditionals(ServerPlayer player) {
         AbilityState state = state(player);
-        boolean changed = false;
         for (AbilityState.ConditionalModifier modifier : state.conditionalModifiers) {
             AttributeInstance instance = player.getAttribute(modifier.attribute());
             if (instance == null) {
@@ -526,11 +525,9 @@ public final class AbilityRuntime {
             if (active && !instance.hasModifier(id)) {
                 instance.addTransientModifier(modifier.modifier());
                 state.activeConditionalModifiers.add(id);
-                changed = true;
             } else if (!active && instance.hasModifier(id)) {
                 instance.removeModifier(id);
                 state.activeConditionalModifiers.remove(id);
-                changed = true;
             }
         }
         for (AbilityState.ConditionalEffect effect : state.conditionalEffects) {
@@ -547,9 +544,6 @@ public final class AbilityRuntime {
         }
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
-        }
-        if (changed) {
-            CharacterService.sync(player);
         }
     }
 

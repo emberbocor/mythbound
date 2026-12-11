@@ -101,8 +101,7 @@ public final class CharacterService {
 
     public static void sync(ServerPlayer player) {
         CharacterData data = get(player);
-        Services.PLATFORM.sendToPlayer(player, new CharacterPayload(data, status(data, PathType.ORIGIN), status(data, PathType.CLASS),
-                StatSummary.of(player)));
+        Services.PLATFORM.sendToPlayer(player, new CharacterPayload(data, status(data, PathType.ORIGIN), status(data, PathType.CLASS)));
         data.resourcesDirty = false;
         data.lastResourceSync = player.level().getGameTime();
     }

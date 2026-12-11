@@ -15,6 +15,7 @@
   "abilities": [
     {
       "type": "mythbound:info",
+      "icon": "minecraft:experience_bottle",
       "name": {
         "translate": "mythbound.origin.human.ability.adaptable"
       },

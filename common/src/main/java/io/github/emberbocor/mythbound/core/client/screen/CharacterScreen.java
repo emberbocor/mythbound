@@ -57,8 +57,6 @@ public class CharacterScreen extends Screen {
     private static final long WRONG_GROUP_MILLIS = 2000;
 
     private PathType path = PathType.ORIGIN;
-    /** The third tab: the stats Mythbound gives the player. */
-    private boolean statsTab;
     @Nullable
     private PathType pickedPath;
     private String picked = "";
@@ -130,10 +128,6 @@ public class CharacterScreen extends Screen {
         return windowX() + type.ordinal() * (TAB_WIDTH + 4);
     }
 
-    private int statsTabX() {
-        return windowX() + PathType.values().length * (TAB_WIDTH + 4);
-    }
-
     private boolean overTab(double mouseX, double mouseY, int tabX) {
         return mouseX >= tabX && mouseX < tabX + TAB_WIDTH && mouseY >= tabY() && mouseY < windowY();
     }
@@ -179,7 +173,7 @@ public class CharacterScreen extends Screen {
     }
 
     private boolean inCanvas(double x, double y) {
-        return !statsTab && x >= canvasX0() && x < canvasX1() && y >= canvasY0() && y < canvasY1();
+        return x >= canvasX0() && x < canvasX1() && y >= canvasY0() && y < canvasY1();
     }
 
     /** Puts the top of the tree in view, horizontally centred, once per tab. */
@@ -225,7 +219,7 @@ public class CharacterScreen extends Screen {
     @Override
     protected void init() {
         PathProgress progress = ClientState.character().path(path);
-        if (!statsTab && progress.id().isPresent() && ClientState.definition(path) == null) {
+        if (progress.id().isPresent() && ClientState.definition(path) == null) {
             addRenderableWidget(Button.builder(Component.translatable("mythbound.screen.choose_new_" + path.getSerializedName()),
                     button -> minecraft.setScreen(new CreationScreen(path == PathType.ORIGIN ? CreationScreen.Mode.ORIGIN : CreationScreen.Mode.CLASS, true)))
                     .bounds((canvasX0() + canvasX1()) / 2 - 80, (canvasY0() + canvasY1()) / 2 + 8, 160, 20).build());
@@ -237,25 +231,13 @@ public class CharacterScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         for (PathType type : PathType.values()) {
-            if (type != path || statsTab) {
+            if (type != path) {
                 drawTab(graphics, type, false);
             }
         }
-        if (!statsTab) {
-            drawStatsTab(graphics, false);
-        }
         MythDraw.panel(graphics, windowX(), windowY(), windowWidth(), windowHeight());
-        if (statsTab) {
-            drawStatsTab(graphics, true);
-        } else {
-            drawTab(graphics, path, true);
-        }
+        drawTab(graphics, path, true);
         MythDraw.inset(graphics, canvasX0(), canvasY0(), canvasX1() - canvasX0(), canvasY1() - canvasY0());
-        if (statsTab) {
-            drawStats(graphics);
-            renderOverlays(graphics, mouseX, mouseY, a, null);
-            return;
-        }
 
         PathProgress progress = ClientState.character().path(path);
         PathDefinition definition = ClientState.definition(path);
@@ -288,44 +270,12 @@ public class CharacterScreen extends Screen {
                 tooltip = List.of(Component.translatable("mythbound.screen." + type.getSerializedName()));
             }
         }
-        if (overTab(mouseX, mouseY, statsTabX())) {
-            tooltip = List.of(Component.translatable("mythbound.screen.stats"));
-        }
         if (slotTooltip != null) {
             tooltip = slotTooltip;
         }
         if (tooltip != null) {
             MythDraw.tooltip(graphics, tooltip, mouseX, mouseY);
         }
-    }
-
-    private void drawStatsTab(GuiGraphicsExtractor graphics, boolean selected) {
-        int x = statsTabX();
-        MythDraw.sprite(graphics, Identifier.withDefaultNamespace("advancements/tab_above_middle" + (selected ? "_selected" : "")), x, tabY(), TAB_WIDTH, TAB_HEIGHT);
-        MythDraw.item(graphics, MythDraw.icon(Identifier.withDefaultNamespace("golden_apple")), x + 6, tabY() + 9);
-    }
-
-    /** Header with both paths, then the stats Mythbound gives the player (without armor and items). */
-    private void drawStats(GuiGraphicsExtractor graphics) {
-        int x = windowX() + PAD + 1;
-        int right = windowX() + windowWidth() - PAD - 1;
-        int y = windowY() + 7;
-        MythDraw.label(graphics, Component.translatable("mythbound.screen.stats"), x, y, Palette.LABEL);
-        Component note = Component.translatable("mythbound.screen.stats_note");
-        MythDraw.label(graphics, note, right - MythDraw.width(note), y, Palette.LABEL);
-        int lineY = y + 12;
-        for (PathType type : PathType.values()) {
-            PathDefinition definition = ClientState.definition(type);
-            if (definition != null) {
-                Component name = Component.translatable("mythbound.screen.level_named",
-                        CharacterLogic.displayName(definition, ClientState.tree(type), ClientState.character().path(type)),
-                        ClientState.character().path(type).level());
-                MythDraw.label(graphics, name, type == PathType.ORIGIN ? x : right - MythDraw.width(name), lineY, Palette.LABEL);
-            }
-        }
-        int width = Math.min(220, canvasX1() - canvasX0() - 16);
-        int top = canvasY0() + Math.max(6, (canvasY1() - canvasY0() - StatPreview.height()) / 2);
-        StatPreview.render(graphics, StatPreview.statRows(ClientState.stats()), (canvasX0() + canvasX1() - width) / 2, top, width);
     }
 
     private void drawTab(GuiGraphicsExtractor graphics, PathType type, boolean selected) {
@@ -517,19 +467,10 @@ public class CharacterScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         boolean right = event.button() == 1;
-        if (overTab(mouseX, mouseY, statsTabX())) {
-            if (!statsTab) {
-                statsTab = true;
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                rebuildWidgets();
-            }
-            return true;
-        }
         for (PathType type : PathType.values()) {
             if (overTab(mouseX, mouseY, tabX(type))) {
-                if (type != path || statsTab) {
+                if (type != path) {
                     path = type;
-                    statsTab = false;
                     minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                     rebuildWidgets();
                 }

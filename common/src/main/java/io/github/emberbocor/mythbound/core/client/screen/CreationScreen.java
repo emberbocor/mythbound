@@ -6,9 +6,7 @@ import java.util.Locale;
 
 import org.jetbrains.annotations.Nullable;
 
-import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.api.PathType;
-import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import io.github.emberbocor.mythbound.core.client.ClientState;
 import io.github.emberbocor.mythbound.core.client.render.EntityPreview;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
@@ -61,7 +59,7 @@ public class CreationScreen extends Screen {
     }
 
     private enum Tab {
-        OVERVIEW, SKILLS, EVOLUTION, STATS, ORIGIN, CLASS
+        OVERVIEW, SKILLS, EVOLUTION, ORIGIN, CLASS
     }
 
     /** A choice in the top row; on the confirm step a card without an id that cannot be clicked. */
@@ -81,6 +79,8 @@ public class CreationScreen extends Screen {
     @Nullable
     private String branch;
     private int rowScroll;
+    /** The next layout scrolls the row to the selected choice: after a selection or a step change, not after scrolling. */
+    private boolean revealSelected = true;
     private boolean waiting;
     private List<Tile> tiles = List.of();
 
@@ -196,7 +196,7 @@ public class CreationScreen extends Screen {
     }
 
     private int previewWidth(Component specialization) {
-        int tabs = 3 * TAB_GAP + MythDraw.width(tabLabel(Tab.OVERVIEW)) + MythDraw.width(tabLabel(Tab.SKILLS)) + MythDraw.width(tabLabel(Tab.STATS))
+        int tabs = 2 * TAB_GAP + MythDraw.width(tabLabel(Tab.OVERVIEW)) + MythDraw.width(tabLabel(Tab.SKILLS))
                 + Math.max(MythDraw.width(Component.translatable("mythbound.screen.tab.evolution")), MythDraw.width(specialization));
         return Math.max(40, Math.min(innerWidth() * 40 / 100, innerWidth() - GAP - tabs - 14));
     }
@@ -238,7 +238,7 @@ public class CreationScreen extends Screen {
 
     private List<Tab> tabs() {
         if (current() != Step.CONFIRM) {
-            return List.of(Tab.OVERVIEW, Tab.SKILLS, Tab.EVOLUTION, Tab.STATS);
+            return List.of(Tab.OVERVIEW, Tab.SKILLS, Tab.EVOLUTION);
         }
         List<Tab> tabs = new ArrayList<>();
         if (mode != Mode.CLASS) {
@@ -247,7 +247,6 @@ public class CreationScreen extends Screen {
         if (mode != Mode.ORIGIN) {
             tabs.add(Tab.CLASS);
         }
-        tabs.add(Tab.STATS);
         return tabs;
     }
 
@@ -296,6 +295,7 @@ public class CreationScreen extends Screen {
             clazz = id;
         }
         branch = null;
+        revealSelected = true;
         details.resetScroll();
     }
 
@@ -310,6 +310,7 @@ public class CreationScreen extends Screen {
     private void changeStep(int delta) {
         step += delta;
         rowScroll = 0;
+        revealSelected = true;
         tab = tabs().getFirst();
         branch = null;
         details.resetScroll();
@@ -409,13 +410,16 @@ public class CreationScreen extends Screen {
         return cards;
     }
 
-    /** Scrolls the row so that the selected choice is completely visible. */
-    private void showSelectedTile() {
+    /** Keeps the scroll in range and, when {@link #revealSelected}, scrolls the row so that the selected choice is completely visible. */
+    private void layoutRow() {
         if (!rowOverflows()) {
             rowScroll = 0;
             return;
         }
         rowScroll = Math.clamp(rowScroll, 0, tiles.size() - 1);
+        if (!revealSelected) {
+            return;
+        }
         Identifier chosen = current() == Step.CONFIRM ? null : selected(path(current()));
         for (int i = 0; i < tiles.size(); i++) {
             if (tiles.get(i).id() != null && tiles.get(i).id().equals(chosen)) {
@@ -441,7 +445,8 @@ public class CreationScreen extends Screen {
             tab = tabs().getFirst();
         }
         tiles = buildTiles();
-        showSelectedTile();
+        layoutRow();
+        revealSelected = false;
         if (rowOverflows()) {
             Button left = addRenderableWidget(Button.builder(Component.literal("<"), button -> scrollRow(-1))
                     .bounds(innerX(), rowY(), ARROW, TILE_HEIGHT).build());
@@ -486,13 +491,8 @@ public class CreationScreen extends Screen {
             switch (tab) {
                 case SKILLS -> PathPages.skills(details, tree);
                 case EVOLUTION -> PathPages.evolution(details, definition, tree, branch, this::selectBranch);
-                case STATS -> details.add(new DetailView.Stats(StatPreview.rows(previewPassives())));
-                default -> PathPages.overview(details, definition, tree, mode == Mode.CREATE);
+                default -> PathPages.overview(details, definition, mode == Mode.CREATE);
             }
-            return;
-        }
-        if (tab == Tab.STATS) {
-            details.add(new DetailView.Stats(StatPreview.rows(previewPassives())));
             return;
         }
         if (mode != Mode.CREATE) {
@@ -501,7 +501,7 @@ public class CreationScreen extends Screen {
         }
         PathDefinition definition = definition(tab == Tab.ORIGIN ? PathType.ORIGIN : PathType.CLASS);
         if (definition != null) {
-            PathPages.overview(details, definition, tree(definition), true);
+            PathPages.overview(details, definition, true);
         }
     }
 
@@ -511,27 +511,6 @@ public class CreationScreen extends Screen {
             click();
             rebuildWidgets();
         }
-    }
-
-    /**
-     * Origin and class as the stats show them: the chosen or viewed one at level 1; on step 1 of the creation the class
-     * is not counted yet; when changing one path the other counts as the player has it now.
-     */
-    private List<PassiveAbility> previewPassives() {
-        List<PassiveAbility> passives = new ArrayList<>();
-        for (PathType path : PathType.values()) {
-            boolean changing = mode == Mode.CREATE || (mode == Mode.ORIGIN) == (path == PathType.ORIGIN);
-            if (changing) {
-                PathDefinition definition = definition(path);
-                boolean counted = path == PathType.ORIGIN || current() != Step.ORIGIN;
-                if (counted && definition != null) {
-                    passives.addAll(StatPreview.levelOne(definition, tree(definition)));
-                }
-            } else {
-                passives.addAll(CharacterLogic.passives(ClientState.definition(path), ClientState.tree(path), ClientState.character().path(path)));
-            }
-        }
-        return passives;
     }
 
     // Rendering
@@ -577,10 +556,7 @@ public class CreationScreen extends Screen {
             int tileWidth = tileWidth(tile.definition());
             boolean selected = tile.id() != null && tile.id().equals(chosen);
             boolean hovered = tile.id() != null && !waiting && mouseX >= x && mouseX < x + tileWidth && mouseY >= y && mouseY < y + TILE_HEIGHT;
-            MythDraw.button(graphics, x, y, tileWidth, TILE_HEIGHT, !waiting || selected, hovered || selected);
-            if (selected) {
-                MythDraw.frame(graphics, x - 1, y - 1, tileWidth + 2, TILE_HEIGHT + 2, Palette.TITLE);
-            }
+            MythDraw.choice(graphics, x, y, tileWidth, TILE_HEIGHT, !waiting || selected, hovered, selected);
             MythDraw.item(graphics, MythDraw.icon(tile.definition().icon()), x + 4, y + 4);
             boolean subtitle = !tile.definition().subtitle().getString().isEmpty();
             int nameY = subtitle ? y + 3 : y + 8;
