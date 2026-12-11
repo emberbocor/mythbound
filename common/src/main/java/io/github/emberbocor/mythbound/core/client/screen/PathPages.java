@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
@@ -82,28 +81,13 @@ final class PathPages {
         return large(tree, keys);
     }
 
-    /** The footer link text: the first evolution level and its names, or empty when the path has no evolution. */
-    static Optional<Component> evolutionLink(@Nullable SkillTree tree) {
-        Map<Integer, List<String>> evolutions = evolutions(tree);
-        if (tree == null || evolutions.isEmpty()) {
-            return Optional.empty();
-        }
-        Map.Entry<Integer, List<String>> first = evolutions.entrySet().iterator().next();
-        return Optional.of(Component.translatable("mythbound.screen.evolution_link", first.getKey(), names(tree, first.getValue())));
-    }
-
-    private static Component names(SkillTree tree, List<String> keys) {
-        Component names = Component.empty();
-        for (int i = 0; i < keys.size(); i++) {
-            SkillNode node = tree.node(keys.get(i));
-            names = names.copy().append(i == 0 ? Component.empty() : Component.literal(" / ")).append(node.evolution().orElseThrow().name());
-        }
-        return names;
-    }
-
     // Pages
 
     static void overview(DetailView view, PathDefinition definition, @Nullable SkillTree tree, boolean starterKit) {
+        if (!definition.description().getString().isEmpty()) {
+            view.text(definition.description(), Palette.TEXT);
+            view.gap(5);
+        }
         boolean any = false;
         for (AbilityEntry entry : definition.abilities()) {
             any |= entry(view, entry, Palette.HEADING);
@@ -176,7 +160,7 @@ final class PathPages {
     }
 
     /**
-     * Every evolution level with its branches as buttons; the selected branch shows its description and its large
+     * Every evolution level as a title with its branches as buttons; the selected branch shows its description and its large
      * nodes below the buttons of its level.
      */
     static void evolution(DetailView view, PathDefinition definition, @Nullable SkillTree tree, @Nullable String selected,
@@ -196,9 +180,6 @@ final class PathPages {
             }
             first = false;
             view.heading(Component.translatable("mythbound.screen.evolution_title", definition.name(), level.getKey()), Palette.EVOLUTION);
-            boolean auto = level.getValue().stream().allMatch(key -> tree.node(key).auto());
-            view.text(Component.translatable(level.getValue().size() > 1 ? "mythbound.screen.evolution_permanent"
-                    : auto ? "mythbound.screen.node_auto" : "mythbound.screen.evolution_unlock"), Palette.MUTED);
             view.gap(3);
             Map<String, DetailView.Branch> branches = new LinkedHashMap<>();
             for (String key : level.getValue()) {

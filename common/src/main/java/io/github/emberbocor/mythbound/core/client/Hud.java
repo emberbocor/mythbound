@@ -23,13 +23,15 @@ import net.minecraft.world.entity.HumanoidArm;
 
 /**
  * The resource bars and skill slots. Bars in the style of the experience bar, stacked above the slots; slots in the
- * style of hotbar slots, origin and class slots in two groups.
+ * style of hotbar slots, origin and class slots in two groups. Corner anchors are measured from the screen edges; the
+ * HUD only moves above the hotbar (and its health and food rows) when it would overlap the hotbar, the offhand slot or
+ * the attack indicator.
  */
 public final class Hud {
     public static final int SLOT_GAP = 2;
     public static final int GROUP_GAP = 8;
     private static final int BAR_ROW = 10;
-    private static final int MARGIN = 2;
+    private static final int MARGIN = 4;
     private static final int HOTBAR_HALF = 91;
     private static final int OFFHAND = 29;
     private static final int ATTACK_INDICATOR = 24;
@@ -76,7 +78,7 @@ public final class Hud {
         x = Math.max(MARGIN, Math.min(screenWidth - MARGIN - width, x + ClientConfig.hudOffsetX()));
         boolean top = ClientConfig.hudAnchor() == ClientConfig.Anchor.TOP_LEFT || ClientConfig.hudAnchor() == ClientConfig.Anchor.TOP_RIGHT;
         int bottom = screenHeight - MARGIN;
-        if (!top && x < hotbarRight + MARGIN && x + width > hotbarLeft - MARGIN) {
+        if (!top && x < hotbarRight && x + width > hotbarLeft) {
             bottom = screenHeight - HOTBAR_STACK;
         }
         int y = (top ? MARGIN : bottom - height) + ClientConfig.hudOffsetY();

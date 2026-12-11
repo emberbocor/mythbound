@@ -13,9 +13,14 @@ import io.github.emberbocor.mythbound.Mythbound;
 import io.github.emberbocor.mythbound.core.platform.Services;
 import net.minecraft.util.GsonHelper;
 
-/** {@code config/mythbound-client.json}: HUD placement. Read when the client starts. */
+/**
+ * {@code config/mythbound-client.json}: HUD placement. Read when the client starts. Files without {@code configVersion}
+ * come from before the HUD moved to the screen corner: their {@code hotbar_right} (the old default) becomes
+ * {@code bottom_right} once, and the file is written again with the version.
+ */
 public final class ClientConfig {
     private static final String FILE_NAME = Mythbound.MODID + "-client.json";
+    private static final int VERSION = 2;
 
     public enum Anchor {
         HOTBAR_RIGHT, HOTBAR_LEFT, BOTTOM_LEFT, BOTTOM_RIGHT, TOP_LEFT, TOP_RIGHT
@@ -51,6 +56,13 @@ public final class ClientConfig {
             inventoryButton = bool(json, "inventoryButton", true, file);
             inventoryButtonOffsetX = integer(json, "inventoryButtonOffsetX", file);
             inventoryButtonOffsetY = integer(json, "inventoryButtonOffsetY", file);
+            if (!json.has("configVersion")) {
+                if (hudAnchor == Anchor.HOTBAR_RIGHT) {
+                    hudAnchor = Anchor.BOTTOM_RIGHT;
+                    Mythbound.LOGGER.info("{}: hudAnchor hotbar_right was the old default, changed to bottom_right", file);
+                }
+                write(file);
+            }
         } catch (IOException | RuntimeException e) {
             Mythbound.LOGGER.warn("Could not read {}, using defaults: {}", file, e.getMessage());
         }
@@ -59,6 +71,7 @@ public final class ClientConfig {
     private static void write(Path file) {
         String json = String.format(Locale.ROOT, """
                 {
+                  "configVersion": %d,
                   "hudEnabled": %s,
                   "hudAnchor": "%s",
                   "hudOffsetX": %d,
@@ -69,7 +82,7 @@ public final class ClientConfig {
                   "inventoryButtonOffsetX": %d,
                   "inventoryButtonOffsetY": %d
                 }
-                """, hudEnabled, hudAnchor.name().toLowerCase(Locale.ROOT), hudOffsetX, hudOffsetY, showKeyLabels, showResourceNumbers,
+                """, VERSION, hudEnabled, hudAnchor.name().toLowerCase(Locale.ROOT), hudOffsetX, hudOffsetY, showKeyLabels, showResourceNumbers,
                 inventoryButton, inventoryButtonOffsetX, inventoryButtonOffsetY);
         try {
             Files.createDirectories(file.getParent());

@@ -42,7 +42,7 @@ Monsters that give kill XP are in the entity type tag `mythbound:aggressive_mobs
 
 ### Character creation
 
-- The wizard has three steps. In the origin and class steps the choices are a row of buttons on top (with arrows or the mouse wheel when there are more than fit), the rotating model is on the left and the details are on the right in tabs: Overview (abilities, weaknesses, starting skill, resource, starter kit), Skills (the skills of the base tree by level), Evolution or Specialization (each branch with its skills) and Stats. A link under the panel opens the Evolution tab. The confirm step shows the chosen origin and class on top and their summaries and the combined stats in tabs.
+- The wizard has three steps. In the origin and class steps the choices are a row of buttons on top (with arrows or the mouse wheel when there are more than fit), the rotating model is on the left and the details are on the right in tabs: Overview (a short description, abilities, weaknesses, starting skill, resource, starter kit), Skills (the skills of the base tree by level), Evolution or Specialization (each branch with its skills; "Spec." on narrow screens) and Stats. The confirm step shows the chosen origin and class on top and their summaries and the combined stats in tabs.
 - The stats show Max Health, Armor, Armor Toughness, Attack Damage, Attack Speed, Movement Speed (in percent of vanilla) and Knockback Resistance at level 1: white when they are the same as vanilla, green with + when higher, red with − when lower.
 - After Confirm the wizard waits for the server and then closes; it opens once in every game mode.
 - The Stats tab of the character screen shows the same stats for your character now, with every unlocked node, as the server calculates them (without armor and items).
@@ -59,7 +59,8 @@ Monsters that give kill XP are in the entity type tag `mythbound:aggressive_mobs
 
 - The resource bars of origin and class sit above the skill slots, with the value in the middle of the bar. A path without a bar takes no room.
 - Each slot shows the skill icon, its keybind, a dark overlay that shrinks during the cooldown with the seconds left, and a dark icon when you do not have enough of the resource.
-- In the bottom anchors the HUD moves up above the hotbar and the health and food rows when the screen is too narrow for both side by side. It is hidden with F1.
+- By default the HUD sits in the bottom right corner of the screen, 4 GUI pixels from the right and bottom edges, apart from the hotbar. In the bottom anchors it only moves up above the hotbar and the health and food rows when it would overlap the hotbar, the offhand slot or the attack indicator (on narrow screens or a large GUI scale). It is hidden with F1.
+- Vanilla subtitles (off by default) are drawn in the same corner and can cover the HUD; move it with `hudAnchor` or `hudOffsetY` if you use them.
 
 ### Scrolls
 
@@ -132,7 +133,7 @@ Created on the first server (or world) start and read every time a server or wor
 | `inventoryButton` | true | The character screen button in the inventory |
 | `inventoryButtonOffsetX`, `inventoryButtonOffsetY` | 0 | Moves that button, in GUI pixels (for example away from a button of another mod) |
 
-A file written by an older version keeps its values; options it does not have use their defaults.
+A file written by an older version keeps its values; options it does not have use their defaults. A file without `configVersion` (from before the HUD moved to the screen corner) that still has the old default `hotbar_right` is changed to `bottom_right` once, with a line in the log; the file is then written again with `configVersion`, so choosing `hotbar_right` afterwards stays.
 
 Keybinds are in the vanilla controls screen under Mythbound: origin skills 1-6 (R, G, H, rest unbound), class skills 1-6 (Z, N, rest unbound) and the character screen (K).
 

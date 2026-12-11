@@ -3,7 +3,6 @@ package io.github.emberbocor.mythbound.core.client.screen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +20,6 @@ import io.github.emberbocor.mythbound.core.network.ChangeChoicePayload;
 import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
 import io.github.emberbocor.mythbound.core.network.ScreenKind;
 import io.github.emberbocor.mythbound.core.platform.ClientServices;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -31,11 +29,10 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 
 /**
  * The character creation wizard (Origin, Class, Confirm) on the old dirt menu background: a row of choices on top,
- * the player model on the left and the details of the selected choice in tabs on the right. In {@link Mode#CREATE} it
+ * the player model on the left and the details of the selected choice in tabs on the right, buttons below. In {@link Mode#CREATE} it
  * cannot be closed, and after Confirm it stays open until the server answered; the same screen picks a new origin or
  * class for the change items and for replacing a removed origin or class.
  */
@@ -52,6 +49,8 @@ public class CreationScreen extends Screen {
     private static final int TAB_GAP = 8;
     private static final int TAB_HEIGHT = 13;
     private static final float NAME_SCALE = 1.5F;
+    /** Below this model column width the Specialization tab is labelled with its short form. */
+    private static final int MIN_PREVIEW = 120;
 
     public enum Mode {
         CREATE, ORIGIN, CLASS
@@ -84,7 +83,6 @@ public class CreationScreen extends Screen {
     private int rowScroll;
     private boolean waiting;
     private List<Tile> tiles = List.of();
-    private Optional<Component> evolutionLink = Optional.empty();
 
     /** @param replacing the current origin or class no longer exists; the change needs no item. */
     public CreationScreen(Mode mode, boolean replacing) {
@@ -189,12 +187,23 @@ public class CreationScreen extends Screen {
         return panelBottom() - PAD;
     }
 
-    /** About 40 % for the model, less when the widest tab row would not fit the details otherwise; the same on every step. */
+    /**
+     * About 40 % for the model, less when the widest tab row would not fit the details otherwise; the same on every
+     * step. On narrow screens the short Specialization label keeps the model column from shrinking.
+     */
     private int previewWidth() {
+        return previewWidth(specializationLabel());
+    }
+
+    private int previewWidth(Component specialization) {
         int tabs = 3 * TAB_GAP + MythDraw.width(tabLabel(Tab.OVERVIEW)) + MythDraw.width(tabLabel(Tab.SKILLS)) + MythDraw.width(tabLabel(Tab.STATS))
-                + Math.max(MythDraw.width(Component.translatable("mythbound.screen.tab.evolution")),
-                MythDraw.width(Component.translatable("mythbound.screen.tab.specialization")));
+                + Math.max(MythDraw.width(Component.translatable("mythbound.screen.tab.evolution")), MythDraw.width(specialization));
         return Math.max(40, Math.min(innerWidth() * 40 / 100, innerWidth() - GAP - tabs - 14));
+    }
+
+    private Component specializationLabel() {
+        Component full = Component.translatable("mythbound.screen.tab.specialization");
+        return previewWidth(full) >= MIN_PREVIEW ? full : Component.translatable("mythbound.screen.tab.specialization.short");
     }
 
     private int detailX() {
@@ -244,7 +253,7 @@ public class CreationScreen extends Screen {
 
     private Component tabLabel(Tab tab) {
         if (tab == Tab.EVOLUTION && current() == Step.CLASS) {
-            return Component.translatable("mythbound.screen.tab.specialization");
+            return specializationLabel();
         }
         return Component.translatable("mythbound.screen.tab." + tab.name().toLowerCase(Locale.ROOT));
     }
@@ -463,7 +472,6 @@ public class CreationScreen extends Screen {
     private void buildDetails() {
         details.bounds(detailX() + 6, contentY(), detailWidth() - 9, mainBottom() - 4 - contentY());
         details.clear();
-        evolutionLink = Optional.empty();
         if (noContent()) {
             details.text(Component.translatable("mythbound.screen.no_content"), Palette.BAD);
             return;
@@ -475,7 +483,6 @@ public class CreationScreen extends Screen {
                 return;
             }
             SkillTree tree = tree(definition);
-            evolutionLink = PathPages.evolutionLink(tree);
             switch (tab) {
                 case SKILLS -> PathPages.skills(details, tree);
                 case EVOLUTION -> PathPages.evolution(details, definition, tree, branch, this::selectBranch);
@@ -536,10 +543,10 @@ public class CreationScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        MythDraw.text(graphics, title, frameX(), frameY(), 0xFFFFFFFF);
+        MythDraw.centered(graphics, title, width / 2, frameY(), 0xFFFFFFFF);
         Component stepLabel = Component.translatable("mythbound.screen.step", step + 1, steps.size(),
                 Component.translatable("mythbound.screen.step." + current().name().toLowerCase(Locale.ROOT)));
-        MythDraw.text(graphics, stepLabel, frameX(), frameY() + 11, 0xFFB0B0B0);
+        MythDraw.centered(graphics, stepLabel, width / 2, frameY() + 11, 0xFFB0B0B0);
         MythDraw.panel(graphics, frameX(), panelY(), frameWidth(), panelBottom() - panelY());
         MythDraw.inset(graphics, innerX(), mainY(), previewWidth(), mainBottom() - mainY());
         MythDraw.inset(graphics, detailX(), mainY(), detailWidth(), mainBottom() - mainY());
@@ -555,7 +562,6 @@ public class CreationScreen extends Screen {
         }
         drawDetailHeader(graphics, mouseX, mouseY);
         details.render(graphics, mouseX, mouseY);
-        drawEvolutionLink(graphics, mouseX, mouseY);
     }
 
     private void drawTiles(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -615,46 +621,6 @@ public class CreationScreen extends Screen {
         MythDraw.fill(graphics, x, y + TAB_HEIGHT, right, y + TAB_HEIGHT + 1, Palette.RULE);
     }
 
-    /** The evolution link, wrapped to the space left of the footer buttons. */
-    private List<FormattedCharSequence> linkLines(boolean hovered) {
-        Component link = evolutionLink.orElse(Component.empty());
-        if (hovered) {
-            link = link.copy().withStyle(ChatFormatting.UNDERLINE);
-        }
-        return MythDraw.wrap(link, frameWidth() - nextWidth() - 4 - backWidth() - 8);
-    }
-
-    private boolean showsLink() {
-        return evolutionLink.isPresent() && current() != Step.CONFIRM;
-    }
-
-    private int linkY(int lines) {
-        return footerY() + (FOOTER - lines * MythDraw.LINE_HEIGHT) / 2 + 1;
-    }
-
-    private boolean overLink(double mouseX, double mouseY) {
-        if (!showsLink()) {
-            return false;
-        }
-        List<FormattedCharSequence> lines = linkLines(false);
-        int widest = lines.stream().mapToInt(line -> MythDraw.font().width(line)).max().orElse(0);
-        int y = linkY(lines.size());
-        return mouseX >= frameX() && mouseX < frameX() + widest && mouseY >= y - 1 && mouseY < y + lines.size() * MythDraw.LINE_HEIGHT;
-    }
-
-    private void drawEvolutionLink(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (!showsLink()) {
-            return;
-        }
-        boolean hovered = !waiting && overLink(mouseX, mouseY);
-        List<FormattedCharSequence> lines = linkLines(hovered);
-        int y = linkY(lines.size());
-        for (FormattedCharSequence line : lines) {
-            MythDraw.line(graphics, line, frameX(), y, hovered ? Palette.TITLE : Palette.EVOLUTION, true);
-            y += MythDraw.LINE_HEIGHT;
-        }
-    }
-
     // Input
 
     @Override
@@ -689,10 +655,6 @@ public class CreationScreen extends Screen {
                 return true;
             }
             tabX += labelWidth + TAB_GAP;
-        }
-        if (overLink(mouseX, mouseY)) {
-            selectTab(Tab.EVOLUTION);
-            return true;
         }
         return details.clicked(mouseX, mouseY);
     }
