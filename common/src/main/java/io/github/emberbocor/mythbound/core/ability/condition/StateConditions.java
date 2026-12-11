@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.ability.condition;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -8,14 +9,19 @@ import io.github.emberbocor.mythbound.core.api.AbilityCondition;
 import io.github.emberbocor.mythbound.core.api.AbilityContext;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.data.IdOrTagList;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 
 /** Conditions on the player and the world around them. */
 public final class StateConditions {
@@ -83,14 +89,20 @@ public final class StateConditions {
         }
     }
 
-    /** Flag conditions without fields: {@code blocking}, {@code in_water}, {@code sky_visible}. */
+    /**
+     * Flag conditions without fields: {@code blocking}, {@code in_water}, {@code sky_visible}, {@code sprinting},
+     * {@code sneaking} and {@code skill_damage} (the damage comes from a skill).
+     */
     public record Flag(Kind kind) implements AbilityCondition {
         public static final MapCodec<Flag> BLOCKING = MapCodec.unit(new Flag(Kind.BLOCKING));
         public static final MapCodec<Flag> IN_WATER = MapCodec.unit(new Flag(Kind.IN_WATER));
         public static final MapCodec<Flag> SKY_VISIBLE = MapCodec.unit(new Flag(Kind.SKY_VISIBLE));
+        public static final MapCodec<Flag> SPRINTING = MapCodec.unit(new Flag(Kind.SPRINTING));
+        public static final MapCodec<Flag> SNEAKING = MapCodec.unit(new Flag(Kind.SNEAKING));
+        public static final MapCodec<Flag> SKILL_DAMAGE = MapCodec.unit(new Flag(Kind.SKILL_DAMAGE));
 
         public enum Kind {
-            BLOCKING, IN_WATER, SKY_VISIBLE
+            BLOCKING, IN_WATER, SKY_VISIBLE, SPRINTING, SNEAKING, SKILL_DAMAGE
         }
 
         @Override
@@ -99,6 +111,9 @@ public final class StateConditions {
                 case BLOCKING -> BLOCKING;
                 case IN_WATER -> IN_WATER;
                 case SKY_VISIBLE -> SKY_VISIBLE;
+                case SPRINTING -> SPRINTING;
+                case SNEAKING -> SNEAKING;
+                case SKILL_DAMAGE -> SKILL_DAMAGE;
             };
         }
 
@@ -109,7 +124,101 @@ public final class StateConditions {
                 case BLOCKING -> player.isBlocking();
                 case IN_WATER -> player.isInWater();
                 case SKY_VISIBLE -> player.level().canSeeSky(player.blockPosition().above());
+                case SPRINTING -> player.isSprinting();
+                case SNEAKING -> player.isShiftKeyDown();
+                case SKILL_DAMAGE -> AbilityRuntime.isSkillDamage();
             };
+        }
+    }
+
+    /** {@code standing_still}: the player has not moved for at least {@code ticks} ticks. */
+    public record StandingStill(int ticks) implements AbilityCondition {
+        public static final MapCodec<StandingStill> CODEC = ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("ticks", 10)
+                .xmap(StandingStill::new, StandingStill::ticks);
+
+        @Override
+        public MapCodec<StandingStill> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean test(AbilityContext context) {
+            return AbilityRuntime.stillTicks(context.player()) >= ticks;
+        }
+    }
+
+    /** {@code using_item}: the player is using (drawing, eating, blocking with) an item, matching {@code items} if given. */
+    public record UsingItem(Optional<IdOrTagList<Item>> items) implements AbilityCondition {
+        public static final MapCodec<UsingItem> CODEC = IdOrTagList.codec(Registries.ITEM).optionalFieldOf("items")
+                .xmap(UsingItem::new, UsingItem::items);
+
+        @Override
+        public MapCodec<UsingItem> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean test(AbilityContext context) {
+            ServerPlayer player = context.player();
+            return player.isUsingItem() && items.map(filter -> filter.matchesAny(BuiltInRegistries.ITEM.wrapAsHolder(player.getUseItem().getItem()))).orElse(true);
+        }
+    }
+
+    /** {@code on_block}: the block the player stands on matches {@code blocks}. */
+    public record OnBlock(IdOrTagList<Block> blocks) implements AbilityCondition {
+        public static final MapCodec<OnBlock> CODEC = IdOrTagList.codec(Registries.BLOCK).fieldOf("blocks").xmap(OnBlock::new, OnBlock::blocks);
+
+        @Override
+        public MapCodec<OnBlock> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean test(AbilityContext context) {
+            ServerPlayer player = context.player();
+            return player.onGround() && blocks.matchesAny(BuiltInRegistries.BLOCK.wrapAsHolder(
+                    player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).getBlock()));
+        }
+    }
+
+    /** {@code moon_phase}: the current moon phase is one of {@code phases} ({@code full_moon}, {@code new_moon}, ...). */
+    public record MoonPhaseIs(List<MoonPhase> phases) implements AbilityCondition {
+        public static final MapCodec<MoonPhaseIs> CODEC = Codec.either(MoonPhase.CODEC, MoonPhase.CODEC.listOf()).xmap(
+                either -> new MoonPhaseIs(either.map(List::of, List::copyOf)), condition -> Either.right(condition.phases())).fieldOf("phases");
+
+        @Override
+        public MapCodec<MoonPhaseIs> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean test(AbilityContext context) {
+            return phases.contains(phase(context));
+        }
+
+        public static MoonPhase phase(AbilityContext context) {
+            return context.level().environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, context.player().position());
+        }
+
+        /** 0 at full moon up to 4 at new moon. */
+        public static int distanceFromFull(AbilityContext context) {
+            int index = phase(context).index();
+            return Math.min(index, MoonPhase.COUNT - index);
+        }
+    }
+
+    /** {@code skill_active}: a weapon imbue from skill tree node {@code node} of the player is active. */
+    public record SkillActive(String node) implements AbilityCondition {
+        public static final MapCodec<SkillActive> CODEC = Codec.STRING.fieldOf("node").xmap(SkillActive::new, SkillActive::node);
+
+        @Override
+        public MapCodec<SkillActive> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean test(AbilityContext context) {
+            return AbilityRuntime.imbueActive(context.player(), node);
         }
     }
 

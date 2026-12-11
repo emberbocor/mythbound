@@ -1,7 +1,9 @@
 package io.github.emberbocor.mythbound.core.api;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -62,5 +64,75 @@ public interface PassiveAbility {
     /** How much longer bows and crossbows take to draw (1.3 = 30% longer). */
     default double drawTimeMultiplier() {
         return 1.0;
+    }
+
+    /** Mob effects of {@code food} that do not apply when eaten. */
+    default boolean blocksFoodEffect(ItemStack food, Holder<MobEffect> effect) {
+        return false;
+    }
+
+    /** How far mobs notice the player (0.5 = half the distance); the context target is the mob. */
+    default double detectionMultiplier(AbilityContext context) {
+        return 1.0;
+    }
+
+    /** Footsteps do not trigger sculk sensors and other vibration listeners. */
+    default boolean silentSteps() {
+        return false;
+    }
+
+    /** Falling on farmland does not trample it. */
+    default boolean noTrample() {
+        return false;
+    }
+
+    /** Night sight strength, 0-1 (1 = Night Vision); the strongest one counts. Read on the client. */
+    default float nightSight() {
+        return 0;
+    }
+
+    /** Swimming speed multiplier. Read on both sides. */
+    default double swimSpeedMultiplier() {
+        return 1.0;
+    }
+
+    /** Chance (0-1) that a shot arrow is given back. */
+    default float ammoSaveChance() {
+        return 0;
+    }
+
+    /** Arrows fly straight where the player looks (no spread). */
+    default boolean accurateProjectiles(AbilityContext context) {
+        return false;
+    }
+
+    /** Multiplier for the damage bonus of a critical hit; the context target is the victim. */
+    default float criticalMultiplier(AbilityContext context) {
+        return 1.0F;
+    }
+
+    /** Extra Looting levels, added to the Looting enchantment. */
+    default int lootingBonus() {
+        return 0;
+    }
+
+    /** Armor toughness per armor piece added to items the player crafts or upgrades. */
+    default float forgedArmorToughness() {
+        return 0;
+    }
+
+    /** Attack damage added to weapons and tools the player crafts or upgrades. */
+    default float forgedAttackDamage() {
+        return 0;
+    }
+
+    /** Multiplier for anvil level costs. */
+    default double anvilCostMultiplier() {
+        return 1.0;
+    }
+
+    /** Extra durability restored by anvil repairs, as a fraction of the vanilla repair. */
+    default double anvilRepairBonus() {
+        return 0;
     }
 }

@@ -1,0 +1,117 @@
+{
+  "name": {
+    "translate": "mythbound.origin.dwarf"
+  },
+  "subtitle": {
+    "translate": "mythbound.origin.dwarf.subtitle"
+  },
+  "description": {
+    "translate": "mythbound.origin.dwarf.description"
+  },
+  "icon": "minecraft:iron_pickaxe",
+  "order": 2,
+  "resource": "mythbound:grit",
+  "tree": "mythbound:origin/dwarf",
+  "abilities": [
+    {
+      "type": "mythbound:attribute_modifier",
+      "attribute": "minecraft:knockback_resistance",
+      "amount": 0.2,
+      "name": {
+        "translate": "mythbound.origin.dwarf.ability.sturdy"
+      },
+      "description": {
+        "translate": "mythbound.origin.dwarf.ability.sturdy.description"
+      }
+    },
+    {
+      "type": "mythbound:damage_modifier",
+      "direction": "incoming",
+      "multiplier": 0.8,
+      "condition": {
+        "type": "mythbound:damage_type",
+        "types": "#minecraft:is_explosion"
+      },
+      "name": {
+        "translate": "mythbound.origin.dwarf.ability.blast_hardened"
+      },
+      "description": {
+        "translate": "mythbound.origin.dwarf.ability.blast_hardened.description"
+      }
+    },
+    {
+      "type": "mythbound:attribute_modifier",
+      "attribute": "minecraft:block_break_speed",
+      "amount": 0.1,
+      "operation": "add_multiplied_base",
+      "name": {
+        "translate": "mythbound.origin.dwarf.ability.miners_hands"
+      },
+      "description": {
+        "translate": "mythbound.origin.dwarf.ability.miners_hands.description"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:attribute_modifier",
+      "attribute": "minecraft:movement_speed",
+      "amount": -0.05,
+      "operation": "add_multiplied_base",
+      "name": {
+        "translate": "mythbound.origin.dwarf.weakness.short_legs"
+      },
+      "description": {
+        "translate": "mythbound.origin.dwarf.weakness.short_legs.description"
+      }
+    },
+    {
+      "type": "mythbound:swim_speed",
+      "multiplier": 0.7,
+      "name": {
+        "translate": "mythbound.origin.dwarf.weakness.heavy_bones"
+      },
+      "description": {
+        "translate": "mythbound.origin.dwarf.weakness.heavy_bones.description"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:stone_pickaxe"
+    },
+    {
+      "id": "minecraft:torch",
+      "count": 16
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:mine_block",
+      "blocks": [
+        "#minecraft:coal_ores",
+        "#minecraft:copper_ores",
+        "#minecraft:iron_ores",
+        "#minecraft:redstone_ores",
+        "#minecraft:lapis_ores",
+        "minecraft:nether_quartz_ore"
+      ],
+      "xp": 3
+    },
+    {
+      "type": "mythbound:mine_block",
+      "blocks": [
+        "#minecraft:gold_ores",
+        "#minecraft:diamond_ores",
+        "#minecraft:emerald_ores",
+        "minecraft:ancient_debris",
+        "minecraft:nether_gold_ore"
+      ],
+      "xp": 8
+    },
+    {
+      "type": "mythbound:use_station",
+      "xp": 2
+    }
+  ]
+}

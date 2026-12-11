@@ -4,17 +4,17 @@ A character system for Minecraft: pick an origin and a combat class, level both 
 
 Available for NeoForge, Forge and Fabric.
 
-This version ships one origin (Human) and one class (Warrior), each with a full skill tree and a choice at level 30. More origins and classes come in later versions; the numbers of Human and Warrior may still be balanced.
+This version ships four origins (Human, Elf, Dwarf, Beastkin) and three classes (Warrior, Ranger, Rogue), each with a full skill tree and a choice at level 30. More origins and classes come in later versions; the numbers may still be balanced.
 
 ## Features
 
 - **Character creation.** On first join every player goes through a short wizard: origin, class, confirm. It shows a rotating model of your character, how the choice changes your stats, abilities, weaknesses, active skills, the evolution path and the starter kits, and it cannot be closed before you finish.
 - **Two separate paths.** Origin and class each have their own level (up to 50 by default), XP and skill points. Character XP is separate from vanilla experience.
 - **Skill trees.** Each origin and class has a branching tree with keystone nodes, active skills and small stat steps. Nodes can require a level and earlier nodes.
-- **Abilities.** Passive abilities change attributes, damage, food, trades, fall damage and bow draw speed, or react to hits, kills, shield blocks and low health; active skills dash, leap, burst, leave zones, summon allies, reveal creatures, taunt, empower the next hit or take damage for allies. All of them are combined from data.
+- **Abilities.** Passive abilities change attributes, damage, critical hits, food, trades, fall damage, swimming, bow draw speed, how far mobs notice you, Looting and smithing, or react to hits, kills, shield blocks and low health; active skills dash, leap, dive, glide, burst, fire beams and lines of spikes, raise walls, leave zones and traps, summon allies and decoys, empower the next hit or arrow, fire volleys, mark targets or take damage for allies. All of them are combined from data.
 - **Evolution.** Origins can evolve inside their tree: not at all, in stages at set levels, or along a branch choice. Classes use the same mechanic for a specialization. An evolution can change the name (or add a label, such as `Warrior · Guardian`), the abilities, the resource bar and which part of the tree is open.
 - **Active skills in slots.** Three origin slots and two class slots by default, each with a keybind, a cooldown and a resource cost. When you unlock more skills than slots, you choose which ones are equipped.
-- **Resource bars.** Origins and classes can have their own bar (Human has Resolve, Warrior has Rage) that fills, drains and regenerates as its data says.
+- **Resource bars.** Origins and classes can have their own bar (Resolve, Spirit, Grit, Instinct; Rage, Focus, Energy) that fills, drains and regenerates as its data says.
 - **Changing your mind.** Scrolls let you change origin, change class or reset your skill points. Each scroll can be turned off in the config, and admins can change everything with commands.
 - **HUD.** Resource bars in the style of the experience bar and skill slots in the style of hotbar slots, with cooldown countdowns and keybinds, in the bottom right corner; the position is configurable.
 - **Character screen.** Opened with **K** or with the small button in the inventory: a window with an Origin, a Class and a Stats tab, a skill tree you move by dragging, and your origin and class skill slots.
@@ -22,7 +22,7 @@ This version ships one origin (Human) and one class (Warrior), each with a full 
 
 ## How it works
 
-### Human and Warrior
+### Origins and classes
 
 - **Human** (origin): the all-rounder. No weaknesses, a Resolve bar that refills slowly (faster with a full food bar). Starts with bread and a compass. Gains origin XP from killing monsters, mining ores, trading with villagers and harvesting grown crops.
   - Tree: Second Wind (heal), Barter (cheaper trades), Rally Cry (Strength and Speed for you and your allies), Adaptive Hide (less damage from a type that just hit you), Hearty Appetite (more from food), Last Stand (more damage at low health).
@@ -31,13 +31,36 @@ This version ships one origin (Human) and one class (Warrior), each with a full 
   - Tree: Charge, Iron Grip (Rage from shield blocks, faster recovery from a disabled shield), Battle Shout, Cleave (stronger sweeps), Endurance (regeneration above half Rage), Ground Slam.
   - At level 30 the Warrior specializes as a **Guardian** (Taunt, Shield Bash with a stun, Bulwark, Last Bastion) or a **Berserker** (Bloodrage, Whirlwind, Reckless Strike, Carnage). The name becomes `Warrior · Guardian` or `Warrior · Berserker`.
 
-Monsters that give kill XP are in the entity type tag `mythbound:aggressive_mobs`; baby animals give none.
+- **Elf** (origin, "Forest wanderer"): never tramples farmland, takes less fall damage, steps do not set off sculk; one heart less and meat restores half. Spirit refills faster under the open sky. Starts with apples and oak saplings. Origin XP from planting trees, breeding, taming and killing monsters.
+  - Tree: Nature's Touch (bone meal around you and a small heal), Light Step (mobs notice you later), Entangle, Forest Kin (Regeneration and Speed in forests), Night Sight, Bloom Shield (absorption at low health).
+  - At level 30 the Elf evolves into a **Grovekeeper** (Thornwall, Beast Bond for wolves and cats, Call of the Wild, Heartwood) or a **Starseer** (Moonbeam, Lunar Tide by moon phase, Starfall, Astral Drift).
+- **Dwarf** (origin, "Miner and smith"): harder to knock back, less explosion damage, faster mining; walks and swims slower. Grit refills faster underground. Starts with a stone pickaxe and torches. Origin XP from mining ores (rare ores more) and using work stations.
+  - Tree: Stone Sense (ores glow, only for you), Master Builder (longer block reach), Earthshaker, Stoneskin, Dwarven Forging, Unyielding (no knockback and Resistance at low health).
+  - At level 30 the Dwarf evolves into a **Runesmith** (Rune of Warding, Masterwork, Rune Trap, Runic Edge) or a **Geomancer** (Stone Spikes, Earthen Wall, Bedrock Body, Quake).
+  - Dwarven Forging: armor, weapons and tools the Dwarf crafts or upgrades at a smithing table (also with shift-click) are **Dwarf-forged**: armor gets extra toughness, weapons and tools extra attack damage, on top of the item's own values and for whoever uses it. The bonus is fixed when the item is made and never stacks; Masterwork doubles it for items made after unlocking it.
+- **Beastkin** (origin, "Feral hunter"): faster sprinting, higher jumps, raw meat is safe and filling; food other than meat restores half and hunger drains faster. Instinct rises with hits and sprinting and drains while standing still. Starts with raw beef and a lead. Origin XP from hunting animals and killing monsters.
+  - Tree: Pounce, Thick Hide, Howl (weakens mobs, strengthens your wolves), Predator's Sense (mobs glow while you sneak, only for you), Bloodlust (heal and speed on kill), Feral Rush (faster attacks and movement at low health).
+  - At level 30 the Beastkin evolves into a **Sabrefang** (Rending Claws with bleeding, Stalker, Savage Leap, Apex Predator) or a **Skyborn** (Gust, Dive Strike, Featherfall, Glide: spends all Instinct to launch and glide like with an elytra, without one; fireworks work).
+- **Ranger** (class, "Marksman"): arrows deal more damage, melee hits less. Focus fills while aiming still or sneaking and with hit streaks, and drops when you are hit. Starts with a bow, arrows and a leather cap. Class XP from projectile kills and using skills.
+  - Tree: Power Shot (piercing), Steady Aim (faster draw), Volley (five arrows for one), Hunter's Mark, Arrow Recovery, Disengage.
+  - At level 30 the Ranger specializes as a **Sharpshooter** (Deadeye by distance, Piercing Bolt, Still Breath, Killshot) or a **Storm Archer** (Frost Arrow, Chain Lightning without a real lightning strike, Elemental Quiver, Arrow Storm).
+- **Rogue** (class, "Shadow striker"): faster attacks and stronger critical hits; takes more melee and much more projectile damage. Energy regenerates quickly and steadily. Starts with an iron sword and a Swiftness potion. Class XP from melee kills, using skills and opening loot chests.
+  - Tree: Backstab, Quick Hands, Smoke Bomb, Evasion, Envenom, Tumble.
+  - At level 30 the Rogue specializes as an **Assassin** (Vanish, Death Mark, Lethality, Toxic Mastery) or a **Trickster** (Decoy, Fan of Knives, Mirror Escape, Pickpocket: one more level of Looting, also on top of Looting III).
+
+Monsters that give kill XP are in the entity type tag `mythbound:aggressive_mobs`, hunted animals in `mythbound:animals`; baby animals give none. Meat for the Elf and Beastkin is the item tag `mythbound:meat`. Skill explosions, traps and temporary blocks never break blocks; summons drop nothing, never attack their owner and disappear on logout, dimension change or when their time is up.
+
+### Registered content
+
+- Mob effects: `mythbound:bleeding` (damage over time that ignores armor), `mythbound:marked` (takes more damage), `mythbound:concealed` (mobs cannot see you).
+- Blocks (temporary, no item, no drops): `mythbound:thornwall` and `mythbound:earthen_wall`; they remove themselves when their time is up, also after a restart.
+- Damage types: `mythbound:bleeding` and `mythbound:skill`.
 
 ### Levels and skill points
 
 - XP needed for the next level: `base + scale * (level - 1) ^ exponent`, separately for origin and class (config).
 - Skill points: a starting amount plus a number per level, per path (config): one per level by default, so 50 at level 50. Unspent points are the points earned minus the cost of the unlocked nodes.
-- In Human and Warrior, keystones cost 1 to 6 points by level and the level 30 choice costs nothing; after most keystones come four stat steps (+1 max health, +1 armor, +0.5 attack damage, +2% speed) for 1 point each. 50 points do not buy everything, so every character is a choice.
+- In the shipped origins and classes, keystones cost 1 to 6 points by level and the level 30 choice costs nothing; after most keystones come four stat steps (+1 max health, +1 armor, +0.5 attack damage, +2% speed) for 1 point each. 50 points do not buy everything, so every character is a choice.
 - Dying loses a part of the XP of the current level (25% by default), never a level. It can be changed or turned off.
 
 ### Character creation
@@ -167,14 +190,14 @@ The sample files in the mod jar (`data/mythbound/mythbound/`) show every field. 
 
 | Kind | Types |
 |---|---|
-| Passive abilities | `attribute_modifier`, `effect`, `info`, `xp_multiplier`, `skill_points`, `damage_modifier`, `trigger`, `trade_modifier`, `food_modifier`, `fall_damage_modifier`, `ranged_modifier` |
-| Active skills | `movement` (`dash`, `leap`, `teleport`, `pull`), `area_burst`, `zone`, `summon`, `self_buff`, `reveal`, `taunt`, `weapon_imbue`, `damage_redirect` (plus `cooldown`, `cost`, `particles`, `sound`) |
-| Conditions (`condition`) | `all_of`, `any_of`, `not`, `health_below`, `health_above`, `resource_below`, `resource_above`, `in_combat`, `out_of_combat`, `blocking`, `in_water`, `sky_visible`, `time`, `biome`, `y`, `holding`, `damage_type`, `attack_direction`, `repeat_damage_type`, `target_health_below`, `target_has_effect`, `target_is_targeting_player` |
-| Actions (`actions`, `on_hit`) | `apply_effect`, `remove_effect`, `heal`, `damage`, `knockback`, `stun`, `timed_damage_modifier`, `resource`, `reduce_cooldown`, `shield_cooldown`, `particles`, `sound` |
+| Passive abilities | `attribute_modifier`, `effect`, `info`, `xp_multiplier`, `skill_points`, `damage_modifier`, `trigger`, `trade_modifier`, `food_modifier`, `fall_damage_modifier`, `ranged_modifier`, `detection_modifier`, `silent_steps`, `no_trample`, `night_sight`, `swim_speed`, `ammo_saver`, `projectile_accuracy`, `critical_modifier`, `looting_bonus`, `forging`, `anvil_modifier`, `pet_modifier`, `reveal`, `resource_regen` |
+| Active skills | `movement` (`dash`, `leap`, `teleport`, `pull`, `behind_target`, `back`, `dive`), `area_burst`, `zone`, `summon`, `self_buff`, `reveal`, `taunt`, `weapon_imbue`, `damage_redirect`, `place_blocks`, `beam`, `glide`, `projectile_imbue`, `volley`, `target`, `line` (plus `cooldown`, `cost`, `particles`, `sound`) |
+| Conditions (`condition`) | `all_of`, `any_of`, `not`, `health_below`, `health_above`, `resource_below`, `resource_above`, `in_combat`, `out_of_combat`, `blocking`, `in_water`, `sky_visible`, `sprinting`, `sneaking`, `skill_damage`, `standing_still`, `using_item`, `on_block`, `moon_phase`, `skill_active`, `time`, `biome`, `y`, `holding`, `damage_type`, `attack_direction`, `repeat_damage_type`, `target_health_below`, `target_has_effect`, `target_is_targeting_player` |
+| Actions (`actions`, `on_hit`) | `apply_effect`, `remove_effect`, `heal`, `damage`, `knockback`, `stun`, `timed_damage_modifier`, `timed_attribute_modifier`, `resource`, `reduce_cooldown`, `shield_cooldown`, `grow_plants`, `ignite`, `launch`, `explode`, `drop_aggro`, `conceal`, `chain`, `area`, `delayed`, `conditional`, `summon`, `rain_projectiles`, `item_spray`, `particles`, `sound` |
 | Triggers (`trigger` `on`) | `on_hit`, `on_hurt`, `on_kill`, `on_skill_use`, `on_shield_block`, `on_shield_disabled`, `on_low_health` (with `threshold`) |
 | XP sources (`xp_sources`) | `kill`, `mine_block`, `in_biome`, `skill_use`, `trade`, `harvest`, `plant_tree`, `breed`, `tame`, `smelt`, `use_station`, `enchant`, `brew`, `loot_chest`, `shield_block` |
-| Resource gain (`on`) | `deal_damage`, `take_damage`, `kill` |
-| Resource regen (`when`) | `always`, `in_combat`, `out_of_combat`, `food_full` |
+| Resource gain (`on`) | `deal_damage`, `take_damage`, `kill`, `projectile_hit` |
+| Resource regen (`when`) | `always`, `in_combat`, `out_of_combat`, `food_full`, `condition` (any ability condition) |
 
 All types are in the `mythbound` namespace (`mythbound:area_burst`); the namespace may be left out. A condition without fields can be written as its id alone (`"condition": "mythbound:blocking"`).
 
@@ -192,7 +215,8 @@ Each player's character (origin, class, levels, XP, nodes, slots, resource value
 
 - **Other loaders' worlds.** Each loader saves the character in its own way, so a world moved between NeoForge, Forge and Fabric starts every character again.
 - **Inventory buttons of other mods.** The character screen button sits right of the recipe book button (top right of the creative inventory tab). If another mod puts a button there, move it with `inventoryButtonOffsetX` and `inventoryButtonOffsetY`.
-- **Mixins.** Mythbound uses a few small mixins where a loader has no event: hunger exhaustion on every loader, and on Fabric only damage amounts, bow draw time, breeding and brewing.
+- **Mixins.** Mythbound uses small mixins where a loader has no event: on every loader hunger exhaustion, gliding without an elytra, Looting, anvil results, crafting and smithing results (Dwarven Forging) and the lightmap (Night Sight); on Fabric only damage amounts, bow draw time, breeding, brewing, mob detection range, step vibrations, farmland trampling, swimming speed and critical hits.
+- **Night Sight with renderer mods.** Mods that replace the vanilla lightmap (such as Sodium or Iris) can turn Night Sight off; the game keeps working and the log says once that it is inactive.
 - **Datapacks** can add origins, classes, trees and resource bars in their own namespace, and replace the sample files by using the same paths.
 
 ## Building from source

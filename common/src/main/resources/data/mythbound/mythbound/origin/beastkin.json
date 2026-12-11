@@ -1,0 +1,97 @@
+{
+  "name": {
+    "translate": "mythbound.origin.beastkin"
+  },
+  "subtitle": {
+    "translate": "mythbound.origin.beastkin.subtitle"
+  },
+  "description": {
+    "translate": "mythbound.origin.beastkin.description"
+  },
+  "icon": "minecraft:bone",
+  "order": 3,
+  "resource": "mythbound:instinct",
+  "tree": "mythbound:origin/beastkin",
+  "abilities": [
+    {
+      "type": "mythbound:attribute_modifier",
+      "attribute": "minecraft:movement_speed",
+      "amount": 0.1,
+      "operation": "add_multiplied_base",
+      "condition": "mythbound:sprinting",
+      "name": {
+        "translate": "mythbound.origin.beastkin.ability.fleet"
+      },
+      "description": {
+        "translate": "mythbound.origin.beastkin.ability.fleet.description"
+      }
+    },
+    {
+      "type": "mythbound:attribute_modifier",
+      "attribute": "minecraft:jump_strength",
+      "amount": 0.08,
+      "name": {
+        "translate": "mythbound.origin.beastkin.ability.spring_legs"
+      },
+      "description": {
+        "translate": "mythbound.origin.beastkin.ability.spring_legs.description"
+      }
+    },
+    {
+      "type": "mythbound:food_modifier",
+      "items": "#mythbound:meat",
+      "block_effects": "minecraft:hunger",
+      "name": {
+        "translate": "mythbound.origin.beastkin.ability.iron_stomach"
+      },
+      "description": {
+        "translate": "mythbound.origin.beastkin.ability.iron_stomach.description"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:food_modifier",
+      "exclude": "#mythbound:meat",
+      "nutrition": 0.5,
+      "saturation": 0.5,
+      "name": {
+        "translate": "mythbound.origin.beastkin.weakness.carnivore"
+      },
+      "description": {
+        "translate": "mythbound.origin.beastkin.weakness.carnivore.description"
+      }
+    },
+    {
+      "type": "mythbound:food_modifier",
+      "exhaustion": 1.3,
+      "name": {
+        "translate": "mythbound.origin.beastkin.weakness.high_metabolism"
+      },
+      "description": {
+        "translate": "mythbound.origin.beastkin.weakness.high_metabolism.description"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:beef",
+      "count": 8
+    },
+    {
+      "id": "minecraft:lead"
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:kill",
+      "entities": "#mythbound:animals",
+      "xp": 2
+    },
+    {
+      "type": "mythbound:kill",
+      "entities": "#mythbound:aggressive_mobs",
+      "xp": 2
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": {
+    "translate": "mythbound.resource.spirit"
+  },
+  "color": "#7FD46B",
+  "max": 100,
+  "start": 50,
+  "regen": [
+    {
+      "amount": 1,
+      "interval": 40
+    },
+    {
+      "amount": 1,
+      "interval": 20,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": "mythbound:sky_visible"
+      }
+    }
+  ]
+}

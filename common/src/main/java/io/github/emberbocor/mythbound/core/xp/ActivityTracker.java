@@ -5,11 +5,13 @@ import io.github.emberbocor.mythbound.core.api.Activity;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
@@ -19,12 +21,15 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
+import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
@@ -210,8 +215,18 @@ public final class ActivityTracker {
                 if (food != null) {
                     int nutrition = (int) Math.round(food.nutrition() * (AbilityRuntime.nutritionMultiplier(player, state.food) - 1));
                     float saturation = (float) (food.saturation() * (AbilityRuntime.saturationMultiplier(player, state.food) - 1));
+                    FoodData data = player.getFoodData();
                     if (nutrition > 0 || saturation > 0) {
-                        player.getFoodData().eat(new FoodProperties(Math.max(0, nutrition), Math.max(0, saturation), false));
+                        data.eat(new FoodProperties(Math.max(0, nutrition), Math.max(0, saturation), false));
+                    }
+                    if (nutrition < 0 || saturation < 0) {
+                        data.setFoodLevel(Math.max(0, data.getFoodLevel() + Math.min(0, nutrition)));
+                        data.setSaturation(Math.max(0, Math.min(data.getSaturationLevel() + Math.min(0, saturation), data.getFoodLevel())));
+                    }
+                }
+                for (MobEffectInstance effect : List.copyOf(player.getActiveEffects())) {
+                    if (!state.foodEffects.contains(effect.getEffect()) && AbilityRuntime.blocksFoodEffect(player, state.food, effect.getEffect())) {
+                        player.removeEffect(effect.getEffect());
                     }
                 }
             }
@@ -220,6 +235,8 @@ public final class ActivityTracker {
         if (state.food == null && !using.isEmpty() && using.has(DataComponents.FOOD)) {
             state.food = using.copy();
             state.foodStat = stat(player, Stats.ITEM_USED.get(using.getItem()));
+            state.foodEffects.clear();
+            player.getActiveEffects().forEach(effect -> state.foodEffects.add(effect.getEffect()));
         }
     }
 
@@ -315,6 +332,7 @@ public final class ActivityTracker {
         @Nullable
         ItemStack food;
         int foodStat;
+        final Set<Holder<MobEffect>> foodEffects = new HashSet<>();
         final List<Pending<BlockEntity>> lootBlocks = new ArrayList<>();
         final Set<Entity> lootEntities = Collections.newSetFromMap(new WeakHashMap<>());
         final List<Pending<PlantSpot>> plants = new ArrayList<>();

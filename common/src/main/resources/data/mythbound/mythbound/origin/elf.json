@@ -1,0 +1,99 @@
+{
+  "name": {
+    "translate": "mythbound.origin.elf"
+  },
+  "subtitle": {
+    "translate": "mythbound.origin.elf.subtitle"
+  },
+  "description": {
+    "translate": "mythbound.origin.elf.description"
+  },
+  "icon": "minecraft:oak_sapling",
+  "order": 1,
+  "resource": "mythbound:spirit",
+  "tree": "mythbound:origin/elf",
+  "abilities": [
+    {
+      "type": "mythbound:no_trample",
+      "name": {
+        "translate": "mythbound.origin.elf.ability.light_tread"
+      },
+      "description": {
+        "translate": "mythbound.origin.elf.ability.light_tread.description"
+      }
+    },
+    {
+      "type": "mythbound:fall_damage_modifier",
+      "multiplier": 0.7,
+      "name": {
+        "translate": "mythbound.origin.elf.ability.graceful_fall"
+      },
+      "description": {
+        "translate": "mythbound.origin.elf.ability.graceful_fall.description"
+      }
+    },
+    {
+      "type": "mythbound:silent_steps",
+      "name": {
+        "translate": "mythbound.origin.elf.ability.soundless_steps"
+      },
+      "description": {
+        "translate": "mythbound.origin.elf.ability.soundless_steps.description"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:attribute_modifier",
+      "attribute": "minecraft:max_health",
+      "amount": -2,
+      "name": {
+        "translate": "mythbound.origin.elf.weakness.slender_frame"
+      },
+      "description": {
+        "translate": "mythbound.origin.elf.weakness.slender_frame.description"
+      }
+    },
+    {
+      "type": "mythbound:food_modifier",
+      "items": "#mythbound:meat",
+      "nutrition": 0.5,
+      "saturation": 0.5,
+      "name": {
+        "translate": "mythbound.origin.elf.weakness.meat_averse"
+      },
+      "description": {
+        "translate": "mythbound.origin.elf.weakness.meat_averse.description"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:apple",
+      "count": 16
+    },
+    {
+      "id": "minecraft:oak_sapling",
+      "count": 4
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:plant_tree",
+      "xp": 4
+    },
+    {
+      "type": "mythbound:breed",
+      "xp": 3
+    },
+    {
+      "type": "mythbound:tame",
+      "xp": 5
+    },
+    {
+      "type": "mythbound:kill",
+      "entities": "#mythbound:aggressive_mobs",
+      "xp": 1
+    }
+  ]
+}

@@ -41,6 +41,19 @@ public final class Fx {
         }
     }
 
+    /** One particle of each kind every {@code step} blocks from {@code from} to {@code to}. */
+    public static void line(ServerLevel level, List<ParticleSpec> particles, Vec3 from, Vec3 to, double step) {
+        double length = from.distanceTo(to);
+        for (ParticleSpec particle : particles) {
+            if (BuiltInRegistries.PARTICLE_TYPE.getValue(particle.type()) instanceof SimpleParticleType type) {
+                for (double d = 0; d <= length; d += step) {
+                    Vec3 at = from.lerp(to, length == 0 ? 0 : d / length);
+                    level.sendParticles(type, at.x, at.y, at.z, 1, particle.spread() * 0.1, particle.spread() * 0.1, particle.spread() * 0.1, particle.speed());
+                }
+            }
+        }
+    }
+
     public static void sound(ServerLevel level, Identifier sound, Vec3 at, float volume, float pitch) {
         SoundEvent event = BuiltInRegistries.SOUND_EVENT.getValue(sound);
         level.playSound(null, at.x, at.y, at.z, event != null ? event : SoundEvent.createVariableRangeEvent(sound), SoundSource.PLAYERS, volume, pitch);

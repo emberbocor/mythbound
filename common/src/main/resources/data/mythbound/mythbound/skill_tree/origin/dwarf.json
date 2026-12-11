@@ -1,0 +1,1945 @@
+{
+  "nodes": {
+    "stone_sense": {
+      "name": {
+        "translate": "mythbound.node.dwarf.stone_sense"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.stone_sense.description"
+      },
+      "icon": "minecraft:raw_iron",
+      "skill": {
+        "type": "mythbound:reveal",
+        "radius": 0,
+        "duration": 200,
+        "blocks": [
+          "#minecraft:coal_ores",
+          "#minecraft:copper_ores",
+          "#minecraft:iron_ores",
+          "#minecraft:redstone_ores",
+          "#minecraft:lapis_ores",
+          "#minecraft:gold_ores",
+          "#minecraft:diamond_ores",
+          "#minecraft:emerald_ores",
+          "minecraft:ancient_debris",
+          "minecraft:nether_gold_ore",
+          "minecraft:nether_quartz_ore"
+        ],
+        "block_radius": 8,
+        "max_blocks": 96,
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:grit",
+          "amount": 20
+        },
+        "sound": "minecraft:block.amethyst_block.chime"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "level": 1,
+      "cost": 1
+    },
+    "stone_sense_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "stone_sense"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "stone_sense_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "stone_sense"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "stone_sense_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "stone_sense"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "stone_sense_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "stone_sense"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "master_builder": {
+      "name": {
+        "translate": "mythbound.node.dwarf.master_builder"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.master_builder.description"
+      },
+      "icon": "minecraft:scaffolding",
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:block_interaction_range",
+          "amount": 1.5
+        }
+      ],
+      "position": [
+        0,
+        2
+      ],
+      "level": 5,
+      "cost": 2,
+      "requires": [
+        "stone_sense"
+      ]
+    },
+    "master_builder_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "master_builder"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "master_builder_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "master_builder"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "master_builder_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "master_builder"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "master_builder_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "master_builder"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "earthshaker": {
+      "name": {
+        "translate": "mythbound.node.dwarf.earthshaker"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.earthshaker.description"
+      },
+      "icon": "minecraft:mace",
+      "skill": {
+        "type": "mythbound:area_burst",
+        "radius": 5,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:damage",
+            "amount": 3
+          },
+          {
+            "type": "mythbound:knockback",
+            "strength": 1.0,
+            "lift": 0.4
+          },
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:slowness",
+            "duration": 60,
+            "amplifier": 1,
+            "target": "target"
+          }
+        ],
+        "self_actions": [
+          {
+            "type": "mythbound:particles",
+            "particle": {
+              "type": "minecraft:explosion",
+              "count": 3,
+              "spread": 1.5,
+              "speed": 0.0
+            },
+            "at": "self"
+          }
+        ],
+        "cooldown": 400,
+        "cost": {
+          "resource": "mythbound:grit",
+          "amount": 30
+        },
+        "sound": "minecraft:block.anvil.land"
+      },
+      "position": [
+        0,
+        4
+      ],
+      "level": 10,
+      "cost": 2,
+      "requires": [
+        "master_builder"
+      ]
+    },
+    "earthshaker_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "earthshaker"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "earthshaker_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "earthshaker"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "earthshaker_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "earthshaker"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "earthshaker_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "earthshaker"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "stoneskin": {
+      "name": {
+        "translate": "mythbound.node.dwarf.stoneskin"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.stoneskin.description"
+      },
+      "icon": "minecraft:stone",
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:knockback_resistance",
+          "amount": 0.2
+        },
+        {
+          "type": "mythbound:damage_modifier",
+          "direction": "incoming",
+          "multiplier": 0.85,
+          "condition": {
+            "type": "mythbound:damage_type",
+            "types": "#minecraft:is_explosion"
+          }
+        }
+      ],
+      "position": [
+        0,
+        6
+      ],
+      "level": 15,
+      "cost": 3,
+      "requires": [
+        "earthshaker"
+      ]
+    },
+    "stoneskin_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "stoneskin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "stoneskin_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "stoneskin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "stoneskin_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "stoneskin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "stoneskin_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "stoneskin"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "dwarven_forging": {
+      "name": {
+        "translate": "mythbound.node.dwarf.dwarven_forging"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.dwarven_forging.description"
+      },
+      "icon": "minecraft:smithing_table",
+      "abilities": [
+        {
+          "type": "mythbound:forging",
+          "armor_toughness": 0.5,
+          "attack_damage": 0.5
+        }
+      ],
+      "position": [
+        0,
+        8
+      ],
+      "level": 20,
+      "cost": 3,
+      "requires": [
+        "stoneskin"
+      ]
+    },
+    "dwarven_forging_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "dwarven_forging"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "dwarven_forging_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "dwarven_forging"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "dwarven_forging_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "dwarven_forging"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "dwarven_forging_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "dwarven_forging"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "unyielding": {
+      "name": {
+        "translate": "mythbound.node.dwarf.unyielding"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.unyielding.description"
+      },
+      "icon": "minecraft:anvil",
+      "abilities": [
+        {
+          "type": "mythbound:trigger",
+          "on": "mythbound:on_low_health",
+          "threshold": 0.3,
+          "cooldown": 1800,
+          "actions": [
+            {
+              "type": "mythbound:timed_attribute_modifier",
+              "attribute": "minecraft:knockback_resistance",
+              "amount": 1,
+              "duration": 200
+            },
+            {
+              "type": "mythbound:apply_effect",
+              "effect": "minecraft:resistance",
+              "duration": 200,
+              "amplifier": 0,
+              "target": "self"
+            },
+            {
+              "type": "mythbound:particles",
+              "particle": {
+                "type": "minecraft:enchanted_hit",
+                "count": 15,
+                "spread": 0.8,
+                "speed": 0.0
+              },
+              "at": "self"
+            },
+            {
+              "type": "mythbound:sound",
+              "sound": "minecraft:block.anvil.land",
+              "at": "self",
+              "pitch": 0.7
+            }
+          ]
+        }
+      ],
+      "position": [
+        0,
+        10
+      ],
+      "level": 25,
+      "cost": 4,
+      "requires": [
+        "dwarven_forging"
+      ]
+    },
+    "unyielding_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "unyielding"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "unyielding_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "unyielding"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "unyielding_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "unyielding"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "unyielding_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "unyielding"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "runesmith": {
+      "name": {
+        "translate": "mythbound.node.dwarf.runesmith"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.runesmith.description"
+      },
+      "icon": "minecraft:enchanted_book",
+      "evolution": {
+        "name": {
+          "translate": "mythbound.evolution.runesmith"
+        }
+      },
+      "position": [
+        -3,
+        12
+      ],
+      "level": 30,
+      "cost": 0,
+      "requires": [
+        "unyielding"
+      ],
+      "exclusive_group": "evolution"
+    },
+    "rune_of_warding": {
+      "name": {
+        "translate": "mythbound.node.dwarf.rune_of_warding"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.rune_of_warding.description"
+      },
+      "icon": "minecraft:enchanted_book",
+      "skill": {
+        "type": "mythbound:zone",
+        "radius": 4,
+        "duration": 300,
+        "interval": 40,
+        "targets": [
+          "self",
+          "allies"
+        ],
+        "actions": [
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:resistance",
+            "duration": 60,
+            "amplifier": 0,
+            "target": "target"
+          }
+        ],
+        "marker": "minecraft:enchanted_book",
+        "particles": [
+          {
+            "type": "minecraft:enchant",
+            "count": 1,
+            "spread": 0.5,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 1200,
+        "cost": {
+          "resource": "mythbound:grit",
+          "amount": 40
+        },
+        "sound": "minecraft:block.enchantment_table.use"
+      },
+      "position": [
+        -3,
+        13
+      ],
+      "level": 32,
+      "cost": 4,
+      "requires": [
+        "runesmith"
+      ]
+    },
+    "rune_of_warding_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "rune_of_warding"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "rune_of_warding_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "rune_of_warding"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "rune_of_warding_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "rune_of_warding"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "rune_of_warding_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "rune_of_warding"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "masterwork": {
+      "name": {
+        "translate": "mythbound.node.dwarf.masterwork"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.masterwork.description"
+      },
+      "icon": "minecraft:netherite_ingot",
+      "abilities": [
+        {
+          "type": "mythbound:forging",
+          "armor_toughness": 0.5,
+          "attack_damage": 0.5
+        },
+        {
+          "type": "mythbound:anvil_modifier",
+          "cost": 0.75,
+          "repair_bonus": 0.5
+        }
+      ],
+      "position": [
+        -3,
+        15
+      ],
+      "level": 37,
+      "cost": 5,
+      "requires": [
+        "rune_of_warding"
+      ]
+    },
+    "masterwork_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "masterwork"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "masterwork_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "masterwork"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "masterwork_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "masterwork"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "masterwork_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "masterwork"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "rune_trap": {
+      "name": {
+        "translate": "mythbound.node.dwarf.rune_trap"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.rune_trap.description"
+      },
+      "icon": "minecraft:redstone",
+      "skill": {
+        "type": "mythbound:zone",
+        "center": "aim",
+        "range": 8,
+        "radius": 2,
+        "duration": 1200,
+        "trigger": "enter",
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:damage",
+            "amount": 8
+          },
+          {
+            "type": "mythbound:knockback",
+            "strength": 1.2,
+            "lift": 0.5
+          },
+          {
+            "type": "mythbound:particles",
+            "particle": {
+              "type": "minecraft:explosion",
+              "count": 2,
+              "spread": 0.5,
+              "speed": 0.0
+            },
+            "at": "target"
+          },
+          {
+            "type": "mythbound:sound",
+            "sound": "minecraft:entity.generic.explode",
+            "at": "target",
+            "pitch": 1.0
+          }
+        ],
+        "particles": [
+          {
+            "type": "minecraft:enchant",
+            "count": 1,
+            "spread": 0.5,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:grit",
+          "amount": 30
+        },
+        "sound": "minecraft:block.stone.place"
+      },
+      "position": [
+        -3,
+        17
+      ],
+      "level": 42,
+      "cost": 5,
+      "requires": [
+        "masterwork"
+      ]
+    },
+    "rune_trap_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "rune_trap"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "rune_trap_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "rune_trap"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "rune_trap_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "rune_trap"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "rune_trap_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "rune_trap"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "runic_edge": {
+      "name": {
+        "translate": "mythbound.node.dwarf.runic_edge"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.runic_edge.description"
+      },
+      "icon": "minecraft:blaze_powder",
+      "skill": {
+        "type": "mythbound:weapon_imbue",
+        "duration": 300,
+        "damage_multiplier": 1.3,
+        "on_hit": [
+          {
+            "type": "mythbound:ignite",
+            "seconds": 4
+          },
+          {
+            "type": "mythbound:particles",
+            "particle": {
+              "type": "minecraft:flame",
+              "count": 8,
+              "spread": 0.5,
+              "speed": 0.0
+            },
+            "at": "target"
+          }
+        ],
+        "cooldown": 900,
+        "cost": {
+          "resource": "mythbound:grit",
+          "amount": 35
+        },
+        "particles": [
+          {
+            "type": "minecraft:flame",
+            "count": 12,
+            "spread": 0.5,
+            "speed": 0.0
+          }
+        ],
+        "sound": "minecraft:block.smithing_table.use"
+      },
+      "position": [
+        -3,
+        19
+      ],
+      "level": 47,
+      "cost": 6,
+      "requires": [
+        "rune_trap"
+      ]
+    },
+    "geomancer": {
+      "name": {
+        "translate": "mythbound.node.dwarf.geomancer"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.geomancer.description"
+      },
+      "icon": "minecraft:pointed_dripstone",
+      "evolution": {
+        "name": {
+          "translate": "mythbound.evolution.geomancer"
+        }
+      },
+      "position": [
+        3,
+        12
+      ],
+      "level": 30,
+      "cost": 0,
+      "requires": [
+        "unyielding"
+      ],
+      "exclusive_group": "evolution"
+    },
+    "stone_spikes": {
+      "name": {
+        "translate": "mythbound.node.dwarf.stone_spikes"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.stone_spikes.description"
+      },
+      "icon": "minecraft:pointed_dripstone",
+      "skill": {
+        "type": "mythbound:line",
+        "length": 10,
+        "width": 1,
+        "interval": 2,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:damage",
+            "amount": 6
+          },
+          {
+            "type": "mythbound:launch",
+            "strength": 0.8
+          }
+        ],
+        "block": "minecraft:pointed_dripstone",
+        "display_time": 30,
+        "particles": [
+          {
+            "type": "minecraft:smoke",
+            "count": 6,
+            "spread": 0.3,
+            "speed": 0.0
+          }
+        ],
+        "cooldown": 300,
+        "cost": {
+          "resource": "mythbound:grit",
+          "amount": 30
+        },
+        "sound": "minecraft:block.pointed_dripstone.land"
+      },
+      "position": [
+        3,
+        13
+      ],
+      "level": 32,
+      "cost": 4,
+      "requires": [
+        "geomancer"
+      ]
+    },
+    "stone_spikes_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "stone_spikes"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "stone_spikes_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "stone_spikes"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "stone_spikes_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "stone_spikes"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "stone_spikes_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "stone_spikes"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "earthen_wall": {
+      "name": {
+        "translate": "mythbound.node.dwarf.earthen_wall"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.earthen_wall.description"
+      },
+      "icon": "minecraft:cobblestone_wall",
+      "skill": {
+        "type": "mythbound:place_blocks",
+        "block": "mythbound:earthen_wall",
+        "width": 3,
+        "height": 3,
+        "distance": 3,
+        "duration": 200,
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:grit",
+          "amount": 35
+        },
+        "sound": "minecraft:block.stone.place"
+      },
+      "position": [
+        3,
+        15
+      ],
+      "level": 37,
+      "cost": 5,
+      "requires": [
+        "stone_spikes"
+      ]
+    },
+    "earthen_wall_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "earthen_wall"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "earthen_wall_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "earthen_wall"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "earthen_wall_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "earthen_wall"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "earthen_wall_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "earthen_wall"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "bedrock_body": {
+      "name": {
+        "translate": "mythbound.node.dwarf.bedrock_body"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.bedrock_body.description"
+      },
+      "icon": "minecraft:deepslate",
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 4,
+          "condition": {
+            "type": "mythbound:on_block",
+            "blocks": [
+              "#minecraft:base_stone_overworld",
+              "#minecraft:base_stone_nether",
+              "minecraft:cobblestone",
+              "minecraft:mossy_cobblestone"
+            ]
+          }
+        },
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:knockback_resistance",
+          "amount": 0.3,
+          "condition": {
+            "type": "mythbound:on_block",
+            "blocks": [
+              "#minecraft:base_stone_overworld",
+              "#minecraft:base_stone_nether",
+              "minecraft:cobblestone",
+              "minecraft:mossy_cobblestone"
+            ]
+          }
+        }
+      ],
+      "position": [
+        3,
+        17
+      ],
+      "level": 42,
+      "cost": 5,
+      "requires": [
+        "earthen_wall"
+      ]
+    },
+    "bedrock_body_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "bedrock_body"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "bedrock_body_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "bedrock_body"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "bedrock_body_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "bedrock_body"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "bedrock_body_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "bedrock_body"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "quake": {
+      "name": {
+        "translate": "mythbound.node.dwarf.quake"
+      },
+      "description": {
+        "translate": "mythbound.node.dwarf.quake.description"
+      },
+      "icon": "minecraft:cracked_stone_bricks",
+      "skill": {
+        "type": "mythbound:area_burst",
+        "radius": 8,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:damage",
+            "amount": 7
+          },
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:slowness",
+            "duration": 100,
+            "amplifier": 2,
+            "target": "target"
+          },
+          {
+            "type": "mythbound:launch",
+            "strength": 0.6
+          }
+        ],
+        "self_actions": [
+          {
+            "type": "mythbound:particles",
+            "particle": {
+              "type": "minecraft:explosion",
+              "count": 6,
+              "spread": 3.0,
+              "speed": 0.0
+            },
+            "at": "self"
+          }
+        ],
+        "cooldown": 900,
+        "cost": {
+          "resource": "mythbound:grit",
+          "amount": 50
+        },
+        "sound": "minecraft:entity.generic.explode"
+      },
+      "position": [
+        3,
+        19
+      ],
+      "level": 47,
+      "cost": 6,
+      "requires": [
+        "bedrock_body"
+      ]
+    }
+  }
+}

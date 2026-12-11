@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Which entities an area ability affects, written as one kind or a list: {@code self}, {@code allies} (players, pets,
@@ -50,13 +51,18 @@ public record TargetFilter(Set<Kind> kinds) {
 
     /** Matching living entities within {@code radius} of the player, nearest first. */
     public List<LivingEntity> around(ServerPlayer player, double radius) {
+        return around(player, player.position(), radius);
+    }
+
+    /** Matching living entities within {@code radius} of {@code center}, nearest first. */
+    public List<LivingEntity> around(ServerPlayer player, Vec3 center, double radius) {
         List<LivingEntity> found = new ArrayList<>(player.level().getEntitiesOfClass(LivingEntity.class,
-                new AABB(player.position(), player.position()).inflate(radius),
-                entity -> entity.distanceTo(player) <= radius && matches(player, entity)));
-        if (kinds.contains(Kind.SELF) && !found.contains(player)) {
+                new AABB(center, center).inflate(radius),
+                entity -> entity.position().distanceTo(center) <= radius && matches(player, entity)));
+        if (kinds.contains(Kind.SELF) && !found.contains(player) && player.position().distanceTo(center) <= radius) {
             found.add(player);
         }
-        found.sort(java.util.Comparator.comparingDouble(entity -> entity.distanceToSqr(player)));
+        found.sort(java.util.Comparator.comparingDouble(entity -> entity.position().distanceToSqr(center)));
         return found;
     }
 

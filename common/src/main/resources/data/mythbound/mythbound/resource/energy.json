@@ -1,0 +1,14 @@
+{
+  "name": {
+    "translate": "mythbound.resource.energy"
+  },
+  "color": "#E8D44D",
+  "max": 100,
+  "start": 100,
+  "regen": [
+    {
+      "amount": 3,
+      "interval": 10
+    }
+  ]
+}

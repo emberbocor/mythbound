@@ -36,6 +36,14 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.RegisterEvent;
+import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
+import io.github.emberbocor.mythbound.core.registry.MythboundBlocks;
+import io.github.emberbocor.mythbound.core.registry.MythboundEffects;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraftforge.common.util.Result;
+import net.minecraftforge.event.VanillaGameEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.player.CriticalHitEvent;
 
 @Mod(Mythbound.MODID)
 public final class MythboundForge {
@@ -101,7 +109,28 @@ public final class MythboundForge {
             }
         });
         LivingDeathEvent.BUS.addListener(event -> !event.getEntity().level().isClientSide() && !MythboundEvents.allowDeath(event.getEntity()));
-        EntityJoinLevelEvent.BUS.addListener(event -> !event.getLevel().isClientSide() && !MythboundEvents.keepLoadedEntity(event.getEntity()));
+        EntityJoinLevelEvent.BUS.addListener(event -> {
+            if (event.getLevel().isClientSide()) {
+                return false;
+            }
+            if (!MythboundEvents.keepLoadedEntity(event.getEntity())) {
+                return true;
+            }
+            MythboundEvents.entityJoined(event.getEntity());
+            return false;
+        });
+        LivingEvent.LivingVisibilityEvent.BUS.addListener(event ->
+                event.modifyVisibility(MythboundEvents.visibility(event.getEntity(), event.getLookingEntity(), 1.0)));
+        VanillaGameEvent.BUS.addListener(event -> event.getVanillaEvent() == GameEvent.STEP.value()
+                && !MythboundEvents.allowStepVibration(event.getCause()));
+        BlockEvent.FarmlandTrampleEvent.BUS.addListener(event -> !MythboundEvents.allowTrample(event.getEntity()));
+        CriticalHitEvent.BUS.addListener(event -> {
+            boolean vanilla = event.isVanillaCritical() && event.getResult() != Result.DENY || event.getResult() == Result.ALLOW;
+            AbilityRuntime.Critical critical = MythboundEvents.critical(event.getEntity(), event.getTarget(), vanilla,
+                    vanilla ? event.getDamageModifier() : 1.5F);
+            event.setResult(critical.critical() ? Result.ALLOW : Result.DENY);
+            event.setDamageModifier(critical.multiplier());
+        });
         PlayerInteractEvent.RightClickBlock.BUS.addListener((event, cancelled) -> {
             if (!cancelled && event.getEntity() instanceof ServerPlayer player) {
                 MythboundEvents.interactBlock(player, event.getHand(), event.getHitVec());
@@ -139,6 +168,8 @@ public final class MythboundForge {
     }
 
     private static void register(RegisterEvent event) {
+        event.register(Registries.MOB_EFFECT, helper -> MythboundEffects.register(helper::register));
+        event.register(Registries.BLOCK, helper -> MythboundBlocks.register(helper::register));
         event.register(Registries.ITEM, helper -> MythboundItems.register(helper::register));
     }
 

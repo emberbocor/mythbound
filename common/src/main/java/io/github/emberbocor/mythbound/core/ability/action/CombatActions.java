@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
+import io.github.emberbocor.mythbound.core.ability.runtime.Marks;
 import io.github.emberbocor.mythbound.core.ability.runtime.MobControl;
 import io.github.emberbocor.mythbound.core.api.AbilityAction;
 import io.github.emberbocor.mythbound.core.api.AbilityContext;
@@ -16,6 +17,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /** {@code damage}, {@code knockback}, {@code stun} and {@code timed_damage_modifier}. */
@@ -23,12 +25,19 @@ public final class CombatActions {
     private CombatActions() {
     }
 
-    /** Damage caused by the player; {@code damage_type} defaults to a player attack. */
-    public record Damage(float amount, Optional<ResourceKey<DamageType>> damageType, ActionTarget target) implements AbilityAction {
+    /**
+     * Skill damage caused by the player: {@code amount}, plus {@code attack_damage_multiplier} times the player's attack
+     * damage, plus {@code mark_fraction} of the damage the target took while marked; {@code damage_type} defaults to a
+     * player attack.
+     */
+    public record Damage(float amount, Optional<ResourceKey<DamageType>> damageType, ActionTarget target, float attackDamageMultiplier,
+                         float markFraction) implements AbilityAction {
         public static final MapCodec<Damage> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Codec.floatRange(0, 10000).fieldOf("amount").forGetter(Damage::amount),
+                Codec.floatRange(0, 10000).optionalFieldOf("amount", 0f).forGetter(Damage::amount),
                 ResourceKey.codec(Registries.DAMAGE_TYPE).optionalFieldOf("damage_type").forGetter(Damage::damageType),
-                ActionTarget.CODEC.optionalFieldOf("target", ActionTarget.TARGET).forGetter(Damage::target)
+                ActionTarget.CODEC.optionalFieldOf("target", ActionTarget.TARGET).forGetter(Damage::target),
+                Codec.floatRange(0, 100).optionalFieldOf("attack_damage_multiplier", 0f).forGetter(Damage::attackDamageMultiplier),
+                Codec.floatRange(0, 100).optionalFieldOf("mark_fraction", 0f).forGetter(Damage::markFraction)
         ).apply(instance, Damage::new));
 
         @Override
@@ -42,10 +51,19 @@ public final class CombatActions {
             if (entity == null) {
                 return;
             }
+            float total = amount + attackDamageMultiplier * (float) context.player().getAttributeValue(Attributes.ATTACK_DAMAGE)
+                    + (markFraction > 0 ? markFraction * Marks.take(entity) : 0);
+            if (total > 0) {
+                hurt(context, entity, damageType, total);
+            }
+        }
+
+        /** Hurts {@code entity} by the player as skill damage. */
+        public static void hurt(AbilityContext context, LivingEntity entity, Optional<ResourceKey<DamageType>> damageType, float amount) {
             DamageSource source = damageType.flatMap(key -> context.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).get(key))
                     .map(holder -> new DamageSource((Holder<DamageType>) holder, context.player()))
                     .orElseGet(() -> context.player().damageSources().playerAttack(context.player()));
-            entity.hurtServer(context.level(), source, amount);
+            AbilityRuntime.skillDamage(() -> entity.hurtServer(context.level(), source, amount));
         }
     }
 

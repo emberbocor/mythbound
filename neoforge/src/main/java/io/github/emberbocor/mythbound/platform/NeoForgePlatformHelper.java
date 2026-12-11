@@ -9,6 +9,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 
 public final class NeoForgePlatformHelper implements PlatformHelper {
     @Override
@@ -24,5 +28,10 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         PacketDistributor.sendToPlayer(player, payload);
+    }
+
+    @Override
+    public Optional<Holder<Attribute>> swimSpeedAttribute() {
+        return Optional.of(NeoForgeMod.SWIM_SPEED);
     }
 }

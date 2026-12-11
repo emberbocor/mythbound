@@ -3,6 +3,7 @@ package io.github.emberbocor.mythbound.core.client;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import io.github.emberbocor.mythbound.core.character.StatSummary;
+import java.util.ArrayList;
 import java.util.List;
 
 import java.util.HashMap;
@@ -66,6 +67,34 @@ public final class ClientState {
             }
         }
         return multiplier;
+    }
+
+    /** Swimming speed multiplier of this client's player (loaders without a swim speed attribute). */
+    public static double swimSpeedMultiplier() {
+        double multiplier = 1;
+        for (PassiveAbility passive : passives()) {
+            multiplier *= passive.swimSpeedMultiplier();
+        }
+        return multiplier;
+    }
+
+    /** The strongest night sight of this client's player, 0-1. */
+    public static float nightSight() {
+        float strength = 0;
+        for (PassiveAbility passive : passives()) {
+            strength = Math.max(strength, passive.nightSight());
+        }
+        return strength;
+    }
+
+    private static List<PassiveAbility> passives() {
+        List<PassiveAbility> passives = new ArrayList<>();
+        if (received && character.created()) {
+            for (PathType path : PathType.values()) {
+                passives.addAll(CharacterLogic.passives(definition(path), tree(path), character.path(path)));
+            }
+        }
+        return passives;
     }
 
     public static CharacterPayload.PathStatus status(PathType path) {

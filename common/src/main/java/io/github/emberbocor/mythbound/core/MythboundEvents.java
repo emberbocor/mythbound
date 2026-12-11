@@ -3,6 +3,15 @@ package io.github.emberbocor.mythbound.core;
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
 import io.github.emberbocor.mythbound.core.ability.runtime.MobControl;
 import io.github.emberbocor.mythbound.core.ability.runtime.Reveals;
+import io.github.emberbocor.mythbound.core.ability.runtime.Beams;
+import io.github.emberbocor.mythbound.core.ability.runtime.Concealment;
+import io.github.emberbocor.mythbound.core.ability.runtime.Crafting;
+import io.github.emberbocor.mythbound.core.ability.runtime.Delays;
+import io.github.emberbocor.mythbound.core.ability.runtime.Displays;
+import io.github.emberbocor.mythbound.core.ability.runtime.Lines;
+import io.github.emberbocor.mythbound.core.ability.runtime.Marks;
+import io.github.emberbocor.mythbound.core.ability.runtime.Pets;
+import io.github.emberbocor.mythbound.core.ability.runtime.Projectiles;
 import io.github.emberbocor.mythbound.core.ability.runtime.Summons;
 import io.github.emberbocor.mythbound.core.ability.runtime.Zones;
 import io.github.emberbocor.mythbound.core.api.Activity;
@@ -22,6 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.api.SummonCredit;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
 import io.github.emberbocor.mythbound.core.config.ServerConfig;
@@ -82,6 +92,16 @@ public final class MythboundEvents {
         MobControl.tick();
         Summons.tick(current);
         Zones.tick(current);
+        Lines.tick(current);
+        Beams.tick(current);
+        Delays.tick(current);
+        Projectiles.tick(current);
+        Concealment.tick(current);
+        Displays.tick();
+        if (current.getTickCount() % 20 == 0) {
+            Marks.tick();
+            Pets.tick();
+        }
         PlantedTrees.tick(current);
         Reveals.tick(current);
     }
@@ -104,7 +124,71 @@ public final class MythboundEvents {
     /** {@code false} for leftover summons and zone markers loaded again after a restart: they are removed. */
     public static boolean keepLoadedEntity(Entity entity) {
         return !(entity.entityTags().contains(Summons.TAG) && !Summons.isTracked(entity)
-                || entity.entityTags().contains(Zones.TAG) && !Zones.isTracked(entity));
+                || entity.entityTags().contains(Zones.TAG) && !Zones.isTracked(entity) && !Displays.isTracked(entity));
+    }
+
+    /** An entity was added to a server level (after {@link #keepLoadedEntity} allowed it). */
+    public static void entityJoined(Entity entity) {
+        Projectiles.joined(entity);
+    }
+
+    /** How visible {@code entity} is to {@code looker}, after abilities (multiplies the distance mobs notice it from). */
+    public static double visibility(LivingEntity entity, @Nullable Entity looker, double visibility) {
+        return entity instanceof ServerPlayer player ? visibility * AbilityRuntime.detectionMultiplier(player, looker) : visibility;
+    }
+
+    /** {@code false} when the footstep of {@code entity} must not cause a vibration. */
+    public static boolean allowStepVibration(@Nullable Entity entity) {
+        return !(entity instanceof ServerPlayer player && AbilityRuntime.any(player, PassiveAbility::silentSteps));
+    }
+
+    /** {@code false} when {@code entity} falling on farmland must not trample it. */
+    public static boolean allowTrample(Entity entity) {
+        return !(entity instanceof ServerPlayer player && AbilityRuntime.any(player, PassiveAbility::noTrample));
+    }
+
+    /** Swimming speed of the client's own player; set by the client. */
+    public static volatile ToDoubleFunction<Player> clientSwimSpeed = player -> 1.0;
+
+    /** Swimming speed multiplier of {@code entity}, on both sides (loaders without a swim speed attribute). */
+    public static double swimSpeed(LivingEntity entity) {
+        if (entity instanceof ServerPlayer player) {
+            double multiplier = 1;
+            for (var entry : AbilityRuntime.state(player).entries) {
+                multiplier *= entry.ability().swimSpeedMultiplier();
+            }
+            return multiplier;
+        }
+        return entity instanceof Player player && player.level().isClientSide() ? clientSwimSpeed.applyAsDouble(player) : 1.0;
+    }
+
+    /** A melee hit: whether it is critical and the damage factor of a critical hit (vanilla 1.5). */
+    public static AbilityRuntime.Critical critical(Player player, Entity target, boolean vanilla, float multiplier) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            AbilityRuntime.Critical critical = AbilityRuntime.critical(serverPlayer, target, vanilla);
+            return new AbilityRuntime.Critical(critical.critical(), multiplier / 1.5F * critical.multiplier());
+        }
+        return new AbilityRuntime.Critical(vanilla, multiplier);
+    }
+
+    /** Extra Looting levels of {@code entity}, added to its Looting enchantment level. */
+    public static int lootingBonus(LivingEntity entity) {
+        return entity instanceof ServerPlayer player && CharacterService.get(player).created() ? AbilityRuntime.lootingBonus(player) : 0;
+    }
+
+    /** Whether {@code entity} glides with a glide skill (no elytra needed). */
+    public static boolean canGlide(LivingEntity entity) {
+        return AbilityRuntime.canGlide(entity);
+    }
+
+    /** A crafting or smithing result before {@code player} takes it. */
+    public static void crafted(Player player, ItemStack result) {
+        Crafting.forge(player, result);
+    }
+
+    /** The level cost of an anvil result for {@code player}; may also change the result. */
+    public static int anvil(Player player, ItemStack input, ItemStack result, int cost) {
+        return Crafting.anvil(player, input, result, cost);
     }
 
     /** Damage that was dealt (after armor), for resource bars, combat state and triggers. */

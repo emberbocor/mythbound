@@ -1,0 +1,106 @@
+{
+  "name": {
+    "translate": "mythbound.class.rogue"
+  },
+  "subtitle": {
+    "translate": "mythbound.class.rogue.subtitle"
+  },
+  "description": {
+    "translate": "mythbound.class.rogue.description"
+  },
+  "icon": "minecraft:ender_eye",
+  "order": 2,
+  "resource": "mythbound:energy",
+  "tree": "mythbound:class/rogue",
+  "abilities": [
+    {
+      "type": "mythbound:attribute_modifier",
+      "attribute": "minecraft:attack_speed",
+      "amount": 0.1,
+      "operation": "add_multiplied_base",
+      "name": {
+        "translate": "mythbound.class.rogue.ability.quick_strikes"
+      },
+      "description": {
+        "translate": "mythbound.class.rogue.ability.quick_strikes.description"
+      }
+    },
+    {
+      "type": "mythbound:critical_modifier",
+      "multiplier": 1.2,
+      "name": {
+        "translate": "mythbound.class.rogue.ability.precision"
+      },
+      "description": {
+        "translate": "mythbound.class.rogue.ability.precision.description"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:damage_modifier",
+      "direction": "incoming",
+      "multiplier": 1.1,
+      "condition": {
+        "type": "mythbound:damage_type",
+        "types": [
+          "minecraft:player_attack",
+          "minecraft:mob_attack",
+          "minecraft:mob_attack_no_aggro"
+        ]
+      },
+      "name": {
+        "translate": "mythbound.class.rogue.weakness.fragile"
+      },
+      "description": {
+        "translate": "mythbound.class.rogue.weakness.fragile.description"
+      }
+    },
+    {
+      "type": "mythbound:damage_modifier",
+      "direction": "incoming",
+      "multiplier": 1.25,
+      "condition": {
+        "type": "mythbound:damage_type",
+        "types": "#minecraft:is_projectile"
+      },
+      "name": {
+        "translate": "mythbound.class.rogue.weakness.exposed"
+      },
+      "description": {
+        "translate": "mythbound.class.rogue.weakness.exposed.description"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:swiftness"
+        }
+      }
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:kill",
+      "entities": "#mythbound:aggressive_mobs",
+      "damage_types": [
+        "minecraft:player_attack"
+      ],
+      "xp": 3
+    },
+    {
+      "type": "mythbound:skill_use",
+      "xp": 3
+    },
+    {
+      "type": "mythbound:loot_chest",
+      "xp": 4
+    }
+  ]
+}

@@ -17,6 +17,7 @@ public final class MythboundClient {
     public static void init() {
         ClientConfig.load();
         MythboundEvents.clientDrawTime = player -> player == Minecraft.getInstance().player ? ClientState.drawTimeMultiplier() : 1.0;
+        MythboundEvents.clientSwimSpeed = player -> player == Minecraft.getInstance().player ? ClientState.swimSpeedMultiplier() : 1.0;
     }
 
     public static void tick() {
@@ -27,6 +28,7 @@ public final class MythboundClient {
         if (!minecraft.isPaused()) {
             ClientState.tickCooldowns();
         }
+        NightSight.tick(minecraft);
         if (KeyBindings.characterScreen() == null || !ClientState.received()) {
             return;
         }

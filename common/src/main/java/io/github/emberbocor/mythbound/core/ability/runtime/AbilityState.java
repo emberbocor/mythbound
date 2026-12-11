@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound.core.ability.runtime;
 
+import io.github.emberbocor.mythbound.core.ability.MovementSkill;
+import io.github.emberbocor.mythbound.core.ability.ProjectileImbueSkill;
 import io.github.emberbocor.mythbound.core.api.AbilityAction;
 import io.github.emberbocor.mythbound.core.api.AbilityCondition;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
@@ -17,6 +19,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** Runtime ability state of one player; never saved. */
@@ -37,6 +40,19 @@ public final class AbilityState {
     Imbue imbue;
     @Nullable
     Redirect redirect;
+    @Nullable
+    Glide glide;
+    @Nullable
+    Landing landing;
+    @Nullable
+    ProjectileImbue projectileImbue;
+    final List<TimedAttribute> timedAttributes = new ArrayList<>();
+    boolean concealBreaksOnAttack;
+    int projectileStreak;
+    long lastProjectileHit = Long.MIN_VALUE / 2;
+    @Nullable
+    Vec3 lastPosition;
+    int stillTicks;
     float shieldDisableSeconds;
     long shieldBlockTick = Long.MIN_VALUE / 2;
     boolean shieldOnCooldown;
@@ -66,6 +82,11 @@ public final class AbilityState {
         recentDamage.clear();
         imbue = null;
         redirect = null;
+        glide = null;
+        landing = null;
+        projectileImbue = null;
+        concealBreaksOnAttack = false;
+        projectileStreak = 0;
     }
 
     public record Entry(PathType path, String key, PassiveAbility ability) {
@@ -80,7 +101,19 @@ public final class AbilityState {
     record TimedModifier(boolean incoming, float multiplier, long until) {
     }
 
-    record Imbue(PathType path, float multiplier, List<AbilityAction> onHit, long until, int[] hitsLeft) {
+    record Imbue(PathType path, String node, float multiplier, boolean forceCritical, List<AbilityAction> onHit, long until, int[] hitsLeft) {
+    }
+
+    record Glide(PathType path, String node, int[] cooldown, long start) {
+    }
+
+    record Landing(PathType path, MovementSkill.Landing spec, double[] peakY, long start) {
+    }
+
+    record ProjectileImbue(PathType path, ProjectileImbueSkill skill, long until, int[] shotsLeft) {
+    }
+
+    record TimedAttribute(Holder<Attribute> attribute, Identifier id, long until) {
     }
 
     record Redirect(double radius, float fraction, long until) {

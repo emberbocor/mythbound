@@ -1,0 +1,1987 @@
+{
+  "nodes": {
+    "backstab": {
+      "name": {
+        "translate": "mythbound.node.rogue.backstab"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.backstab.description"
+      },
+      "icon": "minecraft:iron_sword",
+      "skill": {
+        "type": "mythbound:movement",
+        "mode": "behind_target",
+        "distance": 8,
+        "targets": "enemies",
+        "on_hit": [
+          {
+            "type": "mythbound:damage",
+            "attack_damage_multiplier": 1.5
+          },
+          {
+            "type": "mythbound:particles",
+            "particle": {
+              "type": "minecraft:crit",
+              "count": 15,
+              "spread": 0.5,
+              "speed": 0.0
+            },
+            "at": "target"
+          },
+          {
+            "type": "mythbound:sound",
+            "sound": "minecraft:entity.player.attack.crit",
+            "at": "target",
+            "pitch": 1.0
+          }
+        ],
+        "cooldown": 200,
+        "cost": {
+          "resource": "mythbound:energy",
+          "amount": 20
+        },
+        "particles": [
+          {
+            "type": "minecraft:poof",
+            "count": 8,
+            "spread": 0.3,
+            "speed": 0.0
+          }
+        ],
+        "sound": "minecraft:entity.enderman.teleport"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "level": 1,
+      "cost": 1
+    },
+    "backstab_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "backstab"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "backstab_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "backstab"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "backstab_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "backstab"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "backstab_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        1
+      ],
+      "level": 1,
+      "cost": 1,
+      "requires": [
+        "backstab"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "quick_hands": {
+      "name": {
+        "translate": "mythbound.node.rogue.quick_hands"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.quick_hands.description"
+      },
+      "icon": "minecraft:golden_sword",
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_speed",
+          "amount": 0.1,
+          "operation": "add_multiplied_base"
+        }
+      ],
+      "position": [
+        0,
+        2
+      ],
+      "level": 5,
+      "cost": 2,
+      "requires": [
+        "backstab"
+      ]
+    },
+    "quick_hands_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "quick_hands"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "quick_hands_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "quick_hands"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "quick_hands_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "quick_hands"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "quick_hands_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        3
+      ],
+      "level": 5,
+      "cost": 1,
+      "requires": [
+        "quick_hands"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "smoke_bomb": {
+      "name": {
+        "translate": "mythbound.node.rogue.smoke_bomb"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.smoke_bomb.description"
+      },
+      "icon": "minecraft:gunpowder",
+      "skill": {
+        "type": "mythbound:zone",
+        "radius": 4,
+        "duration": 100,
+        "interval": 10,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:drop_aggro"
+          },
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:blindness",
+            "duration": 40,
+            "amplifier": 0,
+            "target": "target"
+          }
+        ],
+        "self_actions": [
+          {
+            "type": "mythbound:conceal",
+            "duration": 60
+          }
+        ],
+        "particles": [
+          {
+            "type": "minecraft:large_smoke",
+            "count": 1,
+            "spread": 0.0,
+            "speed": 0.02
+          }
+        ],
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:energy",
+          "amount": 30
+        },
+        "sound": "minecraft:entity.generic.extinguish_fire"
+      },
+      "position": [
+        0,
+        4
+      ],
+      "level": 10,
+      "cost": 2,
+      "requires": [
+        "quick_hands"
+      ]
+    },
+    "smoke_bomb_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "smoke_bomb"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "smoke_bomb_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "smoke_bomb"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "smoke_bomb_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "smoke_bomb"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "smoke_bomb_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        5
+      ],
+      "level": 10,
+      "cost": 1,
+      "requires": [
+        "smoke_bomb"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "evasion": {
+      "name": {
+        "translate": "mythbound.node.rogue.evasion"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.evasion.description"
+      },
+      "icon": "minecraft:rabbit_hide",
+      "abilities": [
+        {
+          "type": "mythbound:damage_modifier",
+          "direction": "incoming",
+          "multiplier": 0,
+          "chance": 0.15,
+          "condition": {
+            "type": "mythbound:damage_type",
+            "types": [
+              "minecraft:player_attack",
+              "minecraft:mob_attack",
+              "minecraft:mob_attack_no_aggro"
+            ]
+          }
+        }
+      ],
+      "position": [
+        0,
+        6
+      ],
+      "level": 15,
+      "cost": 3,
+      "requires": [
+        "smoke_bomb"
+      ]
+    },
+    "evasion_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "evasion"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "evasion_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "evasion"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "evasion_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "evasion"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "evasion_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        7
+      ],
+      "level": 15,
+      "cost": 1,
+      "requires": [
+        "evasion"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "envenom": {
+      "name": {
+        "translate": "mythbound.node.rogue.envenom"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.envenom.description"
+      },
+      "icon": "minecraft:spider_eye",
+      "skill": {
+        "type": "mythbound:weapon_imbue",
+        "duration": 200,
+        "on_hit": [
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:poison",
+            "duration": 60,
+            "amplifier": 0,
+            "target": "target"
+          }
+        ],
+        "cooldown": 500,
+        "cost": {
+          "resource": "mythbound:energy",
+          "amount": 25
+        },
+        "particles": [
+          {
+            "type": "minecraft:witch",
+            "count": 10,
+            "spread": 0.5,
+            "speed": 0.0
+          }
+        ],
+        "sound": "minecraft:block.brewing_stand.brew"
+      },
+      "position": [
+        0,
+        8
+      ],
+      "level": 20,
+      "cost": 3,
+      "requires": [
+        "evasion"
+      ]
+    },
+    "envenom_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "envenom"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "envenom_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "envenom"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "envenom_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "envenom"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "envenom_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        9
+      ],
+      "level": 20,
+      "cost": 1,
+      "requires": [
+        "envenom"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "tumble": {
+      "name": {
+        "translate": "mythbound.node.rogue.tumble"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.tumble.description"
+      },
+      "icon": "minecraft:slime_ball",
+      "skill": {
+        "type": "mythbound:movement",
+        "mode": "back",
+        "strength": 1.0,
+        "lift": 0.2,
+        "hit": "none",
+        "actions": [
+          {
+            "type": "mythbound:timed_damage_modifier",
+            "direction": "incoming",
+            "multiplier": 0,
+            "duration": 10
+          }
+        ],
+        "cooldown": 240,
+        "cost": {
+          "resource": "mythbound:energy",
+          "amount": 15
+        },
+        "particles": [
+          {
+            "type": "minecraft:poof",
+            "count": 6,
+            "spread": 0.3,
+            "speed": 0.0
+          }
+        ],
+        "sound": "minecraft:entity.phantom.flap"
+      },
+      "position": [
+        0,
+        10
+      ],
+      "level": 25,
+      "cost": 4,
+      "requires": [
+        "envenom"
+      ]
+    },
+    "tumble_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -1.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "tumble"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "tumble_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -0.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "tumble"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "tumble_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        0.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "tumble"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "tumble_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        1.5,
+        11
+      ],
+      "level": 25,
+      "cost": 1,
+      "requires": [
+        "tumble"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "assassin": {
+      "name": {
+        "translate": "mythbound.node.rogue.assassin"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.assassin.description"
+      },
+      "icon": "minecraft:wither_rose",
+      "evolution": {
+        "name": {
+          "translate": "mythbound.specialization.assassin"
+        },
+        "display": "label"
+      },
+      "position": [
+        -3,
+        12
+      ],
+      "level": 30,
+      "cost": 0,
+      "requires": [
+        "tumble"
+      ],
+      "exclusive_group": "specialization"
+    },
+    "vanish": {
+      "name": {
+        "translate": "mythbound.node.rogue.vanish"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.vanish.description"
+      },
+      "icon": "minecraft:glass_pane",
+      "skill": {
+        "type": "mythbound:weapon_imbue",
+        "duration": 100,
+        "hits": 1,
+        "force_critical": true,
+        "actions": [
+          {
+            "type": "mythbound:conceal",
+            "duration": 100,
+            "breaks_on_attack": true
+          }
+        ],
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:energy",
+          "amount": 35
+        },
+        "particles": [
+          {
+            "type": "minecraft:large_smoke",
+            "count": 12,
+            "spread": 0.5,
+            "speed": 0.02
+          }
+        ],
+        "sound": "minecraft:entity.illusioner.mirror_move"
+      },
+      "position": [
+        -3,
+        13
+      ],
+      "level": 32,
+      "cost": 4,
+      "requires": [
+        "assassin"
+      ]
+    },
+    "vanish_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "vanish"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "vanish_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "vanish"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "vanish_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "vanish"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "vanish_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "vanish"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "death_mark": {
+      "name": {
+        "translate": "mythbound.node.rogue.death_mark"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.death_mark.description"
+      },
+      "icon": "minecraft:wither_rose",
+      "skill": {
+        "type": "mythbound:target",
+        "range": 16,
+        "actions": [
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "mythbound:marked",
+            "duration": 100,
+            "amplifier": 0,
+            "target": "target"
+          },
+          {
+            "type": "mythbound:apply_effect",
+            "effect": "minecraft:glowing",
+            "duration": 100,
+            "amplifier": 0,
+            "target": "target"
+          }
+        ],
+        "delayed": {
+          "ticks": 100,
+          "actions": [
+            {
+              "type": "mythbound:damage",
+              "mark_fraction": 0.5
+            },
+            {
+              "type": "mythbound:particles",
+              "particle": {
+                "type": "minecraft:explosion",
+                "count": 2,
+                "spread": 0.5,
+                "speed": 0.0
+              },
+              "at": "target"
+            },
+            {
+              "type": "mythbound:sound",
+              "sound": "minecraft:entity.generic.explode",
+              "at": "target",
+              "pitch": 1.4
+            }
+          ]
+        },
+        "cooldown": 600,
+        "cost": {
+          "resource": "mythbound:energy",
+          "amount": 35
+        },
+        "sound": "minecraft:entity.evoker.prepare_attack"
+      },
+      "position": [
+        -3,
+        15
+      ],
+      "level": 37,
+      "cost": 5,
+      "requires": [
+        "vanish"
+      ]
+    },
+    "death_mark_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "death_mark"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "death_mark_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "death_mark"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "death_mark_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "death_mark"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "death_mark_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "death_mark"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "lethality": {
+      "name": {
+        "translate": "mythbound.node.rogue.lethality"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.lethality.description"
+      },
+      "icon": "minecraft:diamond_sword",
+      "abilities": [
+        {
+          "type": "mythbound:critical_modifier",
+          "multiplier": 1.5,
+          "condition": {
+            "type": "mythbound:not",
+            "condition": "mythbound:target_is_targeting_player"
+          }
+        }
+      ],
+      "position": [
+        -3,
+        17
+      ],
+      "level": 42,
+      "cost": 5,
+      "requires": [
+        "death_mark"
+      ]
+    },
+    "lethality_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        -4.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "lethality"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "lethality_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        -3.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "lethality"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "lethality_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        -2.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "lethality"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "lethality_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        -1.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "lethality"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "toxic_mastery": {
+      "name": {
+        "translate": "mythbound.node.rogue.toxic_mastery"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.toxic_mastery.description"
+      },
+      "icon": "minecraft:fermented_spider_eye",
+      "abilities": [
+        {
+          "type": "mythbound:trigger",
+          "on": "mythbound:on_hit",
+          "condition": {
+            "type": "mythbound:target_has_effect",
+            "effect": "minecraft:poison"
+          },
+          "actions": [
+            {
+              "type": "mythbound:apply_effect",
+              "effect": "minecraft:poison",
+              "duration": 100,
+              "amplifier": 1,
+              "target": "target"
+            }
+          ]
+        },
+        {
+          "type": "mythbound:trigger",
+          "on": "mythbound:on_kill",
+          "condition": {
+            "type": "mythbound:target_has_effect",
+            "effect": "minecraft:poison"
+          },
+          "actions": [
+            {
+              "type": "mythbound:area",
+              "radius": 4,
+              "targets": "enemies",
+              "actions": [
+                {
+                  "type": "mythbound:apply_effect",
+                  "effect": "minecraft:poison",
+                  "duration": 100,
+                  "amplifier": 0,
+                  "target": "target"
+                }
+              ]
+            },
+            {
+              "type": "mythbound:particles",
+              "particle": {
+                "type": "minecraft:witch",
+                "count": 15,
+                "spread": 1.0,
+                "speed": 0.0
+              },
+              "at": "target"
+            }
+          ]
+        }
+      ],
+      "position": [
+        -3,
+        19
+      ],
+      "level": 47,
+      "cost": 6,
+      "requires": [
+        "lethality"
+      ]
+    },
+    "trickster": {
+      "name": {
+        "translate": "mythbound.node.rogue.trickster"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.trickster.description"
+      },
+      "icon": "minecraft:armor_stand",
+      "evolution": {
+        "name": {
+          "translate": "mythbound.specialization.trickster"
+        },
+        "display": "label"
+      },
+      "position": [
+        3,
+        12
+      ],
+      "level": 30,
+      "cost": 0,
+      "requires": [
+        "tumble"
+      ],
+      "exclusive_group": "specialization"
+    },
+    "decoy": {
+      "name": {
+        "translate": "mythbound.node.rogue.decoy"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.decoy.description"
+      },
+      "icon": "minecraft:armor_stand",
+      "skill": {
+        "type": "mythbound:summon",
+        "duration": 160,
+        "cooldown": 900,
+        "cost": {
+          "resource": "mythbound:energy",
+          "amount": 40
+        },
+        "sound": "minecraft:entity.illusioner.cast_spell",
+        "entity": "minecraft:mannequin",
+        "profile": "owner",
+        "max": 1,
+        "recast": "replace",
+        "taunt_radius": 12,
+        "kill_xp_multiplier": 0.5,
+        "on_end": [
+          {
+            "type": "mythbound:explode",
+            "radius": 3,
+            "damage": 6,
+            "knockback": 0.8,
+            "targets": "enemies"
+          }
+        ]
+      },
+      "position": [
+        3,
+        13
+      ],
+      "level": 32,
+      "cost": 4,
+      "requires": [
+        "trickster"
+      ]
+    },
+    "decoy_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "decoy"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "decoy_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "decoy"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "decoy_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "decoy"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "decoy_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        14
+      ],
+      "level": 32,
+      "cost": 1,
+      "requires": [
+        "decoy"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "fan_of_knives": {
+      "name": {
+        "translate": "mythbound.node.rogue.fan_of_knives"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.fan_of_knives.description"
+      },
+      "icon": "minecraft:iron_sword",
+      "skill": {
+        "type": "mythbound:area_burst",
+        "radius": 4,
+        "targets": "enemies",
+        "actions": [
+          {
+            "type": "mythbound:damage",
+            "amount": 4
+          },
+          {
+            "type": "mythbound:conditional",
+            "condition": {
+              "type": "mythbound:skill_active",
+              "node": "envenom"
+            },
+            "actions": [
+              {
+                "type": "mythbound:apply_effect",
+                "effect": "minecraft:poison",
+                "duration": 60,
+                "amplifier": 0,
+                "target": "target"
+              }
+            ]
+          }
+        ],
+        "self_actions": [
+          {
+            "type": "mythbound:item_spray",
+            "item": "minecraft:iron_sword",
+            "count": 12,
+            "speed": 0.5,
+            "ticks": 8
+          }
+        ],
+        "cooldown": 300,
+        "cost": {
+          "resource": "mythbound:energy",
+          "amount": 25
+        },
+        "sound": "minecraft:entity.player.attack.sweep"
+      },
+      "position": [
+        3,
+        15
+      ],
+      "level": 37,
+      "cost": 5,
+      "requires": [
+        "decoy"
+      ]
+    },
+    "fan_of_knives_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "fan_of_knives"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "fan_of_knives_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "fan_of_knives"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "fan_of_knives_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "fan_of_knives"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "fan_of_knives_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        16
+      ],
+      "level": 37,
+      "cost": 1,
+      "requires": [
+        "fan_of_knives"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "mirror_escape": {
+      "name": {
+        "translate": "mythbound.node.rogue.mirror_escape"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.mirror_escape.description"
+      },
+      "icon": "minecraft:ender_pearl",
+      "abilities": [
+        {
+          "type": "mythbound:trigger",
+          "on": "mythbound:on_low_health",
+          "threshold": 0.3,
+          "cooldown": 1800,
+          "actions": [
+            {
+              "type": "mythbound:summon",
+              "duration": 100,
+              "entity": "minecraft:mannequin",
+              "profile": "owner",
+              "max": 1,
+              "recast": "replace",
+              "taunt_radius": 12,
+              "kill_xp_multiplier": 0.5,
+              "on_end": [
+                {
+                  "type": "mythbound:explode",
+                  "radius": 3,
+                  "damage": 6,
+                  "knockback": 0.8,
+                  "targets": "enemies"
+                }
+              ]
+            },
+            {
+              "type": "mythbound:conceal",
+              "duration": 60
+            },
+            {
+              "type": "mythbound:particles",
+              "particle": {
+                "type": "minecraft:poof",
+                "count": 15,
+                "spread": 0.6,
+                "speed": 0.0
+              },
+              "at": "self"
+            },
+            {
+              "type": "mythbound:sound",
+              "sound": "minecraft:entity.illusioner.mirror_move",
+              "at": "self",
+              "pitch": 1.0
+            }
+          ]
+        }
+      ],
+      "position": [
+        3,
+        17
+      ],
+      "level": 42,
+      "cost": 5,
+      "requires": [
+        "fan_of_knives"
+      ]
+    },
+    "mirror_escape_health": {
+      "name": {
+        "translate": "mythbound.node.stat.health"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.health.description"
+      },
+      "icon": "minecraft:glistering_melon_slice",
+      "size": "small",
+      "position": [
+        1.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "mirror_escape"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:max_health",
+          "amount": 1
+        }
+      ]
+    },
+    "mirror_escape_armor": {
+      "name": {
+        "translate": "mythbound.node.stat.armor"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.armor.description"
+      },
+      "icon": "minecraft:iron_nugget",
+      "size": "small",
+      "position": [
+        2.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "mirror_escape"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:armor",
+          "amount": 1
+        }
+      ]
+    },
+    "mirror_escape_damage": {
+      "name": {
+        "translate": "mythbound.node.stat.damage"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.damage.description"
+      },
+      "icon": "minecraft:flint",
+      "size": "small",
+      "position": [
+        3.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "mirror_escape"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5
+        }
+      ]
+    },
+    "mirror_escape_speed": {
+      "name": {
+        "translate": "mythbound.node.stat.speed"
+      },
+      "description": {
+        "translate": "mythbound.node.stat.speed.description"
+      },
+      "icon": "minecraft:sugar",
+      "size": "small",
+      "position": [
+        4.5,
+        18
+      ],
+      "level": 42,
+      "cost": 1,
+      "requires": [
+        "mirror_escape"
+      ],
+      "abilities": [
+        {
+          "type": "mythbound:attribute_modifier",
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.02,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "pickpocket": {
+      "name": {
+        "translate": "mythbound.node.rogue.pickpocket"
+      },
+      "description": {
+        "translate": "mythbound.node.rogue.pickpocket.description"
+      },
+      "icon": "minecraft:bundle",
+      "abilities": [
+        {
+          "type": "mythbound:looting_bonus",
+          "levels": 1
+        }
+      ],
+      "position": [
+        3,
+        19
+      ],
+      "level": 47,
+      "cost": 6,
+      "requires": [
+        "mirror_escape"
+      ]
+    }
+  }
+}

@@ -14,6 +14,8 @@ public record ResourceEvent(Kind kind, ServerPlayer player, float amount, @Nulla
         TAKE_DAMAGE,
         /** The player killed {@code other}. */
         KILL,
+        /** A projectile of the player hit {@code other}; {@code amount} is the hit streak (1 for a first hit). */
+        PROJECTILE_HIT,
         /** Every tick, {@code amount} is 1. */
         TICK
     }

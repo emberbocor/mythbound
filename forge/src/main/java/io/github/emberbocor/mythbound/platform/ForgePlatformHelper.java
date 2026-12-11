@@ -7,6 +7,10 @@ import io.github.emberbocor.mythbound.core.platform.PlatformHelper;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.common.ForgeMod;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 
 public final class ForgePlatformHelper implements PlatformHelper {
     @Override
@@ -22,5 +26,10 @@ public final class ForgePlatformHelper implements PlatformHelper {
     @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         ForgeNetwork.sendToPlayer(player, payload);
+    }
+
+    @Override
+    public Optional<Holder<Attribute>> swimSpeedAttribute() {
+        return Optional.of(ForgeMod.SWIM_SPEED.getHolder().orElseThrow());
     }
 }

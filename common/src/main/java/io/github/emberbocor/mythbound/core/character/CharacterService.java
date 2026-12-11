@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityState;
 import io.github.emberbocor.mythbound.core.ability.runtime.Fx;
+import io.github.emberbocor.mythbound.core.ability.runtime.Projectiles;
 import io.github.emberbocor.mythbound.core.ability.runtime.Summons;
 import io.github.emberbocor.mythbound.core.api.AbilityCondition;
 import io.github.emberbocor.mythbound.core.api.AbilityTriggers;
@@ -45,6 +46,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -154,7 +156,7 @@ public final class CharacterService {
 
     /** After respawn or a dimension change: the entity may be new, so passives are applied again. */
     public static void onRespawn(ServerPlayer player) {
-        get(player).abilities.clearRuntime();
+        AbilityRuntime.clearRuntime(player);
         refresh(player, get(player));
     }
 
@@ -435,7 +437,7 @@ public final class CharacterService {
             }
         }
         ServerLevel level = player.level();
-        if (!skill.effect().activate(new ActiveSkill.Context(player, level, path))) {
+        if (!skill.effect().activate(new ActiveSkill.Context(player, level, path, key))) {
             return;
         }
         if (payer != null) {
@@ -474,6 +476,19 @@ public final class CharacterService {
             } else {
                 data.cooldowns().put(key, left - ticks);
             }
+            data.resourcesDirty = true;
+        }
+    }
+
+    public static int cooldown(ServerPlayer player, PathType path, String node) {
+        return get(player).cooldowns().getOrDefault(CharacterData.cooldownKey(path, node), 0);
+    }
+
+    public static void setCooldown(ServerPlayer player, PathType path, String node, int ticks) {
+        CharacterData data = get(player);
+        String key = CharacterData.cooldownKey(path, node);
+        Integer old = ticks > 0 ? data.cooldowns().put(key, ticks) : data.cooldowns().remove(key);
+        if (old == null || old != ticks) {
             data.resourcesDirty = true;
         }
     }
@@ -622,6 +637,9 @@ public final class CharacterService {
                 data.lastCombatTick = player.level().getGameTime();
             }
             fire(player, data, new ResourceEvent(ResourceEvent.Kind.DEAL_DAMAGE, player, amount, target));
+            if (source.is(DamageTypeTags.IS_PROJECTILE) && target instanceof LivingEntity) {
+                fire(player, data, new ResourceEvent(ResourceEvent.Kind.PROJECTILE_HIT, player, Projectiles.registerHit(player), target));
+            }
             AbilityRuntime.fire(player, AbilityTriggers.ON_HIT, target, source, amount);
             Summons.ownerFought(player, target);
         }

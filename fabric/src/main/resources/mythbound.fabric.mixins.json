@@ -6,6 +6,8 @@
   "mixins": [
     "AnimalMixin",
     "BrewingStandBlockEntityMixin",
+    "FabricPlayerMixin",
+    "FarmlandBlockMixin",
     "LivingEntityMixin"
   ],
   "client": [],

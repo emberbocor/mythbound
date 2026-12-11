@@ -1,0 +1,51 @@
+{
+  "name": {
+    "translate": "mythbound.resource.focus"
+  },
+  "color": "#4FB3BF",
+  "max": 100,
+  "start": 0,
+  "gain": [
+    {
+      "on": "mythbound:projectile_hit",
+      "amount": 4,
+      "streak_bonus": 2,
+      "max_streak": 5
+    },
+    {
+      "on": "mythbound:take_damage",
+      "amount": -5
+    }
+  ],
+  "regen": [
+    {
+      "amount": 2,
+      "interval": 10,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": {
+          "type": "mythbound:all_of",
+          "conditions": [
+            {
+              "type": "mythbound:using_item",
+              "items": [
+                "minecraft:bow",
+                "minecraft:crossbow"
+              ]
+            },
+            {
+              "type": "mythbound:any_of",
+              "conditions": [
+                {
+                  "type": "mythbound:standing_still",
+                  "ticks": 10
+                },
+                "mythbound:sneaking"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

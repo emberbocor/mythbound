@@ -1,0 +1,84 @@
+{
+  "name": {
+    "translate": "mythbound.class.ranger"
+  },
+  "subtitle": {
+    "translate": "mythbound.class.ranger.subtitle"
+  },
+  "description": {
+    "translate": "mythbound.class.ranger.description"
+  },
+  "icon": "minecraft:bow",
+  "order": 1,
+  "resource": "mythbound:focus",
+  "tree": "mythbound:class/ranger",
+  "abilities": [
+    {
+      "type": "mythbound:damage_modifier",
+      "direction": "outgoing",
+      "multiplier": 1.1,
+      "condition": {
+        "type": "mythbound:damage_type",
+        "types": "#minecraft:is_projectile"
+      },
+      "name": {
+        "translate": "mythbound.class.ranger.ability.trained_eye"
+      },
+      "description": {
+        "translate": "mythbound.class.ranger.ability.trained_eye.description"
+      }
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "mythbound:damage_modifier",
+      "direction": "outgoing",
+      "multiplier": 0.8,
+      "condition": {
+        "type": "mythbound:all_of",
+        "conditions": [
+          {
+            "type": "mythbound:damage_type",
+            "types": [
+              "minecraft:player_attack"
+            ]
+          },
+          {
+            "type": "mythbound:not",
+            "condition": "mythbound:skill_damage"
+          }
+        ]
+      },
+      "name": {
+        "translate": "mythbound.class.ranger.weakness.light_blades"
+      },
+      "description": {
+        "translate": "mythbound.class.ranger.weakness.light_blades.description"
+      }
+    }
+  ],
+  "starter_kit": [
+    {
+      "id": "minecraft:bow"
+    },
+    {
+      "id": "minecraft:arrow",
+      "count": 32
+    },
+    {
+      "id": "minecraft:leather_helmet"
+    }
+  ],
+  "xp_sources": [
+    {
+      "type": "mythbound:kill",
+      "entities": "#mythbound:aggressive_mobs",
+      "damage_types": "#minecraft:is_projectile",
+      "xp": 3
+    },
+    {
+      "type": "mythbound:skill_use",
+      "xp": 3
+    }
+  ]
+}

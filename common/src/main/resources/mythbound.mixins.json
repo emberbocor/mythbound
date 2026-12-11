@@ -4,9 +4,16 @@
   "package": "io.github.emberbocor.mythbound.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "PlayerMixin"
+    "AnvilMenuMixin",
+    "CraftingMenuMixin",
+    "EnchantmentHelperMixin",
+    "LivingEntityGlideMixin",
+    "PlayerMixin",
+    "SmithingMenuMixin"
   ],
-  "client": [],
+  "client": [
+    "client.LightmapRenderStateExtractorMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

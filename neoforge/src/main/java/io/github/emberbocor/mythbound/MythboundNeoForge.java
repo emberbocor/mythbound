@@ -49,6 +49,14 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
+import io.github.emberbocor.mythbound.core.registry.MythboundBlocks;
+import io.github.emberbocor.mythbound.core.registry.MythboundEffects;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.neoforged.neoforge.event.VanillaGameEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 @Mod(Mythbound.MODID)
 public final class MythboundNeoForge {
@@ -116,9 +124,31 @@ public final class MythboundNeoForge {
             }
         });
         bus.addListener((EntityJoinLevelEvent event) -> {
-            if (!event.getLevel().isClientSide() && !MythboundEvents.keepLoadedEntity(event.getEntity())) {
+            if (!event.getLevel().isClientSide()) {
+                if (!MythboundEvents.keepLoadedEntity(event.getEntity())) {
+                    event.setCanceled(true);
+                } else {
+                    MythboundEvents.entityJoined(event.getEntity());
+                }
+            }
+        });
+        bus.addListener((LivingEvent.LivingVisibilityEvent event) ->
+                event.modifyVisibility(MythboundEvents.visibility(event.getEntity(), event.getLookingEntity(), 1.0)));
+        bus.addListener((VanillaGameEvent event) -> {
+            if (event.getVanillaEvent().is(GameEvent.STEP.key()) && !MythboundEvents.allowStepVibration(event.getCause())) {
                 event.setCanceled(true);
             }
+        });
+        bus.addListener((BlockEvent.FarmlandTrampleEvent event) -> {
+            if (!MythboundEvents.allowTrample(event.getEntity())) {
+                event.setCanceled(true);
+            }
+        });
+        bus.addListener((CriticalHitEvent event) -> {
+            AbilityRuntime.Critical critical = MythboundEvents.critical(event.getEntity(), event.getTarget(), event.isCriticalHit(),
+                    event.isCriticalHit() ? event.getDamageMultiplier() : 1.5F);
+            event.setCriticalHit(critical.critical());
+            event.setDamageMultiplier(critical.multiplier());
         });
         bus.addListener((PlayerInteractEvent.RightClickBlock event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
@@ -151,6 +181,8 @@ public final class MythboundNeoForge {
     }
 
     private static void register(RegisterEvent event) {
+        event.register(Registries.MOB_EFFECT, helper -> MythboundEffects.register(helper::register));
+        event.register(Registries.BLOCK, helper -> MythboundBlocks.register(helper::register));
         event.register(Registries.ITEM, helper -> MythboundItems.register(helper::register));
     }
 

@@ -81,6 +81,10 @@ public final class Reveals {
             }
             boolean ended = reveal.level().getGameTime() >= reveal.until();
             for (Entity entity : reveal.entities()) {
+                if (ended && REVEALS.stream().anyMatch(other -> other != reveal && other.player().equals(reveal.player())
+                        && other.until() > reveal.level().getGameTime() && other.entities().contains(entity))) {
+                    continue;
+                }
                 if (entity.isAlive() && entity.level() == reveal.level()) {
                     byte flags = flags(entity);
                     player.connection.send(new ClientboundSetEntityDataPacket(entity.getId(),

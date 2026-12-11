@@ -39,6 +39,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTabs;
+import io.github.emberbocor.mythbound.core.registry.MythboundBlocks;
+import io.github.emberbocor.mythbound.core.registry.MythboundEffects;
 
 public final class MythboundFabric implements ModInitializer {
     public static final AttachmentType<CharacterData> CHARACTER = AttachmentRegistry.create(Mythbound.id("character"),
@@ -49,6 +51,8 @@ public final class MythboundFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         MythboundCore.init();
+        MythboundEffects.register((id, effect) -> Registry.register(BuiltInRegistries.MOB_EFFECT, id, effect));
+        MythboundBlocks.register((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
         MythboundItems.register((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(output -> MythboundItems.ALL.forEach(id -> output.accept(BuiltInRegistries.ITEM.getValue(id))));
@@ -78,6 +82,8 @@ public final class MythboundFabric implements ModInitializer {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (!MythboundEvents.keepLoadedEntity(entity)) {
                 entity.discard();
+            } else {
+                MythboundEvents.entityJoined(entity);
             }
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

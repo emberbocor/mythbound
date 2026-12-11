@@ -1,0 +1,25 @@
+{
+  "name": {
+    "translate": "mythbound.resource.grit"
+  },
+  "color": "#B08850",
+  "max": 100,
+  "start": 50,
+  "regen": [
+    {
+      "amount": 1,
+      "interval": 40
+    },
+    {
+      "amount": 1,
+      "interval": 20,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": {
+          "type": "mythbound:not",
+          "condition": "mythbound:sky_visible"
+        }
+      }
+    }
+  ]
+}

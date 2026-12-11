@@ -1,0 +1,35 @@
+{
+  "name": {
+    "translate": "mythbound.resource.instinct"
+  },
+  "color": "#D9822B",
+  "max": 100,
+  "start": 0,
+  "gain": [
+    {
+      "on": "mythbound:deal_damage",
+      "amount": 3
+    }
+  ],
+  "regen": [
+    {
+      "amount": 1,
+      "interval": 10,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": "mythbound:sprinting"
+      }
+    },
+    {
+      "amount": -1,
+      "interval": 20,
+      "when": {
+        "type": "mythbound:condition",
+        "condition": {
+          "type": "mythbound:standing_still",
+          "ticks": 40
+        }
+      }
+    }
+  ]
+}
