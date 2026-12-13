@@ -955,7 +955,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.lich"
-        }
+        },
+        "accent_color": "#B54BB4"
       },
       "position": [
         -3,
@@ -1552,7 +1553,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.death_knight"
-        }
+        },
+        "accent_color": "#C83A3A"
       },
       "position": [
         3,

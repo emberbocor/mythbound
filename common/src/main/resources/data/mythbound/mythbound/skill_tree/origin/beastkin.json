@@ -976,7 +976,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.sabrefang"
-        }
+        },
+        "accent_color": "#F08A2C"
       },
       "position": [
         -3,
@@ -1528,7 +1529,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.skyborn"
-        }
+        },
+        "accent_color": "#8CCBF4"
       },
       "position": [
         3,

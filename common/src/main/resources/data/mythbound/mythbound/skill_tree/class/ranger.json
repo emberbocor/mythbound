@@ -922,7 +922,8 @@
         "name": {
           "translate": "mythbound.specialization.sharpshooter"
         },
-        "display": "label"
+        "display": "label",
+        "accent_color": "#D9A33A"
       },
       "position": [
         -3,
@@ -1462,7 +1463,8 @@
         "name": {
           "translate": "mythbound.specialization.storm_archer"
         },
-        "display": "label"
+        "display": "label",
+        "accent_color": "#8F5EE8"
       },
       "position": [
         3,

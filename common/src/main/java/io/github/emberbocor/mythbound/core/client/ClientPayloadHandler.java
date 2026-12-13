@@ -3,9 +3,21 @@ package io.github.emberbocor.mythbound.core.client;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterScreen;
 import io.github.emberbocor.mythbound.core.client.screen.CreationScreen;
+import io.github.emberbocor.mythbound.core.client.screen.EvolutionScreen;
+import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
+import io.github.emberbocor.mythbound.core.character.CharacterLogic;
+import io.github.emberbocor.mythbound.core.config.ClientConfig;
+import io.github.emberbocor.mythbound.core.data.Evolution;
+import io.github.emberbocor.mythbound.core.data.PathDefinition;
+import io.github.emberbocor.mythbound.core.data.SkillNode;
+import io.github.emberbocor.mythbound.core.data.SkillTree;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import io.github.emberbocor.mythbound.core.client.screen.RespecScreen;
 import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
+import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import net.minecraft.client.Minecraft;
@@ -24,6 +36,7 @@ public final class ClientPayloadHandler {
 
     public static void handle(CharacterPayload payload) {
         ClientState.setCharacter(payload);
+        EvolutionScreen.characterUpdated();
         if (Minecraft.getInstance().screen instanceof CharacterScreen screen) {
             screen.refresh();
         } else if (Minecraft.getInstance().screen instanceof CreationScreen screen) {
@@ -47,6 +60,28 @@ public final class ClientPayloadHandler {
             case CHANGE_CLASS -> minecraft.setScreen(new CreationScreen(CreationScreen.Mode.CLASS, false));
             case RESPEC -> minecraft.setScreen(new RespecScreen());
         }
+    }
+
+    /** The player evolved or specialized: shows the new branch on an open character screen and plays the animation. */
+    public static void handle(EvolutionPayload payload) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof CharacterScreen screen) {
+            screen.showEvolution(payload.path(), payload.node());
+        }
+        SkillTree tree = ClientState.tree(payload.path());
+        PathDefinition definition = ClientState.definition(payload.path());
+        SkillNode node = tree == null ? null : tree.node(payload.node());
+        if (!ClientConfig.evolutionAnimation() || definition == null || node == null || node.evolution().isEmpty()) {
+            return;
+        }
+        Evolution evolution = node.evolution().get();
+        String path = payload.path().getSerializedName();
+        Identifier id = ClientState.character().path(payload.path()).id().orElse(Identifier.withDefaultNamespace("none"));
+        String introKey = "mythbound.evolution_intro." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+        Component intro = Component.translatable(I18n.exists(introKey) ? introKey : "mythbound.evolution_intro." + path);
+        EvolutionOverlay.play(node.icon(), CharacterLogic.accentColor(evolution, definition, ClientState.definitions().resources()::get),
+                payload.path() == PathType.ORIGIN, intro, Component.translatable("mythbound.evolution_title." + path, evolution.name()),
+                Component.translatable("mythbound.evolution_subtitle", definition.name(), evolution.name()));
     }
 
     static boolean hasPaths() {

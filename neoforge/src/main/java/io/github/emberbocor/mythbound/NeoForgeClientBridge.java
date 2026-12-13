@@ -3,6 +3,7 @@ package io.github.emberbocor.mythbound;
 import io.github.emberbocor.mythbound.core.client.ClientPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
+import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 
@@ -24,6 +25,10 @@ final class NeoForgeClientBridge {
     }
 
     static void handle(OpenScreenPayload payload) {
+        ClientPayloadHandler.handle(payload);
+    }
+
+    static void handle(EvolutionPayload payload) {
         ClientPayloadHandler.handle(payload);
     }
 }

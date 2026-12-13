@@ -238,6 +238,11 @@ public final class MythDraw {
      * missing sprite shows a barrier.
      */
     public static void icon(GuiGraphicsExtractor graphics, Icon icon, int x, int y, int size) {
+        icon(graphics, icon, x, y, size, 0xFFFFFFFF);
+    }
+
+    /** {@link #icon(GuiGraphicsExtractor, Icon, int, int, int)} tinted with {@code color} (sprites only, for fading). */
+    public static void icon(GuiGraphicsExtractor graphics, Icon icon, int x, int y, int size, int color) {
         if (icon.sprite()) {
             Matrix3x2fStack pose = graphics.pose();
             int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
@@ -251,7 +256,7 @@ public final class MythDraw {
                 pose.pushMatrix();
                 pose.identity();
                 pose.scale(1F / guiScale);
-                sprite(graphics, variant.sprite(icon.id()), screenX, screenY, variant.shown(), variant.shown());
+                sprite(graphics, variant.sprite(icon.id()), screenX, screenY, variant.shown(), variant.shown(), color);
                 pose.popMatrix();
                 return;
             }

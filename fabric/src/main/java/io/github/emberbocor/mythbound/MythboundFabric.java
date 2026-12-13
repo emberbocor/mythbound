@@ -10,6 +10,7 @@ import io.github.emberbocor.mythbound.core.network.ChangeChoicePayload;
 import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
+import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
@@ -108,6 +109,7 @@ public final class MythboundFabric implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(UnlockNodePayload.TYPE, UnlockNodePayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.STREAM_CODEC.cast());

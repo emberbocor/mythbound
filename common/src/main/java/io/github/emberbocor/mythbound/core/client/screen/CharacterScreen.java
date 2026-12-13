@@ -12,6 +12,7 @@ import io.github.emberbocor.mythbound.core.character.PathProgress;
 import io.github.emberbocor.mythbound.core.client.ClientState;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.render.EntityPreview;
+import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
 import io.github.emberbocor.mythbound.core.data.Icon;
@@ -24,7 +25,6 @@ import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
 import io.github.emberbocor.mythbound.core.platform.ClientServices;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -39,7 +39,7 @@ import net.minecraft.util.FormattedCharSequence;
  * The character screen: a window in the middle of the screen with an Overview tab (origin and class, a rotating model, lore,
  * passives and skill slots, changed through a pop-up) and a skill tree tab for the origin and for the class.
  */
-public final class CharacterScreen extends Screen {
+public final class CharacterScreen extends Screen implements EvolutionOverlay.Host {
     static final int PAD = 7;
     static final int MAX_WIDTH = 480;
     static final int MAX_HEIGHT = 300;
@@ -67,6 +67,13 @@ public final class CharacterScreen extends Screen {
     }
 
     public void refresh() {
+        rebuildWidgets();
+    }
+
+    /** Shows the tree of a path with a node (the new evolution or specialization) selected. */
+    public void showEvolution(PathType path, String key) {
+        tab = path == PathType.ORIGIN ? Tab.ORIGIN : Tab.CLASS;
+        (path == PathType.ORIGIN ? originTree : classTree).select(key);
         rebuildWidgets();
     }
 
@@ -356,13 +363,7 @@ public final class CharacterScreen extends Screen {
             ClientServices.PLATFORM.sendToServer(new UnlockNodePayload(path, key));
             return;
         }
-        minecraft.setScreen(new ConfirmScreen(confirmed -> {
-            if (confirmed) {
-                ClientServices.PLATFORM.sendToServer(new UnlockNodePayload(path, key));
-            }
-            minecraft.setScreen(this);
-        }, Component.translatable("mythbound.screen.confirm_exclusive.title", node.name()),
-                Component.translatable("mythbound.screen.confirm_exclusive.message")));
+        minecraft.setScreen(new EvolutionScreen(this, path, key));
     }
 
     // Rendering
@@ -403,6 +404,9 @@ public final class CharacterScreen extends Screen {
         }
         if (tooltip != null) {
             MythDraw.tooltip(graphics, tooltip, mouseX, mouseY);
+        }
+        if (minecraft.screen == this) {
+            EvolutionOverlay.draw(graphics);
         }
     }
 

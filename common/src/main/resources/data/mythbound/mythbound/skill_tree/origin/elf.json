@@ -938,7 +938,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.grovekeeper"
-        }
+        },
+        "accent_color": "#6CC24A"
       },
       "position": [
         -3,
@@ -1454,7 +1455,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.starseer"
-        }
+        },
+        "accent_color": "#A58BE6"
       },
       "position": [
         3,

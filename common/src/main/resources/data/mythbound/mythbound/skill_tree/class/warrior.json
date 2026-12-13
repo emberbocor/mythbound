@@ -964,7 +964,8 @@
         "name": {
           "translate": "mythbound.specialization.guardian"
         },
-        "display": "label"
+        "display": "label",
+        "accent_color": "#3A62D9"
       },
       "position": [
         -3,
@@ -1515,7 +1516,8 @@
         "name": {
           "translate": "mythbound.specialization.berserker"
         },
-        "display": "label"
+        "display": "label",
+        "accent_color": "#D0503C"
       },
       "position": [
         3,

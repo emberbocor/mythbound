@@ -982,7 +982,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.infernal"
-        }
+        },
+        "accent_color": "#E8452E"
       },
       "position": [
         -3,
@@ -1740,7 +1741,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.voidscale"
-        }
+        },
+        "accent_color": "#A64BE0"
       },
       "position": [
         3,

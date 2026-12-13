@@ -931,7 +931,8 @@
         "name": {
           "translate": "mythbound.specialization.elementalist"
         },
-        "display": "label"
+        "display": "label",
+        "accent_color": "#F0B43C"
       },
       "position": [
         -3,
@@ -1548,7 +1549,8 @@
         "name": {
           "translate": "mythbound.specialization.spellblade"
         },
-        "display": "label"
+        "display": "label",
+        "accent_color": "#A070E0"
       },
       "position": [
         3,

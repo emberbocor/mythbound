@@ -944,7 +944,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.runesmith"
-        }
+        },
+        "accent_color": "#E0582E"
       },
       "position": [
         -3,
@@ -1520,7 +1521,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.geomancer"
-        }
+        },
+        "accent_color": "#C9BFAE"
       },
       "position": [
         3,

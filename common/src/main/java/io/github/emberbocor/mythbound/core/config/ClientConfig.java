@@ -14,7 +14,8 @@ import io.github.emberbocor.mythbound.core.platform.Services;
 import net.minecraft.util.GsonHelper;
 
 /**
- * {@code config/mythbound-client.json}: HUD placement. Read when the client starts. Files without {@code configVersion}
+ * {@code config/mythbound-client.json}: HUD placement, the evolution animation and how long the evolution confirmation
+ * is held. Read when the client starts; a file missing a key is written again with its default. Files without {@code configVersion}
  * come from before the HUD moved to the screen corner: their {@code hotbar_right} (the old default) becomes
  * {@code bottom_right} once, and the file is written again with the version.
  */
@@ -35,6 +36,8 @@ public final class ClientConfig {
     private static boolean inventoryButton = true;
     private static int inventoryButtonOffsetX;
     private static int inventoryButtonOffsetY;
+    private static boolean evolutionAnimation = true;
+    private static int confirmHoldTicks = 30;
 
     private ClientConfig() {
     }
@@ -56,11 +59,15 @@ public final class ClientConfig {
             inventoryButton = bool(json, "inventoryButton", true, file);
             inventoryButtonOffsetX = integer(json, "inventoryButtonOffsetX", file);
             inventoryButtonOffsetY = integer(json, "inventoryButtonOffsetY", file);
+            evolutionAnimation = bool(json, "evolutionAnimation", true, file);
+            confirmHoldTicks = json.has("confirmHoldTicks") ? Math.clamp(integer(json, "confirmHoldTicks", file), 1, 200) : 30;
             if (!json.has("configVersion")) {
                 if (hudAnchor == Anchor.HOTBAR_RIGHT) {
                     hudAnchor = Anchor.BOTTOM_RIGHT;
                     Mythbound.LOGGER.info("{}: hudAnchor hotbar_right was the old default, changed to bottom_right", file);
                 }
+                write(file);
+            } else if (!json.has("evolutionAnimation") || !json.has("confirmHoldTicks")) {
                 write(file);
             }
         } catch (IOException | RuntimeException e) {
@@ -80,10 +87,12 @@ public final class ClientConfig {
                   "showResourceNumbers": %s,
                   "inventoryButton": %s,
                   "inventoryButtonOffsetX": %d,
-                  "inventoryButtonOffsetY": %d
+                  "inventoryButtonOffsetY": %d,
+                  "evolutionAnimation": %s,
+                  "confirmHoldTicks": %d
                 }
                 """, VERSION, hudEnabled, hudAnchor.name().toLowerCase(Locale.ROOT), hudOffsetX, hudOffsetY, showKeyLabels, showResourceNumbers,
-                inventoryButton, inventoryButtonOffsetX, inventoryButtonOffsetY);
+                inventoryButton, inventoryButtonOffsetX, inventoryButtonOffsetY, evolutionAnimation, confirmHoldTicks);
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, json, StandardCharsets.UTF_8);
@@ -160,5 +169,15 @@ public final class ClientConfig {
 
     public static boolean showResourceNumbers() {
         return showResourceNumbers;
+    }
+
+    /** Play the evolution animation on screen (the world effect and sound are not affected). */
+    public static boolean evolutionAnimation() {
+        return evolutionAnimation;
+    }
+
+    /** Ticks the evolve button (or Enter) must be held in the evolution dialog (1-200, default 30 = 1.5 s). */
+    public static int confirmHoldTicks() {
+        return confirmHoldTicks;
     }
 }

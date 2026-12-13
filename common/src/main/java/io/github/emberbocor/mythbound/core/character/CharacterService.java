@@ -75,7 +75,7 @@ public final class CharacterService {
         return Services.PLATFORM.character(player);
     }
 
-    private static DefinitionSet defs() {
+    static DefinitionSet defs() {
         return Definitions.server();
     }
 
@@ -170,6 +170,7 @@ public final class CharacterService {
     public static void onLeave(ServerPlayer player) {
         Summons.removeAll(player);
         SpectralWeapons.removeAll(player);
+        EvolutionEffects.remove(player);
     }
 
     public static void onDefinitionsReloaded(ServerPlayer player) {
@@ -300,9 +301,12 @@ public final class CharacterService {
         if (progress.level() != before) {
             player.sendSystemMessage(Component.translatable("mythbound.message.level_up." + path.getSerializedName(),
                     CharacterLogic.displayName(definition(data, path), tree(data, path), progress), progress.level()));
-            checkAuto(player, data, path);
+            List<String> evolved = checkAuto(player, data, path);
             updateResource(data, path);
             applyPassives(player, data);
+            sync(player);
+            celebrate(player, data, path, evolved);
+            return;
         }
         sync(player);
     }
@@ -322,17 +326,20 @@ public final class CharacterService {
         SkillTree tree = tree(data, path);
         PathProgress progress = data.path(path);
         if (!data.created() || CharacterLogic.unlockState(tree, progress, key, points(data, path)) != CharacterLogic.UnlockState.AVAILABLE) {
+            sync(player);
             return;
         }
         unlock(player, data, path, key);
         refresh(player, data);
+        celebrate(player, data, path, List.of(key));
     }
 
-    /** Admin: unlocks without checks, or locks a node. */
-    public static void forceNode(ServerPlayer player, PathType path, String key, boolean unlocked) {
+    /** Admin: unlocks without checks (with the evolution animation and effects unless {@code silent}), or locks a node. */
+    public static void forceNode(ServerPlayer player, PathType path, String key, boolean unlocked, boolean silent) {
         CharacterData data = get(player);
+        boolean added = false;
         if (unlocked) {
-            unlock(player, data, path, key);
+            added = unlock(player, data, path, key);
         } else {
             data.path(path).nodes().remove(key);
             PathProgress progress = data.path(path);
@@ -343,15 +350,29 @@ public final class CharacterService {
             }
         }
         refresh(player, data);
+        if (added && !silent) {
+            celebrate(player, data, path, List.of(key));
+        }
     }
 
-    private static void unlock(ServerPlayer player, CharacterData data, PathType path, String key) {
+    private static void celebrate(ServerPlayer player, CharacterData data, PathType path, List<String> keys) {
+        SkillTree tree = tree(data, path);
+        PathDefinition definition = definition(data, path);
+        if (tree != null && definition != null) {
+            for (String key : keys) {
+                EvolutionEffects.celebrate(player, path, key, tree, definition);
+            }
+        }
+    }
+
+    /** Adds a node; true when it was not unlocked before. */
+    private static boolean unlock(ServerPlayer player, CharacterData data, PathType path, String key) {
         PathProgress progress = data.path(path);
         SkillTree tree = tree(data, path);
-        progress.nodes().add(key);
+        boolean added = progress.nodes().add(key);
         SkillNode node = tree == null ? null : tree.node(key);
         if (node == null) {
-            return;
+            return added;
         }
         node.evolution().ifPresent(evolution -> player.sendSystemMessage(Component.translatable("mythbound.message.evolved", evolution.name())));
         if (node.skill().isPresent()) {
@@ -366,13 +387,15 @@ public final class CharacterService {
                 }
             }
         }
+        return added;
     }
 
-    /** Unlocks {@code auto} nodes (staged evolution) whose requirements are met. */
-    private static void checkAuto(ServerPlayer player, CharacterData data, PathType path) {
+    /** Unlocks {@code auto} nodes (staged evolution) whose requirements are met; returns the unlocked keys. */
+    private static List<String> checkAuto(ServerPlayer player, CharacterData data, PathType path) {
         SkillTree tree = tree(data, path);
+        List<String> unlocked = new ArrayList<>();
         if (tree == null) {
-            return;
+            return unlocked;
         }
         boolean changed = true;
         while (changed) {
@@ -381,10 +404,12 @@ public final class CharacterService {
                 if (entry.getValue().auto() && CharacterLogic.unlockState(tree, data.path(path), entry.getKey(), points(data, path))
                         == CharacterLogic.UnlockState.AVAILABLE) {
                     unlock(player, data, path, entry.getKey());
+                    unlocked.add(entry.getKey());
                     changed = true;
                 }
             }
         }
+        return unlocked;
     }
 
     public static void setSlot(ServerPlayer player, PathType path, int slot, String key) {
@@ -589,6 +614,7 @@ public final class CharacterService {
         if (!data.created()) {
             return;
         }
+        EvolutionEffects.tick(player);
         long time = player.level().getGameTime();
         Iterator<Map.Entry<String, Integer>> cooldowns = data.cooldowns().entrySet().iterator();
         while (cooldowns.hasNext()) {

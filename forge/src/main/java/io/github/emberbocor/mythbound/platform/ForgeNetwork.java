@@ -6,6 +6,7 @@ import io.github.emberbocor.mythbound.core.network.ChangeChoicePayload;
 import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
+import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
@@ -36,6 +37,7 @@ public final class ForgeNetwork {
                 .addMain(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
+                .addMain(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .serverbound()
                 .addMain(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC.cast(), (payload, context) -> {
                     ServerPlayer player = context.getSender();

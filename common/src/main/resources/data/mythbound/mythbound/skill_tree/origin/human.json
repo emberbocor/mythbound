@@ -929,7 +929,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.champion"
-        }
+        },
+        "accent_color": "#3C66E0"
       },
       "position": [
         -3,
@@ -1470,7 +1471,8 @@
       "evolution": {
         "name": {
           "translate": "mythbound.evolution.pathfinder"
-        }
+        },
+        "accent_color": "#6FAE52"
       },
       "position": [
         3,

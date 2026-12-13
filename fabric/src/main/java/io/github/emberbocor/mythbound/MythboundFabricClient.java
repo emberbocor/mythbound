@@ -2,11 +2,13 @@ package io.github.emberbocor.mythbound;
 
 import io.github.emberbocor.mythbound.core.client.ClientPayloadHandler;
 import io.github.emberbocor.mythbound.core.client.Hud;
+import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterButton;
 import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
+import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -25,11 +27,13 @@ public final class MythboundFabricClient implements ClientModInitializer {
         MythboundClient.init();
         KeyBindings.create(KeyMapping.Category.register(KeyBindings.CATEGORY)).forEach(KeyMappingHelper::registerKeyMapping);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Mythbound.id("hud"), Hud::render);
+        HudElementRegistry.attachElementAfter(Mythbound.id("hud"), Mythbound.id("evolution"), EvolutionOverlay::render);
         ClientTickEvents.END_CLIENT_TICK.register(client -> MythboundClient.tick());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> CharacterButton.attach(screen, Screens.getWidgets(screen)::add));
         ClientPlayNetworking.registerGlobalReceiver(DefinitionsPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(CharacterPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(ResourcesPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(OpenScreenPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
+        ClientPlayNetworking.registerGlobalReceiver(EvolutionPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
     }
 }

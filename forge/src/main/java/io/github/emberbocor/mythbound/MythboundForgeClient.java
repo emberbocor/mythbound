@@ -1,6 +1,7 @@
 package io.github.emberbocor.mythbound;
 
 import io.github.emberbocor.mythbound.core.client.Hud;
+import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterButton;
@@ -19,7 +20,8 @@ final class MythboundForgeClient {
         MythboundClient.init();
         RegisterKeyMappingsEvent.BUS.addListener(event -> KeyBindings.create(KeyMapping.Category.register(KeyBindings.CATEGORY)).forEach(event::register));
         AddGuiOverlayLayersEvent.BUS.addListener(event -> event.getLayeredDraw()
-                .addAbove(ForgeLayeredDraw.PRE_SLEEP_STACK, Mythbound.id("hud"), ForgeLayeredDraw.HOTBAR_AND_DECOS, Hud::render));
+                .addAbove(ForgeLayeredDraw.PRE_SLEEP_STACK, Mythbound.id("hud"), ForgeLayeredDraw.HOTBAR_AND_DECOS, Hud::render)
+                .addAbove(ForgeLayeredDraw.PRE_SLEEP_STACK, Mythbound.id("evolution"), Mythbound.id("hud"), EvolutionOverlay::render));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> MythboundClient.tick());
         ScreenEvent.Init.Post.BUS.addListener(event -> CharacterButton.attach(event.getScreen(), event::addListener));
     }

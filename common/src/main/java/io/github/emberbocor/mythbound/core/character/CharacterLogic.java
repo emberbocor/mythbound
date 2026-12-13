@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.data.Evolution;
 import io.github.emberbocor.mythbound.core.data.PathDefinition;
+import io.github.emberbocor.mythbound.core.data.ResourceDefinition;
 import io.github.emberbocor.mythbound.core.data.SkillNode;
 import io.github.emberbocor.mythbound.core.data.SkillTree;
 import net.minecraft.network.chat.Component;
@@ -164,5 +165,60 @@ public final class CharacterLogic {
                     .forEach(node -> byLevel.computeIfAbsent(node.level(), level -> new ArrayList<>()).add(node));
         }
         return byLevel;
+    }
+
+    /** The key of the evolution node a node belongs to (itself for an evolution node), found through its requirements. */
+    public static Optional<String> branch(@Nullable SkillTree tree, String key) {
+        return branch(tree, key, new HashSet<>());
+    }
+
+    private static Optional<String> branch(@Nullable SkillTree tree, String key, Set<String> seen) {
+        SkillNode node = tree == null ? null : tree.node(key);
+        if (node == null || !seen.add(key)) {
+            return Optional.empty();
+        }
+        if (node.evolution().isPresent()) {
+            return Optional.of(key);
+        }
+        for (String required : node.requires()) {
+            Optional<String> found = branch(tree, required, seen);
+            if (found.isPresent()) {
+                return found;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The nodes of an exclusive group, the node itself included, from left to right as they stand in the tree. */
+    public static List<String> exclusiveChoices(SkillTree tree, String key) {
+        SkillNode node = tree.node(key);
+        if (node == null || node.exclusiveGroup().isEmpty()) {
+            return List.of(key);
+        }
+        return tree.nodes().entrySet().stream().filter(entry -> entry.getValue().exclusiveGroup().equals(node.exclusiveGroup()))
+                .sorted(java.util.Comparator.comparingDouble((Map.Entry<String, SkillNode> entry) -> entry.getValue().column())
+                        .thenComparingDouble(entry -> entry.getValue().row()).thenComparing(Map.Entry::getKey))
+                .map(Map.Entry::getKey).toList();
+    }
+
+    /** The large nodes that open along an evolution node's branch, by level. */
+    public static List<SkillNode> branchNodes(SkillTree tree, String evolutionKey) {
+        return tree.nodes().entrySet().stream()
+                .filter(entry -> !entry.getKey().equals(evolutionKey) && entry.getValue().size() == SkillNode.Size.LARGE
+                        && branch(tree, entry.getKey()).filter(evolutionKey::equals).isPresent())
+                .map(Map.Entry::getValue)
+                .sorted(java.util.Comparator.comparingInt(SkillNode::level).thenComparingDouble(SkillNode::row))
+                .toList();
+    }
+
+    /** The branch colour: its {@code accent_color}, else the colour of the resource bar it uses, else gold. */
+    public static int accentColor(Evolution evolution, @Nullable PathDefinition definition,
+                                  java.util.function.Function<Identifier, ResourceDefinition> resources) {
+        if (evolution.accentColor().isPresent()) {
+            return 0xFF000000 | evolution.accentColor().get();
+        }
+        Optional<Identifier> resource = evolution.resource().or(() -> definition == null ? Optional.empty() : definition.resource());
+        ResourceDefinition bar = resource.map(resources).orElse(null);
+        return bar == null ? 0xFFE8B84A : 0xFF000000 | bar.color();
     }
 }

@@ -970,7 +970,8 @@
         "name": {
           "translate": "mythbound.specialization.assassin"
         },
-        "display": "label"
+        "display": "label",
+        "accent_color": "#C8344A"
       },
       "position": [
         -3,
@@ -1557,7 +1558,8 @@
         "name": {
           "translate": "mythbound.specialization.trickster"
         },
-        "display": "label"
+        "display": "label",
+        "accent_color": "#B24FDB"
       },
       "position": [
         3,

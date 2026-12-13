@@ -66,9 +66,11 @@ public final class MythboundCommand {
                     .then(Commands.literal("node").then(Commands.argument("node", StringArgumentType.word())
                             .suggests((context, builder) -> suggestNodes(context, builder, path))
                             .then(Commands.literal("unlock").executes(context -> each(context, name + ".node",
-                                    player -> CharacterService.forceNode(player, path, StringArgumentType.getString(context, "node"), true))))
+                                    player -> CharacterService.forceNode(player, path, StringArgumentType.getString(context, "node"), true, false)))
+                                    .then(Commands.literal("silent").executes(context -> each(context, name + ".node",
+                                            player -> CharacterService.forceNode(player, path, StringArgumentType.getString(context, "node"), true, true)))))
                             .then(Commands.literal("lock").executes(context -> each(context, name + ".node",
-                                    player -> CharacterService.forceNode(player, path, StringArgumentType.getString(context, "node"), false))))))));
+                                    player -> CharacterService.forceNode(player, path, StringArgumentType.getString(context, "node"), false, true))))))));
         }
         dispatcher.register(root);
     }

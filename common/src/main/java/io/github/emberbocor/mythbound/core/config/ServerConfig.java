@@ -77,6 +77,10 @@ public final class ServerConfig {
             changeClassItem = true
             respecItem = true
 
+            [messages]
+            # Tell the other players in chat when a player evolves (origin) or specializes (class).
+            announceEvolution = true
+
             [creation]
             # Give the origin and class starter kits after the character creation screen.
             starterKits = true
@@ -145,6 +149,7 @@ public final class ServerConfig {
         public final boolean starterKits;
         public final boolean starterKitOnChange;
         public final boolean invulnerableUntilCreated;
+        public final boolean announceEvolution;
 
         Values(@Nullable Reader r) {
             r = r == null ? new Reader(null, null) : r;
@@ -173,6 +178,7 @@ public final class ServerConfig {
             starterKits = r.bool("creation.starterKits", true);
             starterKitOnChange = r.bool("creation.starterKitOnChange", false);
             invulnerableUntilCreated = r.bool("creation.invulnerableUntilCreated", true);
+            announceEvolution = r.bool("messages.announceEvolution", true);
         }
 
         public int maxLevel(PathType path) {

@@ -1,6 +1,7 @@
 package io.github.emberbocor.mythbound;
 
 import io.github.emberbocor.mythbound.core.client.Hud;
+import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterButton;
@@ -24,7 +25,10 @@ public final class MythboundNeoForgeClient {
             event.registerCategory(category);
             KeyBindings.create(category).forEach(event::register);
         });
-        modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.HOTBAR, Mythbound.id("hud"), Hud::render));
+        modEventBus.addListener((RegisterGuiLayersEvent event) -> {
+            event.registerAbove(VanillaGuiLayers.HOTBAR, Mythbound.id("hud"), Hud::render);
+            event.registerAbove(Mythbound.id("hud"), Mythbound.id("evolution"), EvolutionOverlay::render);
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> MythboundClient.tick());
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post event) -> CharacterButton.attach(event.getScreen(), event::addListener));
     }
