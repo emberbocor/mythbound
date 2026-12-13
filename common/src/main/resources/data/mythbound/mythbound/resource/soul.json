@@ -2,6 +2,9 @@
   "name": {
     "translate": "mythbound.resource.soul"
   },
+  "description": {
+    "translate": "mythbound.resource.soul.description"
+  },
   "color": "#5FD3E6",
   "max": 100,
   "start": 20,

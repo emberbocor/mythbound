@@ -10,11 +10,15 @@ import io.github.emberbocor.mythbound.core.data.Icon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -41,6 +45,7 @@ public final class MythDraw {
     public static final Identifier NODE_SKILL_UNLOCKED = Identifier.withDefaultNamespace("advancements/goal_frame_obtained");
     public static final Identifier NODE_EVOLUTION = Identifier.withDefaultNamespace("advancements/challenge_frame_unobtained");
     public static final Identifier NODE_EVOLUTION_UNLOCKED = Identifier.withDefaultNamespace("advancements/challenge_frame_obtained");
+    public static final Identifier RESOURCE_ICON = Mythbound.id("resource_icon");
     private static final Identifier BAR_BACKGROUND = Mythbound.id("resource_bar_background");
     private static final Identifier BAR_PROGRESS = Mythbound.id("resource_bar_progress");
     private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
@@ -187,6 +192,20 @@ public final class MythDraw {
         graphics.text(font(), text, x, y, color, shadow);
     }
 
+    /** {@code text} cut to {@code width} with an ellipsis when it is wider. */
+    public static FormattedCharSequence ellipsize(Component text, int width) {
+        if (width(text) <= width) {
+            return text.getVisualOrderText();
+        }
+        Component ellipsis = Component.literal("…");
+        FormattedText cut = font().substrByWidth(text, Math.max(0, width - width(ellipsis)));
+        return Language.getInstance().getVisualOrder(FormattedText.composite(cut, ellipsis));
+    }
+
+    public static int width(FormattedCharSequence text) {
+        return font().width(text);
+    }
+
     public static List<FormattedCharSequence> wrap(Component text, int width) {
         return font().split(text, width);
     }
@@ -242,6 +261,23 @@ public final class MythDraw {
             item(graphics, stack, x, y);
         } else {
             item(graphics, stack, x, y, size / 16F);
+        }
+    }
+
+    /** The face of a skin (head and hat layer) filling {@code size} GUI pixels. */
+    public static void face(GuiGraphicsExtractor graphics, PlayerSkin skin, int x, int y, int size) {
+        PlayerFaceExtractor.extractRenderState(graphics, skin, x, y, size);
+    }
+
+    /** A dashed outline, as an empty place. */
+    public static void dashed(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        for (int i = 0; i < width; i += 4) {
+            fill(graphics, x + i, y, x + Math.min(width, i + 2), y + 1, color);
+            fill(graphics, x + i, y + height - 1, x + Math.min(width, i + 2), y + height, color);
+        }
+        for (int i = 0; i < height; i += 4) {
+            fill(graphics, x, y + i, x + 1, y + Math.min(height, i + 2), color);
+            fill(graphics, x + width - 1, y + i, x + width, y + Math.min(height, i + 2), color);
         }
     }
 

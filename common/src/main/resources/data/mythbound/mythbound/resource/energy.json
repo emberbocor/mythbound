@@ -2,6 +2,9 @@
   "name": {
     "translate": "mythbound.resource.energy"
   },
+  "description": {
+    "translate": "mythbound.resource.energy.description"
+  },
   "color": "#E8D44D",
   "max": 100,
   "start": 100,

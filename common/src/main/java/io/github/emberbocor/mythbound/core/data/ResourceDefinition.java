@@ -16,14 +16,15 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.util.ExtraCodecs;
 
 /**
- * A resource bar. {@code gain} triggers react to events; {@code regen} rules add {@code amount} (negative drains)
+ * A resource bar. {@code description} says how it fills and drains (shown on the character screen). {@code gain} triggers react to events; {@code regen} rules add {@code amount} (negative drains)
  * every {@code interval} ticks while their condition holds. The player counts as in combat for
  * {@code combat_timeout} ticks after dealing or taking damage.
  */
-public record ResourceDefinition(Component name, int color, float max, float start, int combatTimeout,
+public record ResourceDefinition(Component name, Component description, int color, float max, float start, int combatTimeout,
                                  List<ResourceTrigger> gain, List<Regen> regen) {
     public static final Codec<ResourceDefinition> CODEC = RecordCodecBuilder.<ResourceDefinition>create(instance -> instance.group(
             ComponentSerialization.CODEC.fieldOf("name").forGetter(ResourceDefinition::name),
+            ComponentSerialization.CODEC.optionalFieldOf("description", Component.empty()).forGetter(ResourceDefinition::description),
             MythCodecs.HEX_COLOR.optionalFieldOf("color", 0xFF3F76E4).forGetter(ResourceDefinition::color),
             Codec.floatRange(1, 100000).fieldOf("max").forGetter(ResourceDefinition::max),
             Codec.floatRange(0, 100000).optionalFieldOf("start", 0f).forGetter(ResourceDefinition::start),

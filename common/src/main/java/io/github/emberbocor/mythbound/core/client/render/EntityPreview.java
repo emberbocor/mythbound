@@ -11,13 +11,17 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
 
-/** A slowly rotating model of an entity inside a GUI rectangle (based on the inventory screen preview). */
+/** A model of an entity, slowly rotating or turned by the player, inside a GUI rectangle (based on the inventory screen preview). */
 public final class EntityPreview {
     private EntityPreview() {
     }
 
     public static void rotating(GuiGraphicsExtractor graphics, LivingEntity entity, int x0, int y0, int x1, int y1, int size) {
-        float angle = (System.currentTimeMillis() % 9000L) / 9000.0F * 360.0F;
+        turned(graphics, entity, x0, y0, x1, y1, size, (System.currentTimeMillis() % 9000L) / 9000.0F * 360.0F);
+    }
+
+    /** The model turned by {@code angle} degrees (0 faces the viewer). */
+    public static void turned(GuiGraphicsExtractor graphics, LivingEntity entity, int x0, int y0, int x1, int y1, int size, float angle) {
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity, ?> renderer = dispatcher.getRenderer(entity);
         EntityRenderState state = renderer.createRenderState(entity, 1.0F);

@@ -1,9 +1,8 @@
 package io.github.emberbocor.mythbound.core.client.screen;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -11,21 +10,18 @@ import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import io.github.emberbocor.mythbound.core.character.PathProgress;
 import io.github.emberbocor.mythbound.core.client.ClientState;
-import io.github.emberbocor.mythbound.core.client.Hud;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
+import io.github.emberbocor.mythbound.core.client.render.EntityPreview;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
+import io.github.emberbocor.mythbound.core.data.Icon;
 import io.github.emberbocor.mythbound.core.data.PathDefinition;
 import io.github.emberbocor.mythbound.core.data.ResourceDefinition;
-import io.github.emberbocor.mythbound.core.data.SkillDefinition;
 import io.github.emberbocor.mythbound.core.data.SkillNode;
 import io.github.emberbocor.mythbound.core.data.SkillTree;
-import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
 import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
 import io.github.emberbocor.mythbound.core.platform.ClientServices;
-import io.github.emberbocor.mythbound.core.data.Icon;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -34,43 +30,39 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Util;
 
 /**
- * The character screen: a window in the middle of the screen with an Origin and a Class tab, a header with level, XP and
- * skill points, a skill tree canvas that is moved by dragging, and the origin and class skill slots at the bottom.
+ * The character screen: a window in the middle of the screen with an Overview tab (origin and class, model, lore,
+ * passives and skill slots, changed through a pop-up) and a skill tree tab for the origin and for the class.
  */
-public class CharacterScreen extends Screen {
-    private static final int PAD = 7;
+public final class CharacterScreen extends Screen {
+    static final int PAD = 7;
+    static final int MAX_WIDTH = 480;
+    static final int MAX_HEIGHT = 300;
     private static final int TAB_WIDTH = 28;
     private static final int TAB_HEIGHT = 32;
     private static final int TAB_OVERLAP = 4;
-    private static final int HEADER = 32;
-    private static final int SLOT_AREA = 36;
-    private static final int CELL = 32;
-    private static final int LARGE = 26;
-    private static final int SMALL = 18;
-    private static final int GROUP_SPACING = 16;
-    private static final int XP_COLOR = 0x80FF20;
-    private static final long WRONG_GROUP_MILLIS = 2000;
+    private static final int IDENTITY = 24;
+    private static final int POPUP_MAX_WIDTH = 250;
 
-    private PathType path = PathType.ORIGIN;
+    enum Tab {
+        OVERVIEW, ORIGIN, CLASS
+    }
+
+    private Tab tab = Tab.OVERVIEW;
+    private final TreePage originTree = new TreePage(PathType.ORIGIN, this::refresh, this::unlock);
+    private final TreePage classTree = new TreePage(PathType.CLASS, this::refresh, this::unlock);
+    private final DetailView overview = new DetailView();
+    private final DetailView options = new DetailView();
+    private float modelAngle = 25;
+    private boolean turningModel;
     @Nullable
-    private PathType pickedPath;
-    private String picked = "";
-    private final float[] dragX = new float[PathType.values().length];
-    private final float[] dragY = new float[PathType.values().length];
-    private final boolean[] centered = new boolean[PathType.values().length];
-    private boolean pressedInCanvas;
-    private boolean dragging;
-    private double pressX;
-    private double pressY;
-    @Nullable
-    private PathType wrongGroup;
-    private long wrongGroupUntil;
+    private PathType popupPath;
+    private int popupSlot;
 
     public CharacterScreen() {
         super(Component.translatable("mythbound.screen.character"));
@@ -94,11 +86,11 @@ public class CharacterScreen extends Screen {
     // Layout
 
     private int windowWidth() {
-        return Math.min(width - 12, 420);
+        return Math.min(width - 12, MAX_WIDTH);
     }
 
     private int windowHeight() {
-        return Math.min(height - 8 - TAB_HEIGHT + TAB_OVERLAP, 280);
+        return Math.min(height - 8 - TAB_HEIGHT + TAB_OVERLAP, MAX_HEIGHT);
     }
 
     private int windowX() {
@@ -109,353 +101,398 @@ public class CharacterScreen extends Screen {
         return (height - windowHeight() - TAB_HEIGHT + TAB_OVERLAP) / 2 + TAB_HEIGHT - TAB_OVERLAP;
     }
 
-    private int canvasX0() {
-        return windowX() + PAD;
-    }
-
-    private int canvasY0() {
-        return windowY() + HEADER;
-    }
-
-    private int canvasX1() {
-        return windowX() + windowWidth() - PAD;
-    }
-
-    private int canvasY1() {
-        return windowY() + windowHeight() - PAD - SLOT_AREA;
-    }
-
-    private int tabX(PathType type) {
-        return windowX() + type.ordinal() * (TAB_WIDTH + 4);
-    }
-
-    private boolean overTab(double mouseX, double mouseY, int tabX) {
-        return mouseX >= tabX && mouseX < tabX + TAB_WIDTH && mouseY >= tabY() && mouseY < windowY();
+    private int tabX(Tab tab) {
+        return windowX() + tab.ordinal() * (TAB_WIDTH + 4);
     }
 
     private int tabY() {
         return windowY() - TAB_HEIGHT + TAB_OVERLAP;
     }
 
-    private int slotGroupX(PathType type) {
-        int origin = Hud.groupWidth(Math.max(1, ClientState.settings().slots(PathType.ORIGIN)));
-        int clazz = Hud.groupWidth(Math.max(1, ClientState.settings().slots(PathType.CLASS)));
-        int spacing = Math.clamp(windowWidth() - 2 * PAD - origin - clazz, 4, GROUP_SPACING);
-        int start = windowX() + (windowWidth() - origin - spacing - clazz) / 2;
-        return type == PathType.ORIGIN ? start : start + origin + spacing;
+    private boolean overTab(double mouseX, double mouseY, Tab tab) {
+        return mouseX >= tabX(tab) && mouseX < tabX(tab) + TAB_WIDTH && mouseY >= tabY() && mouseY < windowY();
     }
 
-    private int slotX(PathType type, int index) {
-        return slotGroupX(type) + index * (MythDraw.SLOT + Hud.SLOT_GAP);
+    private int bodyTop() {
+        return windowY() + PAD + IDENTITY + 5;
     }
 
-    private int slotY() {
-        return canvasY1() + 13;
+    private int bodyBottom() {
+        return windowY() + windowHeight() - PAD;
     }
 
-    private static int size(SkillNode node) {
-        return node.size() == SkillNode.Size.SMALL ? SMALL : LARGE;
+    private int previewWidth() {
+        return Math.clamp((windowWidth() - 2 * PAD) / 4, 64, 104);
     }
 
-    private int nodeCenterX(SkillNode node) {
-        return Math.round((canvasX0() + canvasX1()) / 2.0F + dragX[path.ordinal()] + node.column() * CELL);
+    private int previewX() {
+        return windowX() + PAD;
     }
 
-    private int nodeCenterY(SkillNode node) {
-        return Math.round(canvasY0() + 20 + dragY[path.ordinal()] + node.row() * CELL);
+    private int panelX() {
+        return previewX() + previewWidth() + 4;
     }
 
-    private int nodeX(SkillNode node) {
-        return nodeCenterX(node) - size(node) / 2;
+    private int panelWidth() {
+        return windowX() + windowWidth() - PAD - panelX();
     }
 
-    private int nodeY(SkillNode node) {
-        return nodeCenterY(node) - size(node) / 2;
+    private boolean inPreview(double mouseX, double mouseY) {
+        return mouseX >= previewX() && mouseX < previewX() + previewWidth() && mouseY >= bodyTop() && mouseY < bodyBottom();
     }
 
-    private boolean inCanvas(double x, double y) {
-        return x >= canvasX0() && x < canvasX1() && y >= canvasY0() && y < canvasY1();
+    @Nullable
+    private TreePage page() {
+        return switch (tab) {
+            case OVERVIEW -> null;
+            case ORIGIN -> originTree;
+            case CLASS -> classTree;
+        };
     }
 
-    /** Puts the top of the tree in view, horizontally centred, once per tab. */
-    private void centerTree(SkillTree tree) {
-        int index = path.ordinal();
-        if (centered[index] || tree.nodes().isEmpty()) {
-            return;
-        }
-        centered[index] = true;
-        float minColumn = Float.MAX_VALUE;
-        float maxColumn = -Float.MAX_VALUE;
-        float minRow = Float.MAX_VALUE;
-        float maxRow = -Float.MAX_VALUE;
-        for (SkillNode node : tree.nodes().values()) {
-            minColumn = Math.min(minColumn, node.column());
-            maxColumn = Math.max(maxColumn, node.column());
-            minRow = Math.min(minRow, node.row());
-            maxRow = Math.max(maxRow, node.row());
-        }
-        dragX[index] = -(minColumn + maxColumn) / 2 * CELL;
-        float spare = (canvasY1() - canvasY0() - 40) - (maxRow - minRow) * CELL;
-        dragY[index] = -minRow * CELL + Math.max(0, spare / 2);
+    // Pop-up layout
+
+    private int popupWidth() {
+        return Math.min(windowWidth() - 24, POPUP_MAX_WIDTH);
     }
 
-    /** Keeps some of the tree inside the canvas, wherever it is dragged. */
-    private void clampDrag(SkillTree tree) {
-        int index = path.ordinal();
-        float minX = Float.MAX_VALUE;
-        float maxX = -Float.MAX_VALUE;
-        float minY = Float.MAX_VALUE;
-        float maxY = -Float.MAX_VALUE;
-        for (SkillNode node : tree.nodes().values()) {
-            minX = Math.min(minX, node.column() * CELL);
-            maxX = Math.max(maxX, node.column() * CELL);
-            minY = Math.min(minY, node.row() * CELL);
-            maxY = Math.max(maxY, node.row() * CELL);
-        }
-        float halfWidth = (canvasX1() - canvasX0()) / 2.0F - LARGE;
-        dragX[index] = Math.clamp(dragX[index], -maxX - halfWidth, -minX + halfWidth);
-        dragY[index] = Math.clamp(dragY[index], -maxY - 20 + LARGE, canvasY1() - canvasY0() - 20 - LARGE - minY);
+    private List<FormattedCharSequence> popupHint() {
+        return MythDraw.wrap(Component.translatable("mythbound.screen.popup.hint." + popupPath.getSerializedName()), popupWidth() - 14);
     }
+
+    private int popupListHeight() {
+        int fixed = 19 + popupHint().size() * MythDraw.LINE_HEIGHT + 4 + 5 + 20 + 7;
+        int rows = Math.max(1, popupSkills().size());
+        return Math.max(26, Math.min(rows * CharacterRows.ROW + 4, windowHeight() - 16 - fixed));
+    }
+
+    private int popupHeight() {
+        return 19 + popupHint().size() * MythDraw.LINE_HEIGHT + 4 + popupListHeight() + 5 + 20 + 7;
+    }
+
+    private int popupX() {
+        return windowX() + (windowWidth() - popupWidth()) / 2;
+    }
+
+    private int popupY() {
+        return windowY() + (windowHeight() - popupHeight()) / 2;
+    }
+
+    private int popupListY() {
+        return popupY() + 19 + popupHint().size() * MythDraw.LINE_HEIGHT + 4;
+    }
+
+    // Widgets and content
 
     @Override
     protected void init() {
-        PathProgress progress = ClientState.character().path(path);
-        if (progress.id().isPresent() && ClientState.definition(path) == null) {
-            addRenderableWidget(Button.builder(Component.translatable("mythbound.screen.choose_new_" + path.getSerializedName()),
-                    button -> minecraft.setScreen(new CreationScreen(path == PathType.ORIGIN ? CreationScreen.Mode.ORIGIN : CreationScreen.Mode.CLASS, true)))
-                    .bounds((canvasX0() + canvasX1()) / 2 - 80, (canvasY0() + canvasY1()) / 2 + 8, 160, 20).build());
+        originTree.bounds(windowX(), windowY(), windowWidth(), windowHeight());
+        classTree.bounds(windowX(), windowY(), windowWidth(), windowHeight());
+        TreePage page = page();
+        if (page != null) {
+            PathType path = tab == Tab.ORIGIN ? PathType.ORIGIN : PathType.CLASS;
+            page.init(this::addRenderableWidget, () -> minecraft.setScreen(new CreationScreen(
+                    path == PathType.ORIGIN ? CreationScreen.Mode.ORIGIN : CreationScreen.Mode.CLASS, true)));
+            return;
         }
+        buildOverview();
+        if (popupPath != null) {
+            buildPopup();
+        }
+    }
+
+    private void buildOverview() {
+        overview.bounds(panelX() + 4, bodyTop() + 4, panelWidth() - 6, bodyBottom() - bodyTop() - 8);
+        overview.clear();
+        for (PathType path : PathType.values()) {
+            PathDefinition definition = ClientState.definition(path);
+            if (definition != null && !definition.description().getString().isEmpty()) {
+                overview.text(Component.translatable("mythbound.screen.lore", definition.name().copy().withColor(accent(path) & 0xFFFFFF),
+                        definition.description()), Palette.SOFT);
+                overview.gap(3);
+            }
+        }
+        overview.gap(3);
+        overview.heading(Component.translatable("mythbound.screen.passives"), Palette.TITLE);
+        overview.gap(2);
+        int passives = 0;
+        for (PathType path : PathType.values()) {
+            passives += addPassives(path);
+        }
+        if (passives == 0) {
+            overview.text(Component.translatable("mythbound.screen.none"), Palette.MUTED);
+        }
+        overview.gap(6);
+        overview.heading(Component.translatable("mythbound.screen.active_skills"), Palette.TITLE);
+        overview.gap(2);
+        int slots = 0;
+        for (PathType path : PathType.values()) {
+            for (int i = 0; i < ClientState.settings().slots(path); i++) {
+                int index = i;
+                overview.add(new CharacterRows.SlotRow(path, i, () -> openPopup(path, index)));
+                slots++;
+            }
+        }
+        if (slots == 0) {
+            overview.text(Component.translatable("mythbound.screen.no_slots"), Palette.MUTED);
+        }
+    }
+
+    private static int accent(PathType path) {
+        return path == PathType.ORIGIN ? Palette.ORIGIN : Palette.CLASS;
+    }
+
+    private TreePage tree(PathType path) {
+        return path == PathType.ORIGIN ? originTree : classTree;
+    }
+
+    /** The resource of the path and its unlocked passive nodes (no stat nodes, no evolution nodes). */
+    private int addPassives(PathType path) {
+        PathDefinition definition = ClientState.definition(path);
+        if (definition == null) {
+            return 0;
+        }
+        int count = 0;
+        Component source = Component.translatable("mythbound.screen." + path.getSerializedName());
+        ResourceDefinition resource = ClientState.resource(path);
+        if (resource != null) {
+            overview.add(new CharacterRows.PassiveRow(null, resource.color(), resource.name(), source, accent(path), resource.description()));
+            count++;
+        }
+        SkillTree tree = ClientState.tree(path);
+        PathProgress progress = ClientState.character().path(path);
+        for (String key : CharacterLogic.activeNodes(tree, progress)) {
+            SkillNode node = tree.node(key);
+            if (node.size() == SkillNode.Size.LARGE && node.skill().isEmpty() && node.evolution().isEmpty()) {
+                Optional<Component> branch = tree(path).branchName(tree, key);
+                overview.add(new CharacterRows.PassiveRow(node.icon(), 0, node.name(), branch.orElse(source),
+                        branch.isPresent() ? Palette.BRANCH : accent(path), node.description()));
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // Pop-up
+
+    private void openPopup(PathType path, int slot) {
+        popupPath = path;
+        popupSlot = slot;
+        options.resetScroll();
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        rebuildWidgets();
+    }
+
+    private void closePopup() {
+        popupPath = null;
+        rebuildWidgets();
+    }
+
+    /** Unlocked active skills of the pop-up's path, in unlock order. */
+    private List<String> popupSkills() {
+        SkillTree tree = ClientState.tree(popupPath);
+        PathProgress progress = ClientState.character().path(popupPath);
+        return CharacterLogic.activeNodes(tree, progress).stream().filter(key -> tree.node(key).skill().isPresent()).toList();
+    }
+
+    private void buildPopup() {
+        int listY = popupListY();
+        options.bounds(popupX() + 9, listY + 2, popupWidth() - 16, popupListHeight() - 4);
+        options.clear();
+        PathProgress progress = ClientState.character().path(popupPath);
+        SkillTree tree = ClientState.tree(popupPath);
+        int count = ClientState.settings().slots(popupPath);
+        List<String> skills = popupSkills();
+        if (skills.isEmpty()) {
+            options.text(Component.translatable("mythbound.screen.popup.empty." + popupPath.getSerializedName()), Palette.MUTED);
+        }
+        for (String key : skills) {
+            int in = -1;
+            for (int i = 0; i < count; i++) {
+                if (progress.slot(i).equals(key)) {
+                    in = i;
+                }
+            }
+            Component note = in == popupSlot ? Component.translatable("mythbound.screen.popup.here")
+                    : in >= 0 ? Component.translatable("mythbound.screen.popup.in_slot", CharacterRows.keyLabel(popupPath, in)) : Component.empty();
+            options.add(new CharacterRows.OptionRow(tree.node(key), note, in == popupSlot, () -> assign(key)));
+        }
+        int buttonWidth = Math.min(80, (popupWidth() - 18) / 2);
+        int buttonY = listY + popupListHeight() + 5;
+        int right = popupX() + popupWidth() - 7;
+        addRenderableWidget(Button.builder(Component.translatable("mythbound.screen.popup.clear"), button -> clearSlot())
+                .bounds(right - 2 * buttonWidth - 4, buttonY, buttonWidth, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), button -> closePopup())
+                .bounds(right - buttonWidth, buttonY, buttonWidth, 20).build());
+    }
+
+    /**
+     * Puts {@code key} in the pop-up's slot. The server moves a skill out of its old slot, so a swap is two set_slot
+     * payloads: the chosen skill into this slot, then this slot's old skill into the chosen skill's old slot.
+     */
+    private void assign(String key) {
+        PathType path = popupPath;
+        PathProgress progress = ClientState.character().path(path);
+        String current = progress.slot(popupSlot);
+        if (!key.equals(current)) {
+            int from = -1;
+            for (int i = 0; i < ClientState.settings().slots(path); i++) {
+                if (progress.slot(i).equals(key)) {
+                    from = i;
+                }
+            }
+            ClientServices.PLATFORM.sendToServer(new SetSlotPayload(path, popupSlot, key));
+            if (from >= 0 && !current.isEmpty()) {
+                ClientServices.PLATFORM.sendToServer(new SetSlotPayload(path, from, current));
+            }
+        }
+        closePopup();
+    }
+
+    private void clearSlot() {
+        if (!ClientState.character().path(popupPath).slot(popupSlot).isEmpty()) {
+            ClientServices.PLATFORM.sendToServer(new SetSlotPayload(popupPath, popupSlot, ""));
+        }
+        closePopup();
+    }
+
+    private void unlock(String key, SkillNode node) {
+        PathType path = tab == Tab.ORIGIN ? PathType.ORIGIN : PathType.CLASS;
+        if (node.exclusiveGroup().isEmpty()) {
+            ClientServices.PLATFORM.sendToServer(new UnlockNodePayload(path, key));
+            return;
+        }
+        minecraft.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed) {
+                ClientServices.PLATFORM.sendToServer(new UnlockNodePayload(path, key));
+            }
+            minecraft.setScreen(this);
+        }, Component.translatable("mythbound.screen.confirm_exclusive.title", node.name()),
+                Component.translatable("mythbound.screen.confirm_exclusive.message")));
     }
 
     // Rendering
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        for (PathType type : PathType.values()) {
-            if (type != path) {
-                drawTab(graphics, type, false);
+        boolean modal = popupPath != null;
+        int pointerX = modal ? -1 : mouseX;
+        int pointerY = modal ? -1 : mouseY;
+        for (Tab other : Tab.values()) {
+            if (other != tab) {
+                drawTab(graphics, other, false);
             }
         }
         MythDraw.panel(graphics, windowX(), windowY(), windowWidth(), windowHeight());
-        drawTab(graphics, path, true);
-        MythDraw.inset(graphics, canvasX0(), canvasY0(), canvasX1() - canvasX0(), canvasY1() - canvasY0());
-
-        PathProgress progress = ClientState.character().path(path);
-        PathDefinition definition = ClientState.definition(path);
-        SkillTree tree = ClientState.tree(path);
-        CharacterPayload.PathStatus status = ClientState.status(path);
+        drawTab(graphics, tab, true);
         List<Component> tooltip = null;
-        if (definition == null) {
-            Component message = progress.id().isPresent()
-                    ? Component.translatable("mythbound.screen.missing_" + path.getSerializedName(), progress.id().get().toString())
-                    : Component.translatable("mythbound.screen.none");
-            int y = (canvasY0() + canvasY1()) / 2 - 14;
-            for (FormattedCharSequence line : MythDraw.wrap(message, canvasX1() - canvasX0() - 16)) {
-                MythDraw.line(graphics, line, (canvasX0() + canvasX1() - MythDraw.font().width(line)) / 2, y, Palette.WARNING, true);
-                y += MythDraw.LINE_HEIGHT;
+        TreePage page = page();
+        if (page != null) {
+            tooltip = page.render(graphics, pointerX, pointerY);
+            List<Component> detail = page.detailTooltip(pointerX, pointerY);
+            if (detail != null) {
+                tooltip = detail;
             }
         } else {
-            drawHeader(graphics, definition, tree, progress, status);
-            if (tree != null) {
-                tooltip = drawTree(graphics, tree, progress, status, mouseX, mouseY);
-            }
+            drawOverview(graphics, pointerX, pointerY);
+            tooltip = overview.tooltip(pointerX, pointerY);
         }
-        renderOverlays(graphics, mouseX, mouseY, a, tooltip);
-    }
-
-    private void renderOverlays(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, @Nullable List<Component> tooltip) {
-        List<Component> slotTooltip = drawSlots(graphics, mouseX, mouseY);
+        if (modal) {
+            MythDraw.fill(graphics, windowX(), tabY(), windowX() + windowWidth(), windowY() + windowHeight(), 0xA0000000);
+            drawPopup(graphics, mouseX, mouseY);
+        }
         super.extractRenderState(graphics, mouseX, mouseY, a);
-        for (PathType type : PathType.values()) {
-            if (overTab(mouseX, mouseY, tabX(type))) {
-                tooltip = List.of(Component.translatable("mythbound.screen." + type.getSerializedName()));
+        for (Tab other : Tab.values()) {
+            if (!modal && overTab(mouseX, mouseY, other)) {
+                tooltip = List.of(Component.translatable("mythbound.screen.tab." + other.name().toLowerCase(Locale.ROOT)));
             }
-        }
-        if (slotTooltip != null) {
-            tooltip = slotTooltip;
         }
         if (tooltip != null) {
             MythDraw.tooltip(graphics, tooltip, mouseX, mouseY);
         }
     }
 
-    private void drawTab(GuiGraphicsExtractor graphics, PathType type, boolean selected) {
-        String position = type.ordinal() == 0 ? "left" : "middle";
+    private void drawTab(GuiGraphicsExtractor graphics, Tab tab, boolean selected) {
+        String position = tab.ordinal() == 0 ? "left" : "middle";
         Identifier sprite = Identifier.withDefaultNamespace("advancements/tab_above_" + position + (selected ? "_selected" : ""));
-        int x = tabX(type);
+        int x = tabX(tab);
         int y = tabY();
         MythDraw.sprite(graphics, sprite, x, y, TAB_WIDTH, TAB_HEIGHT);
-        PathDefinition definition = ClientState.definition(type);
+        if (tab == Tab.OVERVIEW) {
+            if (minecraft.player != null) {
+                MythDraw.face(graphics, minecraft.player.getSkin(), x + 6, y + 9, 16);
+            }
+            return;
+        }
+        PathDefinition definition = ClientState.definition(tab == Tab.ORIGIN ? PathType.ORIGIN : PathType.CLASS);
         MythDraw.icon(graphics, definition == null ? Icon.item(Identifier.withDefaultNamespace("barrier")) : definition.icon(), x + 6, y + 9, 16);
     }
 
-    private void drawHeader(GuiGraphicsExtractor graphics, PathDefinition definition, @Nullable SkillTree tree, PathProgress progress,
-                            CharacterPayload.PathStatus status) {
-        int x = windowX() + PAD + 1;
-        int right = windowX() + windowWidth() - PAD - 1;
-        int y = windowY() + 7;
-        Component points = Component.translatable("mythbound.screen.points", status.points());
-        MythDraw.label(graphics, points, right - MythDraw.width(points), y, Palette.LABEL);
-        MythDraw.label(graphics, CharacterLogic.displayName(definition, tree, progress), x, y, Palette.LABEL);
-        Component level = Component.translatable("mythbound.screen.level", progress.level(), ClientState.settings().maxLevel(path));
-        Component xp = status.xpNeeded() == 0 ? Component.translatable("mythbound.screen.max_level")
-                : Component.literal(progress.xp() + " / " + status.xpNeeded());
-        int lineY = y + 12;
-        MythDraw.label(graphics, level, x, lineY, Palette.LABEL);
-        MythDraw.label(graphics, xp, right - MythDraw.width(xp), lineY, Palette.LABEL);
-        int barX = x + MythDraw.width(level) + 6;
-        int barWidth = right - MythDraw.width(xp) - 6 - barX;
-        if (barWidth > 10) {
-            MythDraw.bar(graphics, barX, lineY + 2, barWidth, status.xpNeeded() == 0 ? 1 : progress.xp() / (float) status.xpNeeded(), XP_COLOR);
+    private void drawOverview(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int top = windowY() + PAD;
+        int half = (windowWidth() - 2 * PAD - 9) / 2;
+        drawIdentity(graphics, PathType.ORIGIN, windowX() + PAD, top, half);
+        int split = windowX() + PAD + half + 4;
+        MythDraw.fill(graphics, split, top + 2, split + 1, top + IDENTITY - 2, 0xFF8B8B8B);
+        drawIdentity(graphics, PathType.CLASS, split + 5, top, half);
+
+        MythDraw.inset(graphics, previewX(), bodyTop(), previewWidth(), bodyBottom() - bodyTop());
+        MythDraw.inset(graphics, panelX(), bodyTop(), panelWidth(), bodyBottom() - bodyTop());
+        Component hint = Component.translatable("mythbound.screen.drag_to_rotate");
+        boolean halfHint = MythDraw.width(hint) > previewWidth() - 6;
+        int hintHeight = halfHint ? 6 : 10;
+        if (minecraft.player != null) {
+            int modelTop = bodyTop() + 3;
+            int modelBottom = bodyBottom() - 3 - hintHeight;
+            int size = (int) Math.max(8, Math.min((modelBottom - modelTop - 8) / 2.1, (previewWidth() - 8) / 1.2));
+            EntityPreview.turned(graphics, minecraft.player, previewX() + 2, modelTop, previewX() + previewWidth() - 2, modelBottom, size, modelAngle);
         }
+        int centerX = previewX() + previewWidth() / 2;
+        if (halfHint) {
+            MythDraw.small(graphics, hint, centerX - MythDraw.width(hint) / 4.0F, bodyBottom() - 8, Palette.MUTED);
+        } else {
+            MythDraw.text(graphics, hint, centerX - MythDraw.width(hint) / 2, bodyBottom() - 12, Palette.MUTED);
+        }
+        overview.render(graphics, mouseX, mouseY);
     }
 
-    @Nullable
-    private List<Component> drawTree(GuiGraphicsExtractor graphics, SkillTree tree, PathProgress progress, CharacterPayload.PathStatus status,
-                                     int mouseX, int mouseY) {
-        centerTree(tree);
-        MythDraw.scissor(graphics, canvasX0() + 2, canvasY0() + 2, canvasX1() - 2, canvasY1() - 2);
-        for (Map.Entry<String, SkillNode> entry : tree.nodes().entrySet()) {
-            for (String required : entry.getValue().requires()) {
-                SkillNode other = tree.node(required);
-                if (other != null) {
-                    boolean from = progress.nodes().contains(required);
-                    int color = from && progress.nodes().contains(entry.getKey()) ? 0xFFE8C850 : from ? 0xFFE0E0E0 : 0xFF6A6A6A;
-                    connect(graphics, other, entry.getValue(), color);
-                }
-            }
+    /** Logo, name with the branch, and "Origin · Level 44 / 50" for one path. */
+    private void drawIdentity(GuiGraphicsExtractor graphics, PathType path, int x, int y, int width) {
+        PathDefinition definition = ClientState.definition(path);
+        PathProgress progress = ClientState.character().path(path);
+        MythDraw.inset(graphics, x, y + 1, 22, 22);
+        MutableComponent name;
+        if (definition == null) {
+            MythDraw.icon(graphics, Icon.item(Identifier.withDefaultNamespace("barrier")), x + 3, y + 4, 16);
+            name = progress.id().isPresent() ? Component.literal(progress.id().get().toString()) : Component.translatable("mythbound.screen.none");
+        } else {
+            SkillTree tree = ClientState.tree(path);
+            MythDraw.icon(graphics, definition.icon(), x + 3, y + 4, 16);
+            name = Component.empty().append(definition.name().copy().withColor(Palette.LABEL & 0xFFFFFF));
+            CharacterLogic.form(tree, progress).flatMap(SkillNode::evolution).ifPresent(evolution ->
+                    name.append(Component.literal(" · ").append(evolution.name()).withColor(Palette.BRANCH_ON_PANEL & 0xFFFFFF)));
         }
-        List<Component> tooltip = null;
-        boolean blink = Util.getMillis() / 500 % 2 == 0;
-        for (Map.Entry<String, SkillNode> entry : tree.nodes().entrySet()) {
-            String key = entry.getKey();
-            SkillNode node = entry.getValue();
-            int x = nodeX(node);
-            int y = nodeY(node);
-            int size = size(node);
-            CharacterLogic.UnlockState state = CharacterLogic.unlockState(tree, progress, key, status.points());
-            boolean revoked = CharacterLogic.revoked(tree, progress).contains(key);
-            boolean unlocked = state == CharacterLogic.UnlockState.UNLOCKED && !revoked;
-            boolean blocked = state == CharacterLogic.UnlockState.EXCLUSIVE || state == CharacterLogic.UnlockState.REVOKED || revoked;
-            MythDraw.sprite(graphics, frame(node, unlocked), x, y, size, size, blocked ? 0xFFC86464 : 0xFFFFFFFF);
-            if (node.size() == SkillNode.Size.SMALL) {
-                MythDraw.icon(graphics, node.icon(), x + 3, y + 3, 12);
-            } else {
-                MythDraw.icon(graphics, node.icon(), x + 5, y + 5, 16);
-            }
-            if (!unlocked && state != CharacterLogic.UnlockState.AVAILABLE) {
-                MythDraw.fill(graphics, x + 2, y + 2, x + size - 2, y + size - 2, 0x90000000);
-            }
-            if (state == CharacterLogic.UnlockState.AVAILABLE && blink) {
-                MythDraw.frame(graphics, x - 1, y - 1, size + 2, size + 2, 0xC0FFFFFF);
-            }
-            if (path == pickedPath && key.equals(picked)) {
-                MythDraw.frame(graphics, x - 2, y - 2, size + 4, size + 4, 0xFFFFFFFF);
-            }
-            if (inCanvas(mouseX, mouseY) && mouseX >= x && mouseX < x + size && mouseY >= y && mouseY < y + size) {
-                tooltip = tooltip(tree, progress, key, node, status.points());
-            }
-        }
-        MythDraw.endScissor(graphics);
-        return tooltip;
+        graphics.text(MythDraw.font(), MythDraw.ellipsize(name, width - 26), x + 26, y + 2, Palette.LABEL, false);
+        Component level = definition == null ? CharacterRows.group(path)
+                : Component.translatable("mythbound.screen.identity", CharacterRows.group(path), progress.level(), ClientState.settings().maxLevel(path));
+        graphics.text(MythDraw.font(), MythDraw.ellipsize(level, width - 26), x + 26, y + 13, Palette.MUTED_ON_PANEL, false);
     }
 
-    private static Identifier frame(SkillNode node, boolean unlocked) {
-        if (node.size() == SkillNode.Size.SMALL) {
-            return unlocked ? MythDraw.NODE_SMALL_UNLOCKED : MythDraw.NODE_SMALL;
+    private void drawPopup(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int x = popupX();
+        int y = popupY();
+        int width = popupWidth();
+        MythDraw.panel(graphics, x, y, width, popupHeight());
+        Component title = Component.translatable("mythbound.screen.popup.title", CharacterRows.keyLabel(popupPath, popupSlot),
+                CharacterRows.group(popupPath));
+        graphics.text(MythDraw.font(), MythDraw.ellipsize(title, width - 14), x + 7, y + 7, Palette.LABEL, false);
+        int lineY = y + 19;
+        for (FormattedCharSequence line : popupHint()) {
+            MythDraw.line(graphics, line, x + 7, lineY, Palette.MUTED_ON_PANEL, false);
+            lineY += MythDraw.LINE_HEIGHT;
         }
-        if (node.evolution().isPresent()) {
-            return unlocked ? MythDraw.NODE_EVOLUTION_UNLOCKED : MythDraw.NODE_EVOLUTION;
-        }
-        if (node.skill().isPresent()) {
-            return unlocked ? MythDraw.NODE_SKILL_UNLOCKED : MythDraw.NODE_SKILL;
-        }
-        return unlocked ? MythDraw.NODE_LARGE_UNLOCKED : MythDraw.NODE_LARGE;
-    }
-
-    /** An elbow line from {@code from} down to {@code to}: black outline, coloured core, as the advancement lines. */
-    private void connect(GuiGraphicsExtractor graphics, SkillNode from, SkillNode to, int color) {
-        int x0 = nodeCenterX(from);
-        int y0 = nodeCenterY(from);
-        int x1 = nodeCenterX(to);
-        int y1 = nodeCenterY(to);
-        int midY = (y0 + y1) / 2;
-        for (int pass = 0; pass < 2; pass++) {
-            int grow = pass == 0 ? 1 : 0;
-            int c = pass == 0 ? 0xFF000000 : color;
-            MythDraw.fill(graphics, x0 - grow, Math.min(y0, midY) - grow, x0 + 1 + grow, Math.max(y0, midY) + 1 + grow, c);
-            MythDraw.fill(graphics, Math.min(x0, x1) - grow, midY - grow, Math.max(x0, x1) + 1 + grow, midY + 1 + grow, c);
-            MythDraw.fill(graphics, x1 - grow, Math.min(midY, y1) - grow, x1 + 1 + grow, Math.max(midY, y1) + 1 + grow, c);
-        }
-    }
-
-    @Nullable
-    private List<Component> drawSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        List<Component> tooltip = null;
-        for (PathType type : PathType.values()) {
-            int count = ClientState.settings().slots(type);
-            int groupWidth = Hud.groupWidth(Math.max(1, count));
-            Component label = Component.translatable("mythbound.screen." + type.getSerializedName());
-            MythDraw.centeredLabel(graphics, label, slotGroupX(type) + groupWidth / 2, canvasY1() + 3, Palette.LABEL);
-            if (count == 0) {
-                MythDraw.centeredLabel(graphics, Component.literal("—"), slotGroupX(type) + groupWidth / 2, slotY() + 7, Palette.LABEL);
-            }
-            for (int i = 0; i < count; i++) {
-                int x = slotX(type, i);
-                Hud.drawSlot(graphics, type, i, x, slotY(), true);
-                if (mouseX >= x && mouseX < x + MythDraw.SLOT && mouseY >= slotY() && mouseY < slotY() + MythDraw.SLOT) {
-                    boolean wrong = wrongGroup != null && Util.getMillis() < wrongGroupUntil;
-                    tooltip = List.of(wrong
-                            ? Component.translatable("mythbound.screen.wrong_group." + wrongGroup.getSerializedName()).withStyle(ChatFormatting.RED)
-                            : Component.translatable("mythbound.screen.slot_help"));
-                }
-            }
-        }
-        return tooltip;
-    }
-
-    private List<Component> tooltip(SkillTree tree, PathProgress progress, String key, SkillNode node, int points) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(node.name().copy().withStyle(ChatFormatting.YELLOW));
-        for (FormattedCharSequence line : MythDraw.wrap(node.description(), 200)) {
-            lines.add(Component.literal(toString(line)).withStyle(ChatFormatting.GRAY));
-        }
-        lines.add(Component.translatable("mythbound.screen.node_level", node.level()).withStyle(ChatFormatting.DARK_GRAY));
-        lines.add(Component.translatable("mythbound.screen.node_cost", node.cost()).withStyle(ChatFormatting.DARK_GRAY));
-        node.skill().ifPresent(skill -> lines.add(skillLine(skill)));
-        node.evolution().ifPresent(evolution -> lines.add(Component.translatable("mythbound.screen.node_evolution", evolution.name()).withStyle(ChatFormatting.LIGHT_PURPLE)));
-        if (node.exclusiveGroup().isPresent()) {
-            lines.add(Component.translatable("mythbound.screen.node_exclusive").withStyle(ChatFormatting.RED));
-        }
-        if (node.auto()) {
-            lines.add(Component.translatable("mythbound.screen.node_auto").withStyle(ChatFormatting.AQUA));
-        }
-        CharacterLogic.UnlockState state = CharacterLogic.unlockState(tree, progress, key, points);
-        lines.add(Component.translatable("mythbound.screen.state." + state.name().toLowerCase(Locale.ROOT))
-                .withStyle(state == CharacterLogic.UnlockState.AVAILABLE ? ChatFormatting.GREEN : ChatFormatting.GOLD));
-        if (CharacterLogic.isActiveSkill(tree, progress, key)) {
-            lines.add(Component.translatable("mythbound.screen.pick_help").withStyle(ChatFormatting.DARK_AQUA));
-        }
-        return lines;
-    }
-
-    private static Component skillLine(SkillDefinition skill) {
-        Component cost = skill.cost().map(c -> {
-            ResourceDefinition resource = ClientState.definitions().resources().get(c.resource());
-            return (Component) Component.translatable("mythbound.screen.skill_cost", (int) c.amount(),
-                    resource == null ? Component.literal(c.resource().toString()) : resource.name());
-        }).orElse(Component.empty());
-        return Component.translatable("mythbound.screen.skill_info", String.format(Locale.ROOT, "%.1f", skill.cooldown() / 20.0), cost)
-                .withStyle(ChatFormatting.BLUE);
-    }
-
-    private static String toString(FormattedCharSequence sequence) {
-        StringBuilder builder = new StringBuilder();
-        sequence.accept((index, style, codePoint) -> {
-            builder.appendCodePoint(codePoint);
-            return true;
-        });
-        return builder.toString();
+        MythDraw.inset(graphics, x + 7, popupListY(), width - 14, popupListHeight());
+        options.render(graphics, mouseX, mouseY);
     }
 
     // Input
@@ -467,135 +504,81 @@ public class CharacterScreen extends Screen {
         }
         double mouseX = event.x();
         double mouseY = event.y();
-        boolean right = event.button() == 1;
-        for (PathType type : PathType.values()) {
-            if (overTab(mouseX, mouseY, tabX(type))) {
-                if (type != path) {
-                    path = type;
+        if (popupPath != null) {
+            if (event.button() == 0) {
+                options.clicked(mouseX, mouseY);
+            }
+            return true;
+        }
+        for (Tab other : Tab.values()) {
+            if (overTab(mouseX, mouseY, other)) {
+                if (other != tab) {
+                    tab = other;
                     minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                     rebuildWidgets();
                 }
                 return true;
             }
-            for (int i = 0; i < ClientState.settings().slots(type); i++) {
-                if (mouseX >= slotX(type, i) && mouseX < slotX(type, i) + MythDraw.SLOT && mouseY >= slotY() && mouseY < slotY() + MythDraw.SLOT) {
-                    clickSlot(type, i, right);
-                    return true;
-                }
-            }
         }
-        if (inCanvas(mouseX, mouseY) && event.button() == 0) {
-            pressedInCanvas = true;
-            dragging = false;
-            pressX = mouseX;
-            pressY = mouseY;
+        TreePage page = page();
+        if (page != null) {
+            return page.mouseClicked(mouseX, mouseY, event.button());
+        }
+        if (event.button() == 0 && inPreview(mouseX, mouseY)) {
+            turningModel = true;
             return true;
         }
-        if (inCanvas(mouseX, mouseY) && right) {
-            String key = nodeAt(mouseX, mouseY);
-            SkillTree tree = ClientState.tree(path);
-            if (key != null && CharacterLogic.isActiveSkill(tree, ClientState.character().path(path), key)) {
-                pickedPath = path;
-                picked = key;
-            } else {
-                pickedPath = null;
-                picked = "";
-            }
-            return true;
-        }
-        return false;
-    }
-
-    private void clickSlot(PathType type, int index, boolean right) {
-        if (right) {
-            ClientServices.PLATFORM.sendToServer(new SetSlotPayload(type, index, ""));
-            return;
-        }
-        if (picked.isEmpty() || pickedPath == null) {
-            return;
-        }
-        if (pickedPath != type) {
-            wrongGroup = pickedPath;
-            wrongGroupUntil = Util.getMillis() + WRONG_GROUP_MILLIS;
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6F));
-            return;
-        }
-        ClientServices.PLATFORM.sendToServer(new SetSlotPayload(type, index, picked));
-        picked = "";
-        pickedPath = null;
+        return event.button() == 0 && overview.clicked(mouseX, mouseY);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (pressedInCanvas && event.button() == 0) {
-            if (!dragging && Math.abs(event.x() - pressX) + Math.abs(event.y() - pressY) > 3) {
-                dragging = true;
+        if (popupPath == null && event.button() == 0) {
+            if (turningModel) {
+                modelAngle += (float) dx * 2;
+                return true;
             }
-            if (dragging) {
-                dragX[path.ordinal()] += (float) dx;
-                dragY[path.ordinal()] += (float) dy;
-                SkillTree tree = ClientState.tree(path);
-                if (tree != null && !tree.nodes().isEmpty()) {
-                    clampDrag(tree);
-                }
+            TreePage page = page();
+            if (page != null && page.mouseDragged(event.x(), event.y(), dx, dy)) {
+                return true;
             }
-            return true;
         }
         return super.mouseDragged(event, dx, dy);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (pressedInCanvas && event.button() == 0) {
-            pressedInCanvas = false;
-            if (!dragging) {
-                String key = nodeAt(event.x(), event.y());
-                SkillTree tree = ClientState.tree(path);
-                if (key != null && CharacterLogic.unlockState(tree, ClientState.character().path(path), key, ClientState.status(path).points())
-                        == CharacterLogic.UnlockState.AVAILABLE) {
-                    unlock(key, tree.node(key));
-                }
+        if (event.button() == 0) {
+            turningModel = false;
+            TreePage page = page();
+            if (popupPath == null && page != null && page.mouseReleased(event.x(), event.y())) {
+                return true;
             }
-            dragging = false;
-            return true;
         }
         return super.mouseReleased(event);
     }
 
-    @Nullable
-    private String nodeAt(double mouseX, double mouseY) {
-        SkillTree tree = ClientState.tree(path);
-        if (tree == null || ClientState.definition(path) == null) {
-            return null;
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (popupPath != null) {
+            return options.contains(mouseX, mouseY) && options.scrolled(scrollY);
         }
-        for (Map.Entry<String, SkillNode> entry : tree.nodes().entrySet()) {
-            SkillNode node = entry.getValue();
-            int x = nodeX(node);
-            int y = nodeY(node);
-            if (mouseX >= x && mouseX < x + size(node) && mouseY >= y && mouseY < y + size(node)) {
-                return entry.getKey();
-            }
+        TreePage page = page();
+        if (page != null) {
+            return page.mouseScrolled(mouseX, mouseY, scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
-        return null;
-    }
-
-    private void unlock(String key, SkillNode node) {
-        PathType unlockPath = path;
-        if (node.exclusiveGroup().isEmpty()) {
-            ClientServices.PLATFORM.sendToServer(new UnlockNodePayload(unlockPath, key));
-            return;
+        if (overview.contains(mouseX, mouseY)) {
+            return overview.scrolled(scrollY);
         }
-        minecraft.setScreen(new ConfirmScreen(confirmed -> {
-            if (confirmed) {
-                ClientServices.PLATFORM.sendToServer(new UnlockNodePayload(unlockPath, key));
-            }
-            minecraft.setScreen(this);
-        }, Component.translatable("mythbound.screen.confirm_exclusive.title", node.name()),
-                Component.translatable("mythbound.screen.confirm_exclusive.message")));
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (popupPath != null && event.isEscape()) {
+            closePopup();
+            return true;
+        }
         if (KeyBindings.characterScreen() != null && KeyBindings.characterScreen().matches(event)) {
             onClose();
             return true;

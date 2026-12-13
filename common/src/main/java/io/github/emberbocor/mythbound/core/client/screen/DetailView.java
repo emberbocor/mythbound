@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import org.jetbrains.annotations.Nullable;
+
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
 import io.github.emberbocor.mythbound.core.data.Icon;
@@ -28,6 +30,11 @@ final class DetailView {
 
         default boolean click(double mouseX, double mouseY, int x, int y, int width) {
             return false;
+        }
+
+        @Nullable
+        default List<Component> tooltip(double mouseX, double mouseY, int x, int y, int width) {
+            return null;
         }
     }
 
@@ -111,6 +118,22 @@ final class DetailView {
             blockY += block.height();
         }
         return false;
+    }
+
+    /** The tooltip of the block under the mouse, if it has one. */
+    @Nullable
+    List<Component> tooltip(double mouseX, double mouseY) {
+        if (!contains(mouseX, mouseY)) {
+            return null;
+        }
+        int blockY = y - scroll;
+        for (Block block : blocks) {
+            if (mouseY >= blockY && mouseY < blockY + block.height()) {
+                return block.tooltip(mouseX, mouseY, x, blockY, width());
+            }
+            blockY += block.height();
+        }
+        return null;
     }
 
     void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {

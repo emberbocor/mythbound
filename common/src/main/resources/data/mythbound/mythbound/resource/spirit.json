@@ -2,6 +2,9 @@
   "name": {
     "translate": "mythbound.resource.spirit"
   },
+  "description": {
+    "translate": "mythbound.resource.spirit.description"
+  },
   "color": "#7FD46B",
   "max": 100,
   "start": 50,

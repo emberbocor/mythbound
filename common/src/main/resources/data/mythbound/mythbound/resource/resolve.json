@@ -2,6 +2,9 @@
   "name": {
     "translate": "mythbound.resource.resolve"
   },
+  "description": {
+    "translate": "mythbound.resource.resolve.description"
+  },
   "color": "#3FA7D6",
   "max": 100,
   "start": 50,

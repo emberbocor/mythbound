@@ -2,6 +2,9 @@
   "name": {
     "translate": "mythbound.resource.instinct"
   },
+  "description": {
+    "translate": "mythbound.resource.instinct.description"
+  },
   "color": "#D9822B",
   "max": 100,
   "start": 0,

@@ -15,10 +15,16 @@ public final class Palette {
     public static final int EVOLUTION = 0xFFE4BCFF;
     public static final int WARNING = 0xFFFFAA60;
     public static final int POINTS = 0xFF80D4FF;
+    public static final int ORIGIN = 0xFFFFB37A;
+    public static final int CLASS = 0xFFC8A8FF;
+    public static final int BRANCH = 0xFFFF8A5C;
+    public static final int AVAILABLE = 0xFFFFE45C;
     /** On the light panel. */
     public static final int LABEL = MythDraw.LABEL;
     public static final int GOOD_ON_PANEL = 0xFF1C761C;
     public static final int BAD_ON_PANEL = 0xFFA41E1E;
+    public static final int MUTED_ON_PANEL = 0xFF5A5A5A;
+    public static final int BRANCH_ON_PANEL = 0xFFB5461C;
 
     private Palette() {
     }
