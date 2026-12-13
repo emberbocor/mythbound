@@ -36,7 +36,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * The character screen: a window in the middle of the screen with an Overview tab (origin and class, model, lore,
+ * The character screen: a window in the middle of the screen with an Overview tab (origin and class, a rotating model, lore,
  * passives and skill slots, changed through a pop-up) and a skill tree tab for the origin and for the class.
  */
 public final class CharacterScreen extends Screen {
@@ -58,8 +58,6 @@ public final class CharacterScreen extends Screen {
     private final TreePage classTree = new TreePage(PathType.CLASS, this::refresh, this::unlock);
     private final DetailView overview = new DetailView();
     private final DetailView options = new DetailView();
-    private float modelAngle = 25;
-    private boolean turningModel;
     @Nullable
     private PathType popupPath;
     private int popupSlot;
@@ -122,7 +120,7 @@ public final class CharacterScreen extends Screen {
     }
 
     private int previewWidth() {
-        return Math.clamp((windowWidth() - 2 * PAD) / 4, 64, 104);
+        return Math.clamp((windowWidth() - 2 * PAD) * 11 / 40, 70, 114);
     }
 
     private int previewX() {
@@ -135,10 +133,6 @@ public final class CharacterScreen extends Screen {
 
     private int panelWidth() {
         return windowX() + windowWidth() - PAD - panelX();
-    }
-
-    private boolean inPreview(double mouseX, double mouseY) {
-        return mouseX >= previewX() && mouseX < previewX() + previewWidth() && mouseY >= bodyTop() && mouseY < bodyBottom();
     }
 
     @Nullable
@@ -438,20 +432,11 @@ public final class CharacterScreen extends Screen {
 
         MythDraw.inset(graphics, previewX(), bodyTop(), previewWidth(), bodyBottom() - bodyTop());
         MythDraw.inset(graphics, panelX(), bodyTop(), panelWidth(), bodyBottom() - bodyTop());
-        Component hint = Component.translatable("mythbound.screen.drag_to_rotate");
-        boolean halfHint = MythDraw.width(hint) > previewWidth() - 6;
-        int hintHeight = halfHint ? 6 : 10;
         if (minecraft.player != null) {
             int modelTop = bodyTop() + 3;
-            int modelBottom = bodyBottom() - 3 - hintHeight;
+            int modelBottom = bodyBottom() - 3;
             int size = (int) Math.max(8, Math.min((modelBottom - modelTop - 8) / 2.1, (previewWidth() - 8) / 1.2));
-            EntityPreview.turned(graphics, minecraft.player, previewX() + 2, modelTop, previewX() + previewWidth() - 2, modelBottom, size, modelAngle);
-        }
-        int centerX = previewX() + previewWidth() / 2;
-        if (halfHint) {
-            MythDraw.small(graphics, hint, centerX - MythDraw.width(hint) / 4.0F, bodyBottom() - 8, Palette.MUTED);
-        } else {
-            MythDraw.text(graphics, hint, centerX - MythDraw.width(hint) / 2, bodyBottom() - 12, Palette.MUTED);
+            EntityPreview.rotating(graphics, minecraft.player, previewX() + 2, modelTop, previewX() + previewWidth() - 2, modelBottom, size);
         }
         overview.render(graphics, mouseX, mouseY);
     }
@@ -524,20 +509,12 @@ public final class CharacterScreen extends Screen {
         if (page != null) {
             return page.mouseClicked(mouseX, mouseY, event.button());
         }
-        if (event.button() == 0 && inPreview(mouseX, mouseY)) {
-            turningModel = true;
-            return true;
-        }
         return event.button() == 0 && overview.clicked(mouseX, mouseY);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (popupPath == null && event.button() == 0) {
-            if (turningModel) {
-                modelAngle += (float) dx * 2;
-                return true;
-            }
             TreePage page = page();
             if (page != null && page.mouseDragged(event.x(), event.y(), dx, dy)) {
                 return true;
@@ -549,7 +526,6 @@ public final class CharacterScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         if (event.button() == 0) {
-            turningModel = false;
             TreePage page = page();
             if (popupPath == null && page != null && page.mouseReleased(event.x(), event.y())) {
                 return true;
