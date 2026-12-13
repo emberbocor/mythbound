@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.class.mage.description"
   },
-  "icon": "minecraft:enchanted_book",
+  "icon": {
+    "sprite": "mythbound:icon/ref_mage"
+  },
   "order": 3,
   "resource": "mythbound:mana",
   "tree": "mythbound:class/mage",

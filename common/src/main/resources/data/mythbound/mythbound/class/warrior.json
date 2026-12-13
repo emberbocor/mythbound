@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.class.warrior.description"
   },
-  "icon": "minecraft:iron_sword",
+  "icon": {
+    "sprite": "mythbound:icon/ref_warrior"
+  },
   "order": 0,
   "resource": "mythbound:rage",
   "tree": "mythbound:class/warrior",

@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.origin.revenant.description"
   },
-  "icon": "minecraft:skeleton_skull",
+  "icon": {
+    "sprite": "mythbound:icon/ref_revenant"
+  },
   "order": 5,
   "resource": "mythbound:soul",
   "tree": "mythbound:origin/revenant",

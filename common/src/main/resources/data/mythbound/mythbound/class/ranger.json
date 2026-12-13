@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.class.ranger.description"
   },
-  "icon": "minecraft:bow",
+  "icon": {
+    "sprite": "mythbound:icon/ref_ranger"
+  },
   "order": 1,
   "resource": "mythbound:focus",
   "tree": "mythbound:class/ranger",

@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.origin.beastkin.description"
   },
-  "icon": "minecraft:bone",
+  "icon": {
+    "sprite": "mythbound:icon/ref_beastkin"
+  },
   "order": 3,
   "resource": "mythbound:instinct",
   "tree": "mythbound:origin/beastkin",

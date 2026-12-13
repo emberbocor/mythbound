@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.origin.human.description"
   },
-  "icon": "minecraft:player_head",
+  "icon": {
+    "sprite": "mythbound:icon/ref_human"
+  },
   "order": 0,
   "resource": "mythbound:resolve",
   "tree": "mythbound:origin/human",

@@ -24,6 +24,7 @@ import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
 import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
 import io.github.emberbocor.mythbound.core.platform.ClientServices;
+import io.github.emberbocor.mythbound.core.data.Icon;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -285,7 +286,7 @@ public class CharacterScreen extends Screen {
         int y = tabY();
         MythDraw.sprite(graphics, sprite, x, y, TAB_WIDTH, TAB_HEIGHT);
         PathDefinition definition = ClientState.definition(type);
-        MythDraw.item(graphics, MythDraw.icon(definition == null ? Identifier.withDefaultNamespace("barrier") : definition.icon()), x + 6, y + 9);
+        MythDraw.icon(graphics, definition == null ? Icon.item(Identifier.withDefaultNamespace("barrier")) : definition.icon(), x + 6, y + 9, 16);
     }
 
     private void drawHeader(GuiGraphicsExtractor graphics, PathDefinition definition, @Nullable SkillTree tree, PathProgress progress,
@@ -338,9 +339,9 @@ public class CharacterScreen extends Screen {
             boolean blocked = state == CharacterLogic.UnlockState.EXCLUSIVE || state == CharacterLogic.UnlockState.REVOKED || revoked;
             MythDraw.sprite(graphics, frame(node, unlocked), x, y, size, size, blocked ? 0xFFC86464 : 0xFFFFFFFF);
             if (node.size() == SkillNode.Size.SMALL) {
-                MythDraw.item(graphics, MythDraw.icon(node.icon()), x + 3, y + 3, 0.75F);
+                MythDraw.icon(graphics, node.icon(), x + 3, y + 3, 12);
             } else {
-                MythDraw.item(graphics, MythDraw.icon(node.icon()), x + 5, y + 5);
+                MythDraw.icon(graphics, node.icon(), x + 5, y + 5, 16);
             }
             if (!unlocked && state != CharacterLogic.UnlockState.AVAILABLE) {
                 MythDraw.fill(graphics, x + 2, y + 2, x + size - 2, y + size - 2, 0x90000000);

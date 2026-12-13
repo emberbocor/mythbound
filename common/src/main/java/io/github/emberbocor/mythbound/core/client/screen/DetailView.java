@@ -6,10 +6,10 @@ import java.util.function.Consumer;
 
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
+import io.github.emberbocor.mythbound.core.data.Icon;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
@@ -211,10 +211,10 @@ final class DetailView {
      * One skill: icon, name and level on the first line, then its kind (active or passive) and description. The name
      * wraps instead of running into the level.
      */
-    record SkillRow(ItemStack icon, List<FormattedCharSequence> name, Component level, List<FormattedCharSequence> text) implements Block {
+    record SkillRow(Icon icon, List<FormattedCharSequence> name, Component level, List<FormattedCharSequence> text) implements Block {
         private static final int TEXT_X = 20;
 
-        static SkillRow of(Identifier icon, Component name, boolean active, int level, Component description, int width) {
+        static SkillRow of(Icon icon, Component name, boolean active, int level, Component description, int width) {
             Component levelText = Component.translatable("mythbound.screen.level_short", level);
             int textWidth = width - TEXT_X;
             List<FormattedCharSequence> nameLines = MythDraw.wrap(name.copy().withStyle(ChatFormatting.BOLD),
@@ -222,7 +222,7 @@ final class DetailView {
             Component kind = Component.translatable(active ? "mythbound.screen.kind.active" : "mythbound.screen.kind.passive")
                     .withColor((active ? Palette.SKILL : Palette.PASSIVE) & 0xFFFFFF);
             Component line = description.getString().isEmpty() ? kind : Component.empty().append(kind).append(" · ").append(description);
-            return new SkillRow(MythDraw.icon(icon), nameLines, levelText, MythDraw.wrap(line, textWidth));
+            return new SkillRow(icon, nameLines, levelText, MythDraw.wrap(line, textWidth));
         }
 
         @Override
@@ -232,7 +232,7 @@ final class DetailView {
 
         @Override
         public void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY) {
-            MythDraw.item(graphics, icon, x, y);
+            MythDraw.icon(graphics, icon, x, y, 16);
             int lineY = y;
             for (FormattedCharSequence line : name) {
                 MythDraw.line(graphics, line, x + TEXT_X, lineY, Palette.HEADING, true);
@@ -279,7 +279,7 @@ final class DetailView {
         }
     }
 
-    record Branch(String key, Identifier icon, Component name) {
+    record Branch(String key, Icon icon, Component name) {
     }
 
     /** Buttons for the branches of one evolution level, side by side; the selected one is framed. */
@@ -321,7 +321,7 @@ final class DetailView {
                 MythDraw.choice(graphics, bx, by, buttonWidth, HEIGHT, true, hovered, chosen);
                 int textWidth = MythDraw.width(branch.name());
                 int contentX = bx + Math.max(3, (buttonWidth - 18 - textWidth) / 2);
-                MythDraw.item(graphics, MythDraw.icon(branch.icon()), contentX, by + 2);
+                MythDraw.icon(graphics, branch.icon(), contentX, by + 2, 16);
                 MythDraw.text(graphics, branch.name(), contentX + 18, by + 6, chosen ? Palette.TITLE : 0xFFFFFFFF);
             }
         }

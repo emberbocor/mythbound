@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.class.rogue.description"
   },
-  "icon": "minecraft:ender_eye",
+  "icon": {
+    "sprite": "mythbound:icon/ref_rogue"
+  },
   "order": 2,
   "resource": "mythbound:energy",
   "tree": "mythbound:class/rogue",

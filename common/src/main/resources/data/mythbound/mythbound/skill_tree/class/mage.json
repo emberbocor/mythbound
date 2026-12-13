@@ -7,7 +7,9 @@
       "description": {
         "translate": "mythbound.node.mage.arcane_bolt.description"
       },
-      "icon": "minecraft:amethyst_shard",
+      "icon": {
+        "sprite": "mythbound:icon/ref_arcane_bolt"
+      },
       "skill": {
         "type": "mythbound:projectile",
         "speed": 1.4,
@@ -65,7 +67,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -91,7 +95,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -0.5,
@@ -117,7 +123,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         0.5,
@@ -143,7 +151,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -170,7 +180,9 @@
       "description": {
         "translate": "mythbound.node.mage.mana_flow.description"
       },
-      "icon": "minecraft:lapis_lazuli",
+      "icon": {
+        "sprite": "mythbound:icon/ref_mana_flow"
+      },
       "abilities": [
         {
           "type": "mythbound:resource_regen",
@@ -195,7 +207,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -221,7 +235,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -0.5,
@@ -247,7 +263,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         0.5,
@@ -273,7 +291,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -300,7 +320,9 @@
       "description": {
         "translate": "mythbound.node.mage.arcane_shield.description"
       },
-      "icon": "minecraft:shield",
+      "icon": {
+        "sprite": "mythbound:icon/ref_arcane_shield"
+      },
       "skill": {
         "type": "mythbound:self_buff",
         "actions": [
@@ -339,7 +361,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -365,7 +389,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -0.5,
@@ -391,7 +417,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         0.5,
@@ -417,7 +445,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -444,7 +474,9 @@
       "description": {
         "translate": "mythbound.node.mage.spell_echo.description"
       },
-      "icon": "minecraft:echo_shard",
+      "icon": {
+        "sprite": "mythbound:icon/ref_spell_echo"
+      },
       "abilities": [
         {
           "type": "mythbound:free_cast",
@@ -468,7 +500,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -494,7 +528,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -0.5,
@@ -520,7 +556,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         0.5,
@@ -546,7 +584,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -573,7 +613,9 @@
       "description": {
         "translate": "mythbound.node.mage.mana_barrier.description"
       },
-      "icon": "minecraft:prismarine_crystals",
+      "icon": {
+        "sprite": "mythbound:icon/ref_mana_barrier"
+      },
       "abilities": [
         {
           "type": "mythbound:resource_barrier",
@@ -598,7 +640,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -624,7 +668,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -0.5,
@@ -650,7 +696,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         0.5,
@@ -676,7 +724,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -703,7 +753,9 @@
       "description": {
         "translate": "mythbound.node.mage.arcane_missiles.description"
       },
-      "icon": "minecraft:firework_star",
+      "icon": {
+        "sprite": "mythbound:icon/ref_arcane_missiles"
+      },
       "skill": {
         "type": "mythbound:projectile",
         "count": 3,
@@ -759,7 +811,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -785,7 +839,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -0.5,
@@ -811,7 +867,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         0.5,
@@ -837,7 +895,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -864,7 +924,9 @@
       "description": {
         "translate": "mythbound.node.mage.elementalist.description"
       },
-      "icon": "minecraft:blaze_powder",
+      "icon": {
+        "sprite": "mythbound:icon/ref_elementalist"
+      },
       "evolution": {
         "name": {
           "translate": "mythbound.specialization.elementalist"
@@ -889,7 +951,9 @@
       "description": {
         "translate": "mythbound.node.mage.fireball.description"
       },
-      "icon": "minecraft:fire_charge",
+      "icon": {
+        "sprite": "mythbound:icon/ref_fireball"
+      },
       "skill": {
         "type": "mythbound:projectile",
         "item": "minecraft:fire_charge",
@@ -953,7 +1017,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -4.5,
@@ -979,7 +1045,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -3.5,
@@ -1005,7 +1073,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         -2.5,
@@ -1031,7 +1101,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -1058,7 +1130,9 @@
       "description": {
         "translate": "mythbound.node.mage.frost_nova.description"
       },
-      "icon": "minecraft:packed_ice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_frost_nova"
+      },
       "skill": {
         "type": "mythbound:area_burst",
         "radius": 5,
@@ -1125,7 +1199,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -4.5,
@@ -1151,7 +1227,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -3.5,
@@ -1177,7 +1255,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         -2.5,
@@ -1203,7 +1283,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -1230,7 +1312,9 @@
       "description": {
         "translate": "mythbound.node.mage.thunderstrike.description"
       },
-      "icon": "minecraft:lightning_rod",
+      "icon": {
+        "sprite": "mythbound:icon/ref_thunderstrike"
+      },
       "skill": {
         "type": "mythbound:area_burst",
         "center": "aim",
@@ -1293,7 +1377,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         -4.5,
@@ -1319,7 +1405,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         -3.5,
@@ -1345,7 +1433,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         -2.5,
@@ -1371,7 +1461,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         -1.5,
@@ -1398,7 +1490,9 @@
       "description": {
         "translate": "mythbound.node.mage.elemental_mastery.description"
       },
-      "icon": "minecraft:nether_star",
+      "icon": {
+        "sprite": "mythbound:icon/ref_elemental_mastery"
+      },
       "abilities": [
         {
           "type": "mythbound:element_mastery",
@@ -1447,7 +1541,9 @@
       "description": {
         "translate": "mythbound.node.mage.spellblade.description"
       },
-      "icon": "minecraft:diamond_sword",
+      "icon": {
+        "sprite": "mythbound:icon/ref_spellblade"
+      },
       "evolution": {
         "name": {
           "translate": "mythbound.specialization.spellblade"
@@ -1472,7 +1568,9 @@
       "description": {
         "translate": "mythbound.node.mage.arcane_blade.description"
       },
-      "icon": "minecraft:diamond_sword",
+      "icon": {
+        "sprite": "mythbound:icon/ref_arcane_blade"
+      },
       "skill": {
         "type": "mythbound:weapon_imbue",
         "duration": 200,
@@ -1531,7 +1629,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -1557,7 +1657,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         2.5,
@@ -1583,7 +1685,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         3.5,
@@ -1609,7 +1713,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         4.5,
@@ -1636,7 +1742,9 @@
       "description": {
         "translate": "mythbound.node.mage.mana_strike.description"
       },
-      "icon": "minecraft:lapis_block",
+      "icon": {
+        "sprite": "mythbound:icon/ref_mana_strike"
+      },
       "abilities": [
         {
           "type": "mythbound:trigger",
@@ -1679,7 +1787,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -1705,7 +1815,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         2.5,
@@ -1731,7 +1843,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         3.5,
@@ -1757,7 +1871,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         4.5,
@@ -1784,7 +1900,9 @@
       "description": {
         "translate": "mythbound.node.mage.spectral_blades.description"
       },
-      "icon": "minecraft:iron_sword",
+      "icon": {
+        "sprite": "mythbound:icon/ref_spectral_blades"
+      },
       "skill": {
         "type": "mythbound:spectral_weapon",
         "item": "minecraft:iron_sword",
@@ -1826,7 +1944,9 @@
       "description": {
         "translate": "mythbound.node.stat.health.description"
       },
-      "icon": "minecraft:glistering_melon_slice",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_max_health"
+      },
       "size": "small",
       "position": [
         1.5,
@@ -1852,7 +1972,9 @@
       "description": {
         "translate": "mythbound.node.stat.armor.description"
       },
-      "icon": "minecraft:iron_nugget",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_armor"
+      },
       "size": "small",
       "position": [
         2.5,
@@ -1878,7 +2000,9 @@
       "description": {
         "translate": "mythbound.node.stat.damage.description"
       },
-      "icon": "minecraft:flint",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_attack_damage"
+      },
       "size": "small",
       "position": [
         3.5,
@@ -1904,7 +2028,9 @@
       "description": {
         "translate": "mythbound.node.stat.speed.description"
       },
-      "icon": "minecraft:sugar",
+      "icon": {
+        "sprite": "mythbound:icon/ref_stat_movement_speed"
+      },
       "size": "small",
       "position": [
         4.5,
@@ -1931,7 +2057,9 @@
       "description": {
         "translate": "mythbound.node.mage.spellsurge.description"
       },
-      "icon": "minecraft:glowstone_dust",
+      "icon": {
+        "sprite": "mythbound:icon/ref_spellsurge"
+      },
       "abilities": [
         {
           "type": "mythbound:trigger",

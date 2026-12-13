@@ -2,7 +2,11 @@ package io.github.emberbocor.mythbound.core.client.render;
 
 import java.util.List;
 
+import org.joml.Matrix3x2fStack;
+import org.joml.Vector2f;
+
 import io.github.emberbocor.mythbound.Mythbound;
+import io.github.emberbocor.mythbound.core.data.Icon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -207,6 +211,38 @@ public final class MythDraw {
     public static void itemWithCount(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
         graphics.item(stack, x, y);
         graphics.itemDecorations(font(), stack, x, y);
+    }
+
+    /**
+     * A node, origin or class icon filling {@code size} GUI pixels from {@code x}, {@code y}. A sprite icon uses the size
+     * variant chosen for the shown size in screen pixels ({@link IconSprites#choose}), drawn on whole screen pixels; a
+     * missing sprite shows a barrier.
+     */
+    public static void icon(GuiGraphicsExtractor graphics, Icon icon, int x, int y, int size) {
+        if (icon.sprite()) {
+            Matrix3x2fStack pose = graphics.pose();
+            int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
+            int shown = Math.round(size * guiScale * pose.m00());
+            IconSprites.Variant variant = IconSprites.variant(icon.id(), shown);
+            if (variant != null) {
+                Vector2f corner = pose.transformPosition(x, y, new Vector2f());
+                int offset = (shown - variant.shown()) / 2;
+                int screenX = Math.round(corner.x * guiScale) + offset;
+                int screenY = Math.round(corner.y * guiScale) + offset;
+                pose.pushMatrix();
+                pose.identity();
+                pose.scale(1F / guiScale);
+                sprite(graphics, variant.sprite(icon.id()), screenX, screenY, variant.shown(), variant.shown());
+                pose.popMatrix();
+                return;
+            }
+        }
+        ItemStack stack = icon.sprite() ? new ItemStack(Items.BARRIER) : icon(icon.id());
+        if (size == 16) {
+            item(graphics, stack, x, y);
+        } else {
+            item(graphics, stack, x, y, size / 16F);
+        }
     }
 
     /** An item icon by id; a barrier when the item does not exist. */

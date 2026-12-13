@@ -557,7 +557,7 @@ public class CreationScreen extends Screen {
             boolean selected = tile.id() != null && tile.id().equals(chosen);
             boolean hovered = tile.id() != null && !waiting && mouseX >= x && mouseX < x + tileWidth && mouseY >= y && mouseY < y + TILE_HEIGHT;
             MythDraw.choice(graphics, x, y, tileWidth, TILE_HEIGHT, !waiting || selected, hovered, selected);
-            MythDraw.item(graphics, MythDraw.icon(tile.definition().icon()), x + 4, y + 4);
+            MythDraw.icon(graphics, tile.definition().icon(), x + 4, y + 4, 16);
             boolean subtitle = !tile.definition().subtitle().getString().isEmpty();
             int nameY = subtitle ? y + 3 : y + 8;
             MythDraw.text(graphics, tile.definition().name(), x + 24, nameY, selected ? Palette.TITLE : 0xFFFFFFFF);

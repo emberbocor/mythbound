@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.origin.draconian.description"
   },
-  "icon": "minecraft:dragon_breath",
+  "icon": {
+    "sprite": "mythbound:icon/ref_draconian"
+  },
   "order": 4,
   "resource": "mythbound:heat",
   "tree": "mythbound:origin/draconian",

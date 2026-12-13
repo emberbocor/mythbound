@@ -8,7 +8,9 @@
   "description": {
     "translate": "mythbound.origin.elf.description"
   },
-  "icon": "minecraft:oak_sapling",
+  "icon": {
+    "sprite": "mythbound:icon/ref_elf"
+  },
   "order": 1,
   "resource": "mythbound:spirit",
   "tree": "mythbound:origin/elf",

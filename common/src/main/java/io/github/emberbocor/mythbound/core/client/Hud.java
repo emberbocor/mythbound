@@ -121,7 +121,7 @@ public final class Hud {
         SkillTree tree = ClientState.tree(path);
         if (CharacterLogic.isActiveSkill(tree, progress, key)) {
             SkillNode node = tree.node(key);
-            MythDraw.item(graphics, MythDraw.icon(node.icon()), x + 3, y + 3);
+            MythDraw.icon(graphics, node.icon(), x + 3, y + 3, 16);
             SkillDefinition skill = node.skill().orElseThrow();
             if (skill.cost().isPresent() && !affordable(skill)) {
                 MythDraw.fill(graphics, x + 3, y + 3, x + 19, y + 19, 0xA0000000);
