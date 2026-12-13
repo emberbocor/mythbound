@@ -62,17 +62,17 @@ public final class ClientPayloadHandler {
         }
     }
 
-    /** The player evolved or specialized: shows the new branch on an open character screen and plays the animation. */
+    /** The player evolved or specialized: closes the character screen so the animation is seen, and plays it. */
     public static void handle(EvolutionPayload payload) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof CharacterScreen screen) {
-            screen.showEvolution(payload.path(), payload.node());
-        }
         SkillTree tree = ClientState.tree(payload.path());
         PathDefinition definition = ClientState.definition(payload.path());
         SkillNode node = tree == null ? null : tree.node(payload.node());
         if (!ClientConfig.evolutionAnimation() || definition == null || node == null || node.evolution().isEmpty()) {
             return;
+        }
+        if (minecraft.screen instanceof CharacterScreen || minecraft.screen instanceof EvolutionScreen) {
+            minecraft.setScreen(null);
         }
         Evolution evolution = node.evolution().get();
         String path = payload.path().getSerializedName();

@@ -12,7 +12,6 @@ import io.github.emberbocor.mythbound.core.character.PathProgress;
 import io.github.emberbocor.mythbound.core.client.ClientState;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.render.EntityPreview;
-import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
 import io.github.emberbocor.mythbound.core.data.Icon;
@@ -39,7 +38,7 @@ import net.minecraft.util.FormattedCharSequence;
  * The character screen: a window in the middle of the screen with an Overview tab (origin and class, a rotating model, lore,
  * passives and skill slots, changed through a pop-up) and a skill tree tab for the origin and for the class.
  */
-public final class CharacterScreen extends Screen implements EvolutionOverlay.Host {
+public final class CharacterScreen extends Screen {
     static final int PAD = 7;
     static final int MAX_WIDTH = 480;
     static final int MAX_HEIGHT = 300;
@@ -67,13 +66,6 @@ public final class CharacterScreen extends Screen implements EvolutionOverlay.Ho
     }
 
     public void refresh() {
-        rebuildWidgets();
-    }
-
-    /** Shows the tree of a path with a node (the new evolution or specialization) selected. */
-    public void showEvolution(PathType path, String key) {
-        tab = path == PathType.ORIGIN ? Tab.ORIGIN : Tab.CLASS;
-        (path == PathType.ORIGIN ? originTree : classTree).select(key);
         rebuildWidgets();
     }
 
@@ -404,9 +396,6 @@ public final class CharacterScreen extends Screen implements EvolutionOverlay.Ho
         }
         if (tooltip != null) {
             MythDraw.tooltip(graphics, tooltip, mouseX, mouseY);
-        }
-        if (minecraft.screen == this) {
-            EvolutionOverlay.draw(graphics);
         }
     }
 

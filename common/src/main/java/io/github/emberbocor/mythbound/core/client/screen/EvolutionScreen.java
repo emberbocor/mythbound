@@ -9,7 +9,6 @@ import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import io.github.emberbocor.mythbound.core.character.PathProgress;
 import io.github.emberbocor.mythbound.core.client.ClientState;
-import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
 import io.github.emberbocor.mythbound.core.config.ClientConfig;
@@ -40,7 +39,7 @@ import net.minecraft.util.FormattedCharSequence;
  * permanent-choice warning and a button that has to be held (Enter too) before the unlock is sent. Shown over the
  * character screen, which stays visible behind it.
  */
-public final class EvolutionScreen extends Screen implements EvolutionOverlay.Host {
+public final class EvolutionScreen extends Screen {
     private static final int MAX_WIDTH = 440;
     private static final int MAX_HEIGHT = 300;
     private static final int PAD = 7;
@@ -312,7 +311,6 @@ public final class EvolutionScreen extends Screen implements EvolutionOverlay.Ho
                 MythDraw.tooltip(graphics, tooltip, mouseX, mouseY);
             }
         }
-        EvolutionOverlay.draw(graphics);
     }
 
     private void drawCard(GuiGraphicsExtractor graphics, int index, int mouseX, int mouseY) {

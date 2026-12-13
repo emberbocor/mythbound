@@ -223,12 +223,6 @@ final class TreePage {
         }
     }
 
-    /** Selects a node and centres on it again. */
-    void select(String key) {
-        selected = key;
-        centered = false;
-    }
-
     /** Centres the tree horizontally and the selected node vertically, once. */
     private void center(SkillTree tree) {
         if (centered || tree.nodes().isEmpty()) {

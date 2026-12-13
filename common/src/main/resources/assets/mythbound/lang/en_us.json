@@ -109,7 +109,6 @@
   "mythbound.item.dwarf_forged": "Dwarf-forged",
   "mythbound.message.announce.evolution": "%s has evolved into %s",
   "mythbound.message.announce.specialization": "%s has specialized as %s",
-  "mythbound.message.evolved": "You evolved into %s.",
   "mythbound.message.item_disabled": "This item is disabled on this server.",
   "mythbound.message.item_missing": "You need the matching scroll in your inventory.",
   "mythbound.message.level_up.class": "%s reached class level %s.",

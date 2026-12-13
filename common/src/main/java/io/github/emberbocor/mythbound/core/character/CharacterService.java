@@ -374,7 +374,6 @@ public final class CharacterService {
         if (node == null) {
             return added;
         }
-        node.evolution().ifPresent(evolution -> player.sendSystemMessage(Component.translatable("mythbound.message.evolved", evolution.name())));
         if (node.skill().isPresent()) {
             boolean slotted = false;
             for (int i = 0; i < PathProgress.MAX_SLOTS; i++) {

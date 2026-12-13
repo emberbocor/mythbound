@@ -14,7 +14,7 @@ import net.minecraft.util.Util;
 /**
  * The evolution animation on screen: a warm flash (origin only), the branch emblem bouncing in at the top centre with
  * rays turning behind it, then the title lines; everything fades out at the end. Drawn as a HUD layer, so the player
- * keeps moving; a screen that implements {@link Host} draws it on top of itself instead.
+ * keeps moving; the character screen is closed before it starts.
  */
 public final class EvolutionOverlay {
     private static final int FLASH_AT = 200;
@@ -22,17 +22,13 @@ public final class EvolutionOverlay {
     private static final int EMBLEM_AT = 500;
     private static final int TEXT_AT = 1000;
     private static final int TEXT_FADE = 300;
-    private static final int FADE_OUT = 600;
+    private static final int FADE_OUT = 800;
     private static final float[] BOUNCE = {0.5F, 0.8F, 1.15F, 0.95F};
     private static final int BOUNCE_STEP = 80;
 
-    /** A screen that draws the animation over itself. */
-    public interface Host {
-    }
-
     private record Animation(Icon emblem, int color, boolean evolution, Component intro, Component title, Component subtitle) {
         int duration() {
-            return evolution ? 3600 : 2600;
+            return evolution ? 4800 : 3600;
         }
     }
 
@@ -56,13 +52,13 @@ public final class EvolutionOverlay {
     /** HUD layer. */
     public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!minecraft.options.hideGui && !(minecraft.screen instanceof Host)) {
+        if (!minecraft.options.hideGui) {
             draw(graphics);
         }
     }
 
     /** Draws the current frame, if an animation is playing. */
-    public static void draw(GuiGraphicsExtractor graphics) {
+    private static void draw(GuiGraphicsExtractor graphics) {
         Animation current = animation;
         if (current == null) {
             return;
