@@ -73,6 +73,11 @@ public final class CharacterData {
         return path.getSerializedName() + ":" + node;
     }
 
+    /** A copy of the saved state, for a payload that is encoded off the server thread. */
+    public CharacterData snapshot() {
+        return CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this).getOrThrow()).getOrThrow();
+    }
+
     /** Copies the saved state of {@code other} into this one (player clone). */
     public void copyFrom(CharacterData other) {
         CharacterData copy = CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,
