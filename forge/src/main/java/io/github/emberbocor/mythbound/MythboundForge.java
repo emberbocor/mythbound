@@ -72,6 +72,11 @@ public final class MythboundForge {
             event.addListener(new DefinitionLoader(state -> registries));
         });
         RegisterCommandsEvent.BUS.addListener(event -> MythboundCommand.register(event.getDispatcher()));
+        PlayerEvent.StartTracking.BUS.addListener(event -> {
+            if (event.getEntity() instanceof ServerPlayer tracker) {
+                io.github.emberbocor.mythbound.core.character.AppearanceSync.startTracking(event.getTarget(), tracker);
+            }
+        });
         PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 MythboundEvents.playerJoined(player);

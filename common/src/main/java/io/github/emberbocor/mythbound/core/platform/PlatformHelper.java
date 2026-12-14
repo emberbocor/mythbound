@@ -17,6 +17,9 @@ public interface PlatformHelper {
 
     void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
 
+    /** P6a test: every player tracking the entity (not the entity itself). */
+    void sendToTracking(net.minecraft.world.entity.Entity entity, CustomPacketPayload payload);
+
     /** The loader's swim speed attribute, if it has one. */
     default Optional<Holder<Attribute>> swimSpeedAttribute() {
         return Optional.empty();

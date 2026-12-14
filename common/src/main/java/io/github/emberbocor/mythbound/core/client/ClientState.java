@@ -191,5 +191,6 @@ public final class ClientState {
         COOLDOWNS.clear();
         COOLDOWN_TOTALS.clear();
         received = false;
+        io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceClient.clear();
     }
 }

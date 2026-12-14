@@ -25,4 +25,9 @@ public final class FabricPlatformHelper implements PlatformHelper {
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         ServerPlayNetworking.send(player, payload);
     }
+
+    @Override
+    public void sendToTracking(net.minecraft.world.entity.Entity entity, CustomPacketPayload payload) {
+        net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(entity).forEach(player -> ServerPlayNetworking.send(player, payload));
+    }
 }

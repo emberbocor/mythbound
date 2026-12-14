@@ -38,6 +38,7 @@ public final class ForgeNetwork {
                 .addMain(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
+                .addMain(io.github.emberbocor.mythbound.core.network.AppearancePayload.TYPE, io.github.emberbocor.mythbound.core.network.AppearancePayload.STREAM_CODEC.cast(), (payload, context) -> io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceClient.handle(payload))
                 .serverbound()
                 .addMain(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC.cast(), (payload, context) -> {
                     ServerPlayer player = context.getSender();
@@ -74,6 +75,10 @@ public final class ForgeNetwork {
 
     public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         channel.send(payload, PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendToTracking(net.minecraft.world.entity.Entity entity, CustomPacketPayload payload) {
+        channel.send(payload, PacketDistributor.TRACKING_ENTITY.with(entity));
     }
 
     public static void sendToServer(CustomPacketPayload payload) {

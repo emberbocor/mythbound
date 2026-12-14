@@ -104,6 +104,7 @@ public final class CharacterService {
         Services.PLATFORM.sendToPlayer(player, new CharacterPayload(data.snapshot(), status(data, PathType.ORIGIN), status(data, PathType.CLASS)));
         data.resourcesDirty = false;
         data.lastResourceSync = player.level().getGameTime();
+        AppearanceSync.update(player);
     }
 
     private static void syncResources(ServerPlayer player, CharacterData data) {
@@ -171,6 +172,7 @@ public final class CharacterService {
         Summons.removeAll(player);
         SpectralWeapons.removeAll(player);
         EvolutionEffects.remove(player);
+        AppearanceSync.remove(player);
     }
 
     public static void onDefinitionsReloaded(ServerPlayer player) {

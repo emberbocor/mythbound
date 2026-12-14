@@ -40,6 +40,15 @@ public final class MythboundCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("mythbound")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+        root.then(Commands.literal("appearance").then(Commands.argument("targets", EntityArgument.players())
+                .then(Commands.literal("show").executes(context -> {
+                    EntityArgument.getPlayers(context, "targets").forEach(player -> io.github.emberbocor.mythbound.core.character.AppearanceSync.setShown(player, true));
+                    return 1;
+                }))
+                .then(Commands.literal("hide").executes(context -> {
+                    EntityArgument.getPlayers(context, "targets").forEach(player -> io.github.emberbocor.mythbound.core.character.AppearanceSync.setShown(player, false));
+                    return 1;
+                }))));
         root.then(Commands.literal("info").then(Commands.argument("player", EntityArgument.player())
                 .executes(MythboundCommand::info)));
         root.then(Commands.literal("reset").then(Commands.argument("targets", EntityArgument.players())

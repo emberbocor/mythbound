@@ -31,6 +31,11 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public void sendToTracking(net.minecraft.world.entity.Entity entity, CustomPacketPayload payload) {
+        PacketDistributor.sendToPlayersTrackingEntity(entity, payload);
+    }
+
+    @Override
     public Optional<Holder<Attribute>> swimSpeedAttribute() {
         return Optional.of(NeoForgeMod.SWIM_SPEED);
     }

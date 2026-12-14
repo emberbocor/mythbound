@@ -29,6 +29,11 @@ public final class ForgePlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public void sendToTracking(net.minecraft.world.entity.Entity entity, CustomPacketPayload payload) {
+        ForgeNetwork.sendToTracking(entity, payload);
+    }
+
+    @Override
     public Optional<Holder<Attribute>> swimSpeedAttribute() {
         return Optional.of(ForgeMod.SWIM_SPEED.getHolder().orElseThrow());
     }

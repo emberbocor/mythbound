@@ -28,6 +28,15 @@ public final class MythboundFabricClient implements ClientModInitializer {
         KeyBindings.create(KeyMapping.Category.register(KeyBindings.CATEGORY)).forEach(KeyMappingHelper::registerKeyMapping);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Mythbound.id("hud"), Hud::render);
         HudElementRegistry.attachElementAfter(Mythbound.id("hud"), Mythbound.id("evolution"), EvolutionOverlay::render);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceModels.DRACONIAN, io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceModels::draconian);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceModels.DRACONIAN_WINGS, io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceModels::wings);
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (type == net.minecraft.world.entity.EntityType.PLAYER && renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+                helper.register(new io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceLayer(avatar, context.getModelSet(), context.getEquipmentAssets()));
+            }
+        });
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRenderEvents.ALLOW_CAPE_RENDER.register(io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceClient::allowCape);
+        ClientPlayNetworking.registerGlobalReceiver(io.github.emberbocor.mythbound.core.network.AppearancePayload.TYPE, (payload, context) -> io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceClient.handle(payload));
         ClientTickEvents.END_CLIENT_TICK.register(client -> MythboundClient.tick());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> CharacterButton.attach(screen, Screens.getWidgets(screen)::add));
         ClientPlayNetworking.registerGlobalReceiver(DefinitionsPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));

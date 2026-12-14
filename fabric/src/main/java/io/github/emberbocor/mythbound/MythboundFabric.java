@@ -64,6 +64,7 @@ public final class MythboundFabric implements ModInitializer {
                 new DefinitionLoader(state -> state.get(ResourceLoader.REGISTRY_LOOKUP_KEY)));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> MythboundCommand.register(dispatcher));
         ServerPlayerEvents.JOIN.register(MythboundEvents::playerJoined);
+        net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register(io.github.emberbocor.mythbound.core.character.AppearanceSync::startTracking);
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> MythboundEvents.playerRespawned(newPlayer));
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> MythboundEvents.playerChangedDimension(player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MythboundEvents.playerLeft(handler.player));
@@ -110,6 +111,7 @@ public final class MythboundFabric implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(io.github.emberbocor.mythbound.core.network.AppearancePayload.TYPE, io.github.emberbocor.mythbound.core.network.AppearancePayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(UnlockNodePayload.TYPE, UnlockNodePayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.STREAM_CODEC.cast());

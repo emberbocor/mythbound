@@ -537,7 +537,8 @@ public class CreationScreen extends Screen {
             int top = mainY() + 3;
             int bottom = mainBottom() - 3;
             int size = (int) Math.max(8, Math.min((bottom - top - 8) / 2.1, (previewWidth() - 8) / 1.2));
-            EntityPreview.rotating(graphics, minecraft.player, innerX() + 2, top, innerX() + previewWidth() - 2, bottom, size);
+            io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceClient.preview(origin == null ? null : new io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceClient.Look(origin, ""));
+            EntityPreview.rotating(graphics, minecraft.player, innerX() + 2, top, innerX() + previewWidth() - 2, bottom, size, io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceClient.PREVIEW_ID);
         }
         drawDetailHeader(graphics, mouseX, mouseY);
         details.render(graphics, mouseX, mouseY);

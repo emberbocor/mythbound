@@ -17,6 +17,11 @@ public final class EntityPreview {
     }
 
     public static void rotating(GuiGraphicsExtractor graphics, LivingEntity entity, int x0, int y0, int x1, int y1, int size) {
+        rotating(graphics, entity, x0, y0, x1, y1, size, 0);
+    }
+
+    /** {@code stateId} non-zero replaces the render state id (the wizard shows the chosen origin's appearance). */
+    public static void rotating(GuiGraphicsExtractor graphics, LivingEntity entity, int x0, int y0, int x1, int y1, int size, int stateId) {
         float angle = (System.currentTimeMillis() % 9000L) / 9000.0F * 360.0F;
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity, ?> renderer = dispatcher.getRenderer(entity);
@@ -30,6 +35,9 @@ public final class EntityPreview {
             living.boundingBoxWidth = living.boundingBoxWidth / living.scale;
             living.boundingBoxHeight = living.boundingBoxHeight / living.scale;
             living.scale = 1.0F;
+        }
+        if (stateId != 0 && state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar) {
+            avatar.id = stateId;
         }
         Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
         Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);

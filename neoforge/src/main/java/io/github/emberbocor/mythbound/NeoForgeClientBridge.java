@@ -31,4 +31,8 @@ final class NeoForgeClientBridge {
     static void handle(EvolutionPayload payload) {
         ClientPayloadHandler.handle(payload);
     }
+
+    static void handle(io.github.emberbocor.mythbound.core.network.AppearancePayload payload) {
+        io.github.emberbocor.mythbound.core.client.render.appearance.AppearanceClient.handle(payload);
+    }
 }

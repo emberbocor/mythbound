@@ -81,6 +81,11 @@ public final class MythboundNeoForge {
         bus.addListener((AddServerReloadListenersEvent event) ->
                 event.addListener(DefinitionLoader.ID, new NeoForgeDefinitionLoader()));
         bus.addListener((RegisterCommandsEvent event) -> MythboundCommand.register(event.getDispatcher()));
+        bus.addListener((PlayerEvent.StartTracking event) -> {
+            if (event.getEntity() instanceof ServerPlayer tracker) {
+                io.github.emberbocor.mythbound.core.character.AppearanceSync.startTracking(event.getTarget(), tracker);
+            }
+        });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 MythboundEvents.playerJoined(player);
@@ -218,6 +223,7 @@ public final class MythboundNeoForge {
                 .playToClient(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToClient(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToClient(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
+                .playToClient(io.github.emberbocor.mythbound.core.network.AppearancePayload.TYPE, io.github.emberbocor.mythbound.core.network.AppearancePayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToServer(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC, (payload, context) -> {
                     if (context.player() instanceof ServerPlayer player) {
                         ServerPayloadHandler.handle(player, payload);
