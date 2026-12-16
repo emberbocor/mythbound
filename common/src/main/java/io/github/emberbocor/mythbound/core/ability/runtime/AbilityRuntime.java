@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.ability.runtime;
 
+import io.github.emberbocor.mythbound.core.MythboundEvents;
 import io.github.emberbocor.mythbound.core.ability.Allies;
 import io.github.emberbocor.mythbound.core.ability.DeathPreventionAbility;
 import io.github.emberbocor.mythbound.core.ability.ElementMasteryAbility;
@@ -7,7 +8,6 @@ import io.github.emberbocor.mythbound.core.ability.LavaSwimAbility;
 import io.github.emberbocor.mythbound.core.ability.MovementSkill;
 import io.github.emberbocor.mythbound.core.ability.SunlightAbility;
 import io.github.emberbocor.mythbound.core.ability.WeaponImbueSkill;
-import io.github.emberbocor.mythbound.core.ability.WingsAbility;
 import io.github.emberbocor.mythbound.core.ability.condition.StateConditions;
 import io.github.emberbocor.mythbound.core.api.AbilityActions;
 import io.github.emberbocor.mythbound.core.api.AbilityContext;
@@ -55,7 +55,7 @@ public final class AbilityRuntime {
     private static final int CONDITION_INTERVAL = 10;
     private static final int CONDITIONAL_EFFECT_DURATION = 100;
     private static final int LANDING_TIMEOUT = 100;
-    private static final int GLIDE_START = 4;
+    static final int GLIDE_START = 4;
     private static boolean redirecting;
     private static int skillDamageDepth;
 
@@ -127,28 +127,19 @@ public final class AbilityRuntime {
     }
 
     public static boolean isGliding(ServerPlayer player) {
-        return state(player).glide != null;
+        return state(player).glide != null || state(player).flight.activeLaunch();
     }
 
-    /** Whether {@code entity} glides with a glide skill (it needs no elytra then). */
-    public static boolean canGlide(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player) || entity.onGround() || entity.isInWater() || entity.isPassenger()) {
+    public static boolean canGlide(ServerPlayer player) {
+        if (player.onGround() || player.isInWater() || player.isPassenger()) {
             return false;
         }
-        AbilityState.Glide glide = state(player).glide;
-        return glide != null && player.level().getGameTime() - glide.start() >= GLIDE_START
-                || !player.hasEffect(MobEffects.LEVITATION) && wings(player) != null;
-    }
-
-    /** The wings passive of the player, if any. */
-    @Nullable
-    public static WingsAbility wings(ServerPlayer player) {
-        for (AbilityState.Entry entry : state(player).entries) {
-            if (entry.ability() instanceof WingsAbility wings) {
-                return wings;
-            }
+        AbilityState state = state(player);
+        if (state.glide != null && player.level().getGameTime() - state.glide.start() >= GLIDE_START) {
+            return true;
         }
-        return null;
+        return player.isFallFlying() ? state.flight.continuing(player)
+                || state.flight.legacyWings() && !player.hasEffect(MobEffects.LEVITATION) : state.flight.canStart(player);
     }
 
     /** A modifier on the player's {@code attribute} for {@code duration} ticks; the same id replaces the old one. */
@@ -450,14 +441,18 @@ public final class AbilityRuntime {
             state.projectileImbue = null;
         }
         tickLanding(player, state, time);
-        tickGlide(player, state, time);
-        state.temporary.removeIf(temporary -> {
+        if (state.temporary.removeIf(temporary -> {
             if (temporary.until() > time) {
                 return false;
             }
             state.entries.removeAll(temporary.entries());
             return true;
-        });
+        })) {
+            state.flight.refresh(player, state.entries);
+        }
+        state.flight.payForClimb(player);
+        tickGlide(player, state, time);
+        state.flight.tick(player);
     }
 
     /** Ticks the player stood still in a row. */
@@ -506,7 +501,7 @@ public final class AbilityRuntime {
             CharacterService.setCooldown(player, glide.path(), glide.node(), glide.cooldown()[0]);
             return;
         }
-        if (age == GLIDE_START && !player.isFallFlying()) {
+        if (age == GLIDE_START && !player.isFallFlying() && MythboundEvents.allowGlide.test(player)) {
             player.startFallFlying();
         }
         CharacterService.setCooldown(player, glide.path(), glide.node(), glide.cooldown()[0]);
@@ -779,6 +774,7 @@ public final class AbilityRuntime {
         }
         state.entries.addAll(entries);
         state.temporary.add(new AbilityState.Temporary(path, node, entries, player.level().getGameTime() + duration));
+        state.flight.refresh(player, state.entries);
     }
 
     /** After the passives are rebuilt: the temporary ones still running come back. */

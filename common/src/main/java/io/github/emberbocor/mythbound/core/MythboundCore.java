@@ -32,6 +32,7 @@ import io.github.emberbocor.mythbound.core.ability.MobNeutralityAbility;
 import io.github.emberbocor.mythbound.core.ability.MovementFlagAbility;
 import io.github.emberbocor.mythbound.core.ability.MovementSkill;
 import io.github.emberbocor.mythbound.core.ability.NatureFlagAbility;
+import io.github.emberbocor.mythbound.core.ability.NaturalWingsAbility;
 import io.github.emberbocor.mythbound.core.ability.NightSightAbility;
 import io.github.emberbocor.mythbound.core.ability.PetModifierAbility;
 import io.github.emberbocor.mythbound.core.ability.PlaceBlocksSkill;
@@ -129,6 +130,7 @@ public final class MythboundCore {
         AbilityTypes.registerPassive(id("pet_modifier"), PetModifierAbility.CODEC);
         AbilityTypes.registerPassive(id("reveal"), RevealAbility.CODEC);
         AbilityTypes.registerPassive(id("resource_regen"), ResourceRegenAbility.CODEC);
+        AbilityTypes.registerPassive(id("natural_wings"), NaturalWingsAbility.CODEC);
         AbilityTypes.registerPassive(id("wings"), WingsAbility.CODEC);
         AbilityTypes.registerPassive(id("sunlight_burn"), SunlightAbility.Burn.CODEC);
         AbilityTypes.registerPassive(id("sunlight_tolerance"), SunlightAbility.Tolerance.CODEC);

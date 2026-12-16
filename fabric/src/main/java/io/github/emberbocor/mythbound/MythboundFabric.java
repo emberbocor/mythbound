@@ -12,6 +12,7 @@ import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
@@ -30,6 +31,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -52,6 +54,7 @@ public final class MythboundFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         MythboundCore.init();
+        MythboundEvents.allowGlide = player -> EntityElytraEvents.ALLOW.invoker().allowElytraFlight(player);
         MythboundEffects.register((id, effect) -> Registry.register(BuiltInRegistries.MOB_EFFECT, id, effect));
         MythboundBlocks.register((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
         MythboundItems.register((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
@@ -66,7 +69,7 @@ public final class MythboundFabric implements ModInitializer {
         ServerPlayerEvents.JOIN.register(MythboundEvents::playerJoined);
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> MythboundEvents.playerRespawned(newPlayer));
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> MythboundEvents.playerChangedDimension(player));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MythboundEvents.playerLeft(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> MythboundEvents.playerLeft(handler.player)));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             server.getPlayerList().getPlayers().forEach(MythboundEvents::playerTick);
             MythboundEvents.serverTick(server);
@@ -107,6 +110,7 @@ public final class MythboundFabric implements ModInitializer {
     private static void registerPayloads() {
         PayloadTypeRegistry.clientboundPlay().register(DefinitionsPayload.TYPE, DefinitionsPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(FlightPayload.TYPE, FlightPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast());

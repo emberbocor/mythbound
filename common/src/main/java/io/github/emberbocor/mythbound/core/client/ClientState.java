@@ -1,7 +1,9 @@
 package io.github.emberbocor.mythbound.core.client;
 
 import io.github.emberbocor.mythbound.core.ability.LavaSwimAbility;
-import io.github.emberbocor.mythbound.core.ability.WingsAbility;
+import io.github.emberbocor.mythbound.core.network.FlightPayload;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import java.util.ArrayList;
@@ -30,6 +32,9 @@ public final class ClientState {
     private static final Map<String, Integer> COOLDOWNS = new HashMap<>();
     private static final Map<String, Integer> COOLDOWN_TOTALS = new HashMap<>();
     private static boolean received;
+    private static FlightPayload flight = FlightPayload.NONE;
+    @Nullable
+    private static ClientPacketListener flightConnection;
 
     private ClientState() {
     }
@@ -83,19 +88,14 @@ public final class ClientState {
         return strength;
     }
 
-    /** The wings passive of this client's player with the path it belongs to, or {@code null}. */
-    @Nullable
-    public static Map.Entry<PathType, WingsAbility> wings() {
-        if (received && character.created()) {
-            for (PathType path : PathType.values()) {
-                for (PassiveAbility passive : CharacterLogic.passives(definition(path), tree(path), character.path(path))) {
-                    if (passive instanceof WingsAbility wings) {
-                        return Map.entry(path, wings);
-                    }
-                }
-            }
-        }
-        return null;
+    static void setFlight(FlightPayload payload) {
+        flightConnection = Minecraft.getInstance().getConnection();
+        flight = payload;
+    }
+
+    static FlightPayload flight() {
+        return received && flightConnection != null && flightConnection == Minecraft.getInstance().getConnection()
+                ? flight : FlightPayload.NONE;
     }
 
     /** The lava swim passive of this client's player, or {@code null}. */
@@ -151,6 +151,8 @@ public final class ClientState {
     static void setDefinitions(DefinitionSet newDefinitions, ServerSettings newSettings) {
         definitions = newDefinitions;
         settings = newSettings;
+        flightConnection = null;
+        flight = FlightPayload.NONE;
         received = false;
     }
 
@@ -190,6 +192,8 @@ public final class ClientState {
         character = new CharacterData();
         COOLDOWNS.clear();
         COOLDOWN_TOTALS.clear();
+        flightConnection = null;
+        flight = FlightPayload.NONE;
         received = false;
     }
 }

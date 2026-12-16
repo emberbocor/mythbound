@@ -985,6 +985,11 @@
         },
         "accent_color": "#E8452E"
       },
+      "abilities": [
+        {
+          "type": "mythbound:natural_wings"
+        }
+      ],
       "position": [
         -3,
         12
@@ -1009,6 +1014,7 @@
       "abilities": [
         {
           "type": "mythbound:wings",
+          "mode": "thrust",
           "climb_min_pitch": 10,
           "climb_max_pitch": 40,
           "stall_pitch": 60,
@@ -1744,6 +1750,11 @@
         },
         "accent_color": "#A64BE0"
       },
+      "abilities": [
+        {
+          "type": "mythbound:natural_wings"
+        }
+      ],
       "position": [
         3,
         12
@@ -1768,6 +1779,7 @@
       "abilities": [
         {
           "type": "mythbound:wings",
+          "mode": "thrust",
           "climb_min_pitch": 10,
           "climb_max_pitch": 40,
           "stall_pitch": 60,

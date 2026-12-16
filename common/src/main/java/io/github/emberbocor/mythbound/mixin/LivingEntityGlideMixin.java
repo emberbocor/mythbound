@@ -1,7 +1,10 @@
 package io.github.emberbocor.mythbound.mixin;
 
 import io.github.emberbocor.mythbound.core.MythboundEvents;
+import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -15,17 +18,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityGlideMixin {
     @Inject(method = "canGlide", at = @At("HEAD"), cancellable = true)
     private void mythbound$canGlide(CallbackInfoReturnable<Boolean> cir) {
-        if (MythboundEvents.canGlide((LivingEntity) (Object) this)) {
-            cir.setReturnValue(true);
+        if ((Object) this instanceof Player player && !player.isFallFlying() && MythboundEvents.canGlide(player)) {
+            cir.setReturnValue(MythboundEvents.allowGlide.test(player));
         }
     }
 
-    /** Vanilla damages a glider item here: skipped only when no glider is worn (a real elytra still wears out). */
+    /** Natural flight never uses the equipped glider. Legacy flight still wears a real glider. */
     @Inject(method = "updateFallFlying", at = @At("HEAD"), cancellable = true)
     private void mythbound$updateFallFlying(CallbackInfo ci) {
-        LivingEntity self = (LivingEntity) (Object) this;
-        if (MythboundEvents.canGlide(self) && !mythbound$wearsGlider(self)) {
-            self.checkFallDistanceAccumulation();
+        if ((Object) this instanceof ServerPlayer player && MythboundEvents.canGlide(player)
+                && (AbilityRuntime.state(player).flight.continuing(player) || !mythbound$wearsGlider(player))) {
+            player.checkFallDistanceAccumulation();
+            if (!MythboundEvents.allowGlide.test(player)) {
+                player.stopFallFlying();
+            }
             ci.cancel();
         }
     }

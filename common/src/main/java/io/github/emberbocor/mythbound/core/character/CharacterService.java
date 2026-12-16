@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
+import io.github.emberbocor.mythbound.core.ability.GlideSkill;
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityState;
 import io.github.emberbocor.mythbound.core.ability.runtime.Fx;
 import io.github.emberbocor.mythbound.core.ability.runtime.Projectiles;
@@ -103,6 +104,7 @@ public final class CharacterService {
         CharacterData data = get(player);
         Services.PLATFORM.sendToPlayer(player, new CharacterPayload(data.snapshot(), status(data, PathType.ORIGIN), status(data, PathType.CLASS)));
         data.resourcesDirty = false;
+        data.flightResourceChanged = false;
         data.lastResourceSync = player.level().getGameTime();
     }
 
@@ -110,6 +112,7 @@ public final class CharacterService {
         Services.PLATFORM.sendToPlayer(player, new ResourcesPayload(data.path(PathType.ORIGIN).resource(),
                 data.path(PathType.CLASS).resource(), new HashMap<>(data.cooldowns())));
         data.resourcesDirty = false;
+        data.flightResourceChanged = false;
         data.lastResourceSync = player.level().getGameTime();
     }
 
@@ -142,6 +145,7 @@ public final class CharacterService {
 
     public static void onJoin(ServerPlayer player) {
         CharacterData data = get(player);
+        data.abilities.flight.syncOnRefresh();
         syncDefinitions(player);
         refresh(player, data);
         if (!data.created()) {
@@ -156,6 +160,7 @@ public final class CharacterService {
 
     /** After respawn or a dimension change: the entity may be new, so passives are applied again. */
     public static void onRespawn(ServerPlayer player) {
+        get(player).abilities.flight.endSession(player);
         AbilityRuntime.clearRuntime(player);
         refresh(player, get(player));
     }
@@ -168,12 +173,14 @@ public final class CharacterService {
     }
 
     public static void onLeave(ServerPlayer player) {
+        get(player).abilities.flight.endSession(player);
         Summons.removeAll(player);
         SpectralWeapons.removeAll(player);
         EvolutionEffects.remove(player);
     }
 
     public static void onDefinitionsReloaded(ServerPlayer player) {
+        get(player).abilities.flight.syncOnRefresh();
         syncDefinitions(player);
         refresh(player, get(player));
     }
@@ -195,6 +202,7 @@ public final class CharacterService {
 
     public static void onDeath(ServerPlayer player) {
         CharacterData data = get(player);
+        data.abilities.flight.endSession(player);
         if (!data.created() || !config().deathPenalty) {
             return;
         }
@@ -227,6 +235,7 @@ public final class CharacterService {
     /** Starts the path over on {@code id} at level 1; old progress (and evolution) is lost. */
     public static void changePath(ServerPlayer player, PathType path, Identifier id, boolean starterKit) {
         CharacterData data = get(player);
+        data.abilities.flight.resetPath(path);
         data.path(path).reset(Optional.of(id));
         data.cooldowns().keySet().removeIf(key -> key.startsWith(path.getSerializedName() + ":"));
         refresh(player, data);
@@ -240,6 +249,7 @@ public final class CharacterService {
         CharacterData data = get(player);
         data.setCreated(false);
         for (PathType path : PathType.values()) {
+            data.abilities.flight.resetPath(path);
             data.path(path).reset(Optional.empty());
         }
         data.cooldowns().clear();
@@ -468,11 +478,15 @@ public final class CharacterService {
             AbilityRuntime.uncast(player, element);
             return;
         }
-        if (payer != null && !AbilityRuntime.freeCast(player, data.path(PathType.ORIGIN) == payer ? PathType.ORIGIN : PathType.CLASS)) {
+        // Glide already drained its own bar. An explicit cost on another bar still applies.
+        if (payer != null && !(skill.effect() instanceof GlideSkill && payer == progress)
+                && !AbilityRuntime.freeCast(player, data.path(PathType.ORIGIN) == payer ? PathType.ORIGIN : PathType.CLASS)) {
             payer.setResource(payer.resource() - cost);
         }
         int cooldown = (int) Math.round(skill.cooldown() * config().cooldownMultiplier);
-        if (cooldown > 0) {
+        if (skill.effect() instanceof GlideSkill glide && glide.mode() == GlideSkill.Mode.LAUNCH) {
+            data.abilities.flight.launch(player, path, key, cooldown);
+        } else if (cooldown > 0) {
             data.cooldowns().put(cooldownKey, cooldown);
         }
         Fx.particles(level, skill.particles(), player.getX(), player.getY() + 1.0, player.getZ());
@@ -603,6 +617,10 @@ public final class CharacterService {
     private static void setResource(CharacterData data, PathProgress progress, ResourceDefinition resource, float value) {
         float clamped = Math.max(0, Math.min(resource.max(), value));
         if (clamped != progress.resource()) {
+            if ((progress.resource() > 0) != (clamped > 0)
+                    && data.abilities.flight.usesResource(progress == data.path(PathType.ORIGIN) ? PathType.ORIGIN : PathType.CLASS)) {
+                data.flightResourceChanged = true;
+            }
             progress.setResource(clamped);
             data.resourcesDirty = true;
         }
@@ -611,6 +629,7 @@ public final class CharacterService {
     public static void tick(ServerPlayer player) {
         CharacterData data = get(player);
         if (!data.created()) {
+            data.abilities.flight.tick(player);
             return;
         }
         EvolutionEffects.tick(player);
@@ -657,7 +676,7 @@ public final class CharacterService {
                 player.addEffect(new MobEffectInstance(effect.effect(), EFFECT_DURATION, effect.amplifier(), true, effect.showIcon(), effect.showIcon()));
             }
         }
-        if (data.resourcesDirty && time - data.lastResourceSync >= RESOURCE_SYNC_INTERVAL) {
+        if (data.resourcesDirty && (data.flightResourceChanged || time - data.lastResourceSync >= RESOURCE_SYNC_INTERVAL)) {
             syncResources(player, data);
         }
     }
@@ -809,6 +828,7 @@ public final class CharacterService {
             player.addEffect(new MobEffectInstance(effect.effect(), EFFECT_DURATION, effect.amplifier(), true, effect.showIcon(), effect.showIcon()));
         }
         AbilityRuntime.restoreTemporary(player);
+        state.flight.refresh(player, data.created() ? state.entries : List.of());
         AbilityRuntime.refreshConditionals(player);
     }
 

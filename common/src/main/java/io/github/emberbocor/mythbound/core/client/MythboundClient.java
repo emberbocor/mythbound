@@ -2,13 +2,13 @@ package io.github.emberbocor.mythbound.core.client;
 
 import io.github.emberbocor.mythbound.core.MythboundEvents;
 import io.github.emberbocor.mythbound.core.ability.WingsAbility;
+import io.github.emberbocor.mythbound.core.ability.runtime.FlightState;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterScreen;
 import io.github.emberbocor.mythbound.core.client.screen.CreationScreen;
 import io.github.emberbocor.mythbound.core.config.ClientConfig;
 import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
 import io.github.emberbocor.mythbound.core.platform.ClientServices;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -23,13 +23,18 @@ public final class MythboundClient {
         MythboundEvents.clientDrawTime = player -> player == Minecraft.getInstance().player ? ClientState.drawTimeMultiplier() : 1.0;
         MythboundEvents.clientSwimSpeed = player -> player == Minecraft.getInstance().player ? ClientState.swimSpeedMultiplier() : 1.0;
         MythboundEvents.clientCanGlide = player -> player == Minecraft.getInstance().player && !player.onGround() && !player.isPassenger()
-                && !player.isInWater() && !player.hasEffect(MobEffects.LEVITATION) && ClientState.wings() != null;
+                && !player.isInWater() && !player.hasEffect(MobEffects.LEVITATION)
+                && (ClientState.flight().natural() && FlightState.canFly(player)
+                || ClientState.flight().climb().filter(c -> c.wings().mode() == WingsAbility.Mode.LEGACY).isPresent());
         MythboundEvents.clientLavaSwim = player -> player == Minecraft.getInstance().player ? ClientState.lavaSwim() : null;
     }
 
     public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
+            if (ClientState.received() && minecraft.getConnection() == null) {
+                ClientState.reset();
+            }
             return;
         }
         if (!minecraft.isPaused()) {
@@ -65,9 +70,9 @@ public final class MythboundClient {
 
     /** Wings climb and stall: the client moves its own player; the server only pays the resource. */
     private static void wings(LocalPlayer player) {
-        Map.Entry<PathType, WingsAbility> wings = ClientState.wings();
-        if (wings != null && player.isFallFlying()) {
-            wings.getValue().move(player, player.input.keyPresses.forward(), ClientState.character().path(wings.getKey()).resource() > 0);
+        if (player.isFallFlying()) {
+            ClientState.flight().climb().ifPresent(climb -> climb.wings().move(player, player.input.keyPresses.forward(),
+                    ClientState.character().path(climb.path()).resource() > 0));
         }
     }
 }

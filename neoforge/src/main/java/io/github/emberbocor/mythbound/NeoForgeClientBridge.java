@@ -5,6 +5,7 @@ import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 
 /** Client payload handlers; only class-loaded when a clientbound payload arrives (client side). */
@@ -17,6 +18,10 @@ final class NeoForgeClientBridge {
     }
 
     static void handle(CharacterPayload payload) {
+        ClientPayloadHandler.handle(payload);
+    }
+
+    static void handle(FlightPayload payload) {
         ClientPayloadHandler.handle(payload);
     }
 

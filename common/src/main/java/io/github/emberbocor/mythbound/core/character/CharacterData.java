@@ -23,7 +23,7 @@ public final class CharacterData {
             Codec.BOOL.optionalFieldOf("created", false).forGetter(c -> c.created),
             PathProgress.CODEC.optionalFieldOf("origin").forGetter(c -> java.util.Optional.of(c.origin)),
             PathProgress.CODEC.optionalFieldOf("class").forGetter(c -> java.util.Optional.of(c.clazz)),
-            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("cooldowns", Map.of()).forGetter(c -> Map.copyOf(c.cooldowns))
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("cooldowns", Map.of()).forGetter(CharacterData::savedCooldowns)
     ).apply(instance, (created, origin, clazz, cooldowns) -> new CharacterData(created,
             origin.orElseGet(PathProgress::new), clazz.orElseGet(PathProgress::new), cooldowns)));
 
@@ -39,6 +39,7 @@ public final class CharacterData {
     final List<AppliedEffect> appliedEffects = new ArrayList<>();
     long lastCombatTick = Long.MIN_VALUE / 2;
     boolean resourcesDirty = true;
+    boolean flightResourceChanged;
     long lastResourceSync;
 
     public CharacterData() {
@@ -73,9 +74,20 @@ public final class CharacterData {
         return path.getSerializedName() + ":" + node;
     }
 
+    private Map<String, Integer> savedCooldowns() {
+        Map<String, Integer> saved = new HashMap<>(cooldowns);
+        abilities.flight.includeCooldown(saved);
+        return saved;
+    }
+
     /** A copy of the saved state, for a payload that is encoded off the server thread. */
     public CharacterData snapshot() {
-        return CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this).getOrThrow()).getOrThrow();
+        CharacterData copy = CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,
+                CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this).getOrThrow()).getOrThrow();
+        // The owner sees the countdown only once the launch has ended.
+        copy.cooldowns.clear();
+        copy.cooldowns.putAll(cooldowns);
+        return copy;
     }
 
     /** Copies the saved state of {@code other} into this one (player clone). */

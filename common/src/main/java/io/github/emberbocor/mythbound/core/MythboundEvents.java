@@ -190,12 +190,15 @@ public final class MythboundEvents {
         return entity instanceof ServerPlayer player && CharacterService.get(player).created() ? AbilityRuntime.lootingBonus(player) : 0;
     }
 
-    /** Whether the client's own player may glide without an elytra (wings); set by the client. */
+    /** Loader veto for checks that bypass vanilla's equipment loop. */
+    public static volatile Predicate<Player> allowGlide = player -> true;
+
+    /** Whether the client's own player may start gliding without an elytra. */
     public static volatile Predicate<Player> clientCanGlide = player -> false;
 
     /** Whether {@code entity} glides with a glide skill or wings (no elytra needed), on both sides. */
-    public static boolean canGlide(LivingEntity entity) {
-        return entity instanceof Player player && player.level().isClientSide() ? clientCanGlide.test(player) : AbilityRuntime.canGlide(entity);
+    public static boolean canGlide(Player player) {
+        return player instanceof ServerPlayer serverPlayer ? AbilityRuntime.canGlide(serverPlayer) : clientCanGlide.test(player);
     }
 
     /** Lava swimming of the client's own player; set by the client. */

@@ -8,6 +8,7 @@ import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
@@ -35,6 +36,7 @@ public final class ForgeNetwork {
                 .clientbound()
                 .addMain(DefinitionsPayload.TYPE, DefinitionsPayload.STREAM_CODEC, (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
+                .addMain(FlightPayload.TYPE, FlightPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))

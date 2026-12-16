@@ -1532,6 +1532,11 @@
         },
         "accent_color": "#8CCBF4"
       },
+      "abilities": [
+        {
+          "type": "mythbound:natural_wings"
+        }
+      ],
       "position": [
         3,
         12
@@ -2020,6 +2025,7 @@
       },
       "skill": {
         "type": "mythbound:glide",
+        "mode": "launch",
         "min_fraction": 0.25,
         "launch": 1.6,
         "cooldown": 200,

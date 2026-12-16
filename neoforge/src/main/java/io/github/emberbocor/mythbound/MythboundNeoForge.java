@@ -14,6 +14,7 @@ import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
@@ -215,6 +216,7 @@ public final class MythboundNeoForge {
         event.registrar(PROTOCOL_VERSION)
                 .playToClient(DefinitionsPayload.TYPE, DefinitionsPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToClient(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
+                .playToClient(FlightPayload.TYPE, FlightPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToClient(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToClient(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToClient(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))

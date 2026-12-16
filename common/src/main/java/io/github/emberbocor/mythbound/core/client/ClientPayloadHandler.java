@@ -19,6 +19,7 @@ import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import net.minecraft.client.Minecraft;
 
@@ -42,6 +43,10 @@ public final class ClientPayloadHandler {
         } else if (Minecraft.getInstance().screen instanceof CreationScreen screen) {
             screen.characterUpdated();
         }
+    }
+
+    public static void handle(FlightPayload payload) {
+        ClientState.setFlight(payload);
     }
 
     public static void handle(ResourcesPayload payload) {

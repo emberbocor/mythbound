@@ -47,6 +47,7 @@ public final class AbilityState {
     Redirect redirect;
     @Nullable
     Glide glide;
+    public final FlightState flight = new FlightState();
     @Nullable
     Landing landing;
     @Nullable
