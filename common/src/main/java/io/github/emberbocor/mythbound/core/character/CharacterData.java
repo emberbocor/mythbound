@@ -10,10 +10,10 @@ import java.util.Map;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.github.emberbocor.mythbound.core.CreativeArmorSession;
-import net.minecraft.world.item.ItemStack;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import io.github.emberbocor.mythbound.core.CreativeArmorSession;
+import io.github.emberbocor.mythbound.core.CreativeDelivery;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -34,9 +34,9 @@ public final class CharacterData {
     public static final Codec<CharacterData> CODEC = FIELDS.codec();
     public static final Codec<CharacterData> STORAGE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             FIELDS.forGetter((CharacterData c) -> c),
-            ItemStack.CODEC.optionalFieldOf("creative_delivery", ItemStack.EMPTY).forGetter(c -> c.creative.delivery())
-    ).apply(instance, (character, stack) -> {
-        character.creative.restore(stack);
+            CreativeDelivery.CODEC.optionalFieldOf("creative_delivery", CreativeDelivery.EMPTY).forGetter(c -> c.creative.delivery())
+    ).apply(instance, (character, delivery) -> {
+        character.creative.restore(delivery);
         return character;
     }));
 

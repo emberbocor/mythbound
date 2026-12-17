@@ -2,6 +2,7 @@ package io.github.emberbocor.mythbound.core;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.IntStream;
@@ -26,7 +27,9 @@ public final class CreativeArmorSession {
     // Only the old token may settle. Never carry the old inventory plan across that boundary.
     private static final Map<ServerGamePacketListenerImpl, CreativeArmorSession> ACTIVE = new WeakHashMap<>();
 
-    private ItemStack delivery = ItemStack.EMPTY;
+    private CreativeDelivery delivery = CreativeDelivery.EMPTY;
+    // Until COMMIT the cursor still belongs to the client. Never save this preparation.
+    private CreativeDelivery fallback = CreativeDelivery.EMPTY;
     private long lastId;
     private long token;
     private CreativeArmorRequest pending;
@@ -37,18 +40,25 @@ public final class CreativeArmorSession {
     private boolean committed;
     private long changed;
 
-    public ItemStack delivery() {
+    public CreativeDelivery delivery() {
         return delivery;
     }
 
-    public void restore(ItemStack stack) {
-        delivery = stack.copy();
+    public void restore(CreativeDelivery saved) {
+        if (delivery.isEmpty()) {
+            delivery = saved.copy();
+        }
     }
 
     public void invalidate(ServerPlayer player) {
         CreativeArmorSession old = ACTIVE.get(player.connection);
         if (old != null && old != this) {
+            if (!delivery.isEmpty() && !delivery.sameValue(old.delivery)) {
+                ACTIVE.remove(player.connection);
+                return;
+            }
             lastId = old.lastId;
+            fallback = old.fallback;
             token = old.token;
             pending = old.pending;
             committed = old.committed;
@@ -62,6 +72,7 @@ public final class CreativeArmorSession {
     public void leave(ServerPlayer player) {
         ACTIVE.remove(player.connection);
         pending = null;
+        fallback = CreativeDelivery.EMPTY;
         before = List.of();
         committed = false;
         lastId = 0;
@@ -86,7 +97,7 @@ public final class CreativeArmorSession {
                 }
             } else if (request.action() == Action.CANCEL || committed) {
                 if (request.action() == Action.ACK) {
-                    delivery = ItemStack.EMPTY;
+                    delivery = CreativeDelivery.EMPTY;
                 }
                 if (committed && request.action() == Action.CANCEL) {
                     // A timeout may have discarded DONE. Re-send current values, never an old delta.
@@ -100,6 +111,7 @@ public final class CreativeArmorSession {
                 }
                 ACTIVE.remove(player.connection);
                 pending = null;
+                fallback = CreativeDelivery.EMPTY;
                 committed = false;
                 before = List.of();
             }
@@ -113,6 +125,12 @@ public final class CreativeArmorSession {
             stop(player, request.id(), 0);
             return;
         }
+        var prepared = CreativeDelivery.prepare(player.registryAccess(), cursor);
+        if (prepared.isEmpty()) {
+            stop(player, request.id(), 0);
+            return;
+        }
+        fallback = prepared.get();
         lastId = request.id();
         token = ThreadLocalRandom.current().nextLong(1, Long.MAX_VALUE);
         selected = player.getInventory().getSelectedSlot();
@@ -128,6 +146,7 @@ public final class CreativeArmorSession {
         } else {
             ACTIVE.remove(player.connection);
             pending = null;
+            fallback = CreativeDelivery.EMPTY;
             before = List.of();
             stop(player, lastId, 0);
         }
@@ -166,17 +185,20 @@ public final class CreativeArmorSession {
         CreativeArmorPlan plan = new CreativeArmorPlan(player, pending);
         boolean valid = unchanged(player) && plan.simulate();
         CreativeArmorResult result = valid ? plan.result(token) : null;
+        Optional<CreativeDelivery> prepared = result != null && fits(player, result)
+                ? CreativeDelivery.prepare(player.registryAccess(), result.cursor())
+                : Optional.empty();
         committed = true;
         changed = 0;
         before = List.of();
-        if (result == null || !fits(player, result)) {
-            restore(pending.cursor());
+        delivery = prepared.orElse(fallback);
+        fallback = CreativeDelivery.EMPTY;
+        if (result == null || prepared.isEmpty()) {
             stop(player, lastId, token);
             return;
         }
 
         changed = result.mask();
-        restore(result.cursor());
         InventoryMenu menu = player.inventoryMenu;
         int offset = 0;
         for (int i = 5; i <= 45; i++) {
@@ -196,14 +218,15 @@ public final class CreativeArmorSession {
             // Keep the token for a late COMMIT, but release the large snapshot.
             before = List.of();
         }
-        if (pending != null || delivery.isEmpty() || !player.isAlive() || player.containerMenu != player.inventoryMenu) {
+        ItemStack item = delivery.ready();
+        if (pending != null || item.isEmpty() || !player.isAlive() || player.containerMenu != player.inventoryMenu) {
             return;
         }
         for (int i = 9; i <= 44; i++) {
             Slot slot = player.inventoryMenu.getSlot(i);
-            if (!slot.hasItem() && slot.mayPlace(delivery) && delivery.getCount() <= slot.getMaxStackSize(delivery)) {
-                slot.setByPlayer(delivery);
-                delivery = ItemStack.EMPTY;
+            if (!slot.hasItem() && slot.mayPlace(item) && item.getCount() <= slot.getMaxStackSize(item)) {
+                slot.setByPlayer(item);
+                delivery = CreativeDelivery.EMPTY;
                 player.inventoryMenu.broadcastChanges();
                 return;
             }
