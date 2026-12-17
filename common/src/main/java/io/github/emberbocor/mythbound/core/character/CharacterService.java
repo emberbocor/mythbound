@@ -341,8 +341,10 @@ public final class CharacterService {
             sync(player);
             return;
         }
-        if (blockedGrant(player, tree.node(key))) {
-            player.sendSystemMessage(Component.translatable("mythbound.message.wings_remove"), true);
+        NodeResult failure = grantFailure(player, tree.node(key));
+        if (failure != null) {
+            player.sendSystemMessage(Component.translatable(failure == NodeResult.NOT_READY
+                    ? "mythbound.message.wings_not_ready" : "mythbound.message.wings_remove"), true);
             sync(player);
             return;
         }
@@ -351,12 +353,19 @@ public final class CharacterService {
         celebrate(player, data, path, List.of(key));
     }
 
-    private static boolean blockedGrant(ServerPlayer player, SkillNode node) {
-        return node.abilities().stream().anyMatch(NaturalWingsAbility.class::isInstance)
-                && EquipmentRecovery.hasConflict(player);
+    @Nullable
+    private static NodeResult grantFailure(ServerPlayer player, SkillNode node) {
+        if (node.abilities().stream().noneMatch(NaturalWingsAbility.class::isInstance)) {
+            return null;
+        }
+        // A failed reload can leave new item tags paired with the previous definitions.
+        if (!Definitions.ready(player.level().getServer())) {
+            return NodeResult.NOT_READY;
+        }
+        return EquipmentRecovery.hasConflict(player) ? NodeResult.EQUIPMENT : null;
     }
 
-    public enum NodeResult { ADDED, MISSING, UNCHANGED, EQUIPMENT }
+    public enum NodeResult { ADDED, MISSING, UNCHANGED, EQUIPMENT, NOT_READY }
 
     /** Admin unlocks bypass progression requirements, but still need a real node and compatible equipment. */
     public static NodeResult forceNode(ServerPlayer player, PathType path, String key, boolean silent) {
@@ -369,8 +378,9 @@ public final class CharacterService {
         if (data.path(path).nodes().contains(key)) {
             return NodeResult.UNCHANGED;
         }
-        if (blockedGrant(player, node)) {
-            return NodeResult.EQUIPMENT;
+        NodeResult failure = grantFailure(player, node);
+        if (failure != null) {
+            return failure;
         }
         unlock(player, data, path, key);
         refresh(player, data);

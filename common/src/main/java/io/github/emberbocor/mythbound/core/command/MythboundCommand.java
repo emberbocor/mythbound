@@ -84,6 +84,7 @@ public final class MythboundCommand {
                 case ADDED -> null;
                 case MISSING -> "%s has no node named %s in this tree.";
                 case UNCHANGED -> "%s already has node %s.";
+                case NOT_READY -> "Cannot unlock %2$s for %1$s until a datapack reload succeeds.";
                 case EQUIPMENT -> "%s must remove incompatible equipment before unlocking %s.";
             };
             if (fallback == null) {
