@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.client;
 
+import io.github.emberbocor.mythbound.core.ArmorTransactions;
 import io.github.emberbocor.mythbound.core.MythboundEvents;
 import io.github.emberbocor.mythbound.core.ability.WingsAbility;
 import io.github.emberbocor.mythbound.core.ability.runtime.FlightState;
@@ -21,6 +22,7 @@ public final class MythboundClient {
     public static void init() {
         ClientConfig.load();
         MythboundEvents.clientArmorUse = ArmorUse::defer;
+        ArmorTransactions.clientNaturalWings = player -> player == Minecraft.getInstance().player && ClientState.flight().natural();
         MythboundEvents.clientDrawTime = player -> player == Minecraft.getInstance().player ? ClientState.drawTimeMultiplier() : 1.0;
         MythboundEvents.clientSwimSpeed = player -> player == Minecraft.getInstance().player ? ClientState.swimSpeedMultiplier() : 1.0;
         MythboundEvents.clientCanGlide = player -> player == Minecraft.getInstance().player && !player.onGround() && !player.isPassenger()

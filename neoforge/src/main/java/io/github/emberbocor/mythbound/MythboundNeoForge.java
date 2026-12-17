@@ -2,6 +2,7 @@ package io.github.emberbocor.mythbound;
 
 import java.util.function.Supplier;
 
+import io.github.emberbocor.mythbound.core.ArmorTransactions;
 import io.github.emberbocor.mythbound.core.MythboundCore;
 import io.github.emberbocor.mythbound.core.MythboundEvents;
 import io.github.emberbocor.mythbound.core.character.CharacterData;
@@ -72,6 +73,8 @@ public final class MythboundNeoForge {
 
     public MythboundNeoForge(IEventBus modEventBus) {
         MythboundCore.init();
+        // NeoForge skips the bundle click override for stacks of more than one bundle.
+        ArmorTransactions.canUseBundle = stack -> stack.getCount() == 1;
         ATTACHMENTS.register(modEventBus);
         modEventBus.addListener(MythboundNeoForge::register);
         modEventBus.addListener(MythboundNeoForge::buildCreativeContents);

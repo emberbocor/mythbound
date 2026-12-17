@@ -5,9 +5,12 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AnvilMenuMixin",
+    "ContainerArmorMixin",
     "CraftingMenuMixin",
     "EquippableMixin",
+    "EquipmentDispenseMixin",
     "EnchantmentHelperMixin",
+    "InventoryArmorMixin",
     "LivingEntityGlideMixin",
     "LivingEntityStatusMixin",
     "PiglinAiMixin",
