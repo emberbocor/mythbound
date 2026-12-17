@@ -32,6 +32,7 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -44,6 +45,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.InteractionResult;
@@ -73,7 +75,11 @@ public final class MythboundFabric implements ModInitializer {
                 new DefinitionLoader(state -> state.get(ResourceLoader.REGISTRY_LOOKUP_KEY)));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> MythboundCommand.register(dispatcher));
         ServerPlayerEvents.JOIN.register(MythboundEvents::playerJoined);
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> MythboundEvents.playerRespawned(newPlayer));
+        // Fabric transfers copy-on-death attachments in the default phase.
+        Identifier afterAttachments = Mythbound.id("after_attachments");
+        ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, afterAttachments);
+        ServerPlayerEvents.AFTER_RESPAWN.register(afterAttachments,
+                (oldPlayer, newPlayer, alive) -> MythboundEvents.playerRespawned(newPlayer));
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> MythboundEvents.playerChangedDimension(player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> MythboundEvents.playerLeft(handler.player)));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
