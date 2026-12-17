@@ -20,6 +20,7 @@ public final class MythboundClient {
 
     public static void init() {
         ClientConfig.load();
+        MythboundEvents.clientArmorUse = ArmorUse::defer;
         MythboundEvents.clientDrawTime = player -> player == Minecraft.getInstance().player ? ClientState.drawTimeMultiplier() : 1.0;
         MythboundEvents.clientSwimSpeed = player -> player == Minecraft.getInstance().player ? ClientState.swimSpeedMultiplier() : 1.0;
         MythboundEvents.clientCanGlide = player -> player == Minecraft.getInstance().player && !player.onGround() && !player.isPassenger()

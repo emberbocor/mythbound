@@ -6,6 +6,7 @@
   "mixins": [
     "AnvilMenuMixin",
     "CraftingMenuMixin",
+    "EquippableMixin",
     "EnchantmentHelperMixin",
     "LivingEntityGlideMixin",
     "LivingEntityStatusMixin",
@@ -14,7 +15,8 @@
     "SmithingMenuMixin"
   ],
   "client": [
-    "client.LightmapRenderStateExtractorMixin"
+    "client.LightmapRenderStateExtractorMixin",
+    "client.MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

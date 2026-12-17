@@ -33,7 +33,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -188,6 +192,32 @@ public final class MythboundEvents {
     /** Extra Looting levels of {@code entity}, added to its Looting enchantment level. */
     public static int lootingBonus(LivingEntity entity) {
         return entity instanceof ServerPlayer player && CharacterService.get(player).created() ? AbilityRuntime.lootingBonus(player) : 0;
+    }
+
+    @FunctionalInterface
+    public interface ClientArmorUse {
+        @Nullable InteractionResult defer(Player actor, Player recipient, EquipmentSlot slot, ItemStack stack);
+    }
+
+    public static volatile ClientArmorUse clientArmorUse = (actor, recipient, slot, stack) -> null;
+
+    /** Called only after Equippable has accepted the slot, wearer and stack. */
+    @Nullable
+    public static InteractionResult beforeArmorUse(Player actor, Player recipient, EquipmentSlot slot, ItemStack stack) {
+        if (!NaturalWingsEquipment.isArmor(slot) || stack.isEmpty()) {
+            return null;
+        }
+        if (actor.level().isClientSide()) {
+            return clientArmorUse.defer(actor, recipient, slot, stack);
+        }
+        if (recipient instanceof ServerPlayer wearer && actor instanceof ServerPlayer sender
+                && NaturalWingsEquipment.blocks(AbilityRuntime.state(wearer).flight.naturalWings(), slot, stack)) {
+            String key = actor != recipient ? "mythbound.message.natural_wings_target"
+                    : stack.is(Items.ELYTRA) ? "mythbound.message.natural_wings_elytra" : "mythbound.message.natural_wings_item";
+            sender.sendSystemMessage(Component.translatable(key), true);
+            return InteractionResult.FAIL;
+        }
+        return null;
     }
 
     /** Loader veto for checks that bypass vanilla's equipment loop. */

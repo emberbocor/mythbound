@@ -48,6 +48,10 @@ public final class FlightState {
         sent = null;
     }
 
+    public boolean naturalWings() {
+        return effective.natural();
+    }
+
     public boolean usesResource(PathType path) {
         return effective.climb().isPresent() && effective.climb().get().path() == path;
     }
