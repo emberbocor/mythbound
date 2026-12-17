@@ -40,7 +40,7 @@ public final class CreativeArmorSession {
     private boolean committed;
     private long changed;
 
-    boolean busy() {
+    public boolean busy() {
         // A token retained after expiration can only settle the cursor, not write slots.
         return pending != null && (committed || !before.isEmpty());
     }

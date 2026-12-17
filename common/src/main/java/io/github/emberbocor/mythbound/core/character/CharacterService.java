@@ -162,6 +162,7 @@ public final class CharacterService {
 
     /** After respawn or a dimension change: the entity may be new, so passives are applied again. */
     public static void onRespawn(ServerPlayer player) {
+        EvolutionConsent.invalidate(player);
         get(player).abilities.flight.endSession(player);
         AbilityRuntime.clearRuntime(player);
         refresh(player, get(player));
@@ -182,12 +183,14 @@ public final class CharacterService {
     }
 
     public static void onDefinitionsReloaded(ServerPlayer player) {
+        EvolutionConsent.invalidate(player);
         get(player).abilities.flight.syncOnRefresh();
         syncDefinitions(player);
         refresh(player, get(player));
     }
 
     private static void refresh(ServerPlayer player, CharacterData data) {
+        EvolutionConsent.invalidate(player);
         if (data.created()) {
             for (PathType path : PathType.values()) {
                 checkAuto(player, data, path);
@@ -203,6 +206,7 @@ public final class CharacterService {
     }
 
     public static void onDeath(ServerPlayer player) {
+        EvolutionConsent.invalidate(player);
         CharacterData data = get(player);
         data.abilities.flight.endSession(player);
         if (!data.created() || !config().deathPenalty) {
@@ -218,6 +222,7 @@ public final class CharacterService {
 
     /** Every request is answered with a sync, so the waiting wizard closes or can be used again. */
     public static void create(ServerPlayer player, Identifier origin, Identifier clazz) {
+        EvolutionConsent.invalidate(player);
         CharacterData data = get(player);
         if (data.created() || !defs().origins().containsKey(origin) || !defs().classes().containsKey(clazz)) {
             sync(player);
@@ -236,6 +241,7 @@ public final class CharacterService {
 
     /** Starts the path over on {@code id} at level 1; old progress (and evolution) is lost. */
     public static void changePath(ServerPlayer player, PathType path, Identifier id, boolean starterKit) {
+        EvolutionConsent.invalidate(player);
         CharacterData data = get(player);
         data.abilities.flight.resetPath(path);
         data.path(path).reset(Optional.of(id));
@@ -248,6 +254,7 @@ public final class CharacterService {
 
     /** Admin reset: the whole character (back to the creation screen). */
     public static void resetCharacter(ServerPlayer player) {
+        EvolutionConsent.invalidate(player);
         CharacterData data = get(player);
         data.setCreated(false);
         for (PathType path : PathType.values()) {
@@ -264,6 +271,7 @@ public final class CharacterService {
      * emptied; staged {@code auto} nodes come back by themselves.
      */
     public static void respec(ServerPlayer player, PathType path) {
+        EvolutionConsent.invalidate(player);
         CharacterData data = get(player);
         PathProgress progress = data.path(path);
         progress.nodes().clear();
@@ -402,7 +410,26 @@ public final class CharacterService {
         refresh(player, data);
     }
 
-    private static void celebrate(ServerPlayer player, CharacterData data, PathType path, List<String> keys) {
+    /** Calculate both paths without touching live progress, temporary effects, equipment or the network. */
+    static CharacterData project(ServerPlayer player, CharacterData original, PathType path, String key) {
+        CharacterData projected = original.snapshot();
+        if (!unlock(player, projected, path, key)) {
+            return null;
+        }
+        for (PathType current : PathType.values()) {
+            checkAuto(player, projected, current);
+            updateResource(projected, current);
+        }
+        return CharacterLogic.activeNodes(tree(projected, path), projected.path(path)).contains(key) ? projected : null;
+    }
+
+    static void publishEvolution(ServerPlayer player, CharacterData data) {
+        data.resourcesDirty = true;
+        applyPassives(player, data);
+        sync(player);
+    }
+
+    static void celebrate(ServerPlayer player, CharacterData data, PathType path, List<String> keys) {
         SkillTree tree = tree(data, path);
         PathDefinition definition = definition(data, path);
         if (tree != null && definition != null) {
@@ -419,6 +446,9 @@ public final class CharacterService {
         SkillNode node = tree == null ? null : tree.node(key);
         if (node == null) {
             return false;
+        }
+        if (data == get(player)) {
+            EvolutionConsent.invalidate(player);
         }
         boolean added = progress.nodes().add(key);
         if (node.skill().isPresent()) {

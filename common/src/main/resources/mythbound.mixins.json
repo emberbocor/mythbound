@@ -15,6 +15,8 @@
     "LivingEntityGlideMixin",
     "LivingEntityStatusMixin",
     "PiglinAiMixin",
+    "PlayerEquipmentMixin",
+    "EntityEquipmentMixin",
     "PlayerMixin",
     "ServerReloadMixin",
     "SmithingMenuMixin"
@@ -25,7 +27,9 @@
     "client.CreativeScreenMixin",
     "client.CreativeTouchMixin",
     "client.LightmapRenderStateExtractorMixin",
-    "client.MinecraftMixin"
+    "client.MinecraftMixin",
+    "client.MouseHandlerMixin",
+    "client.WindowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

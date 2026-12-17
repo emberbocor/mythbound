@@ -10,6 +10,11 @@ public final class ForgeClientPlatformHelper implements ClientPlatformHelper {
     }
 
     @Override
+    public boolean supportsConsent() {
+        return ForgeNetwork.supportsConsent(net.minecraft.client.Minecraft.getInstance().getConnection().getConnection());
+    }
+
+    @Override
     public void sendToServer(CustomPacketPayload payload) {
         ForgeNetwork.sendToServer(payload);
     }

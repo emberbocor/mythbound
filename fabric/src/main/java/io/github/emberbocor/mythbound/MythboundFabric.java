@@ -14,6 +14,7 @@ import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.CreativeArmorResult;
 import io.github.emberbocor.mythbound.core.network.RecoveryUpdate;
+import io.github.emberbocor.mythbound.core.network.EvolutionConsentResult;
 import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
@@ -21,6 +22,7 @@ import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
 import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
 import io.github.emberbocor.mythbound.core.network.CreativeArmorRequest;
 import io.github.emberbocor.mythbound.core.network.RecoveryReply;
+import io.github.emberbocor.mythbound.core.network.EvolutionConsentRequest;
 import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -117,6 +119,7 @@ public final class MythboundFabric implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(FlightPayload.TYPE, FlightPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(CreativeArmorResult.TYPE, CreativeArmorResult.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(RecoveryUpdate.TYPE, RecoveryUpdate.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(EvolutionConsentResult.TYPE, EvolutionConsentResult.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast());
@@ -126,6 +129,7 @@ public final class MythboundFabric implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(UseSkillPayload.TYPE, UseSkillPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(CreativeArmorRequest.TYPE, CreativeArmorRequest.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(RecoveryReply.TYPE, RecoveryReply.STREAM_CODEC.cast());
+        PayloadTypeRegistry.serverboundPlay().register(EvolutionConsentRequest.TYPE, EvolutionConsentRequest.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(ChangeChoicePayload.TYPE, ChangeChoicePayload.STREAM_CODEC.cast());
         ServerPlayNetworking.registerGlobalReceiver(CreateCharacterPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(UnlockNodePayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
@@ -133,6 +137,7 @@ public final class MythboundFabric implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(UseSkillPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(CreativeArmorRequest.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(RecoveryReply.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(EvolutionConsentRequest.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(ChangeChoicePayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
     }
 }

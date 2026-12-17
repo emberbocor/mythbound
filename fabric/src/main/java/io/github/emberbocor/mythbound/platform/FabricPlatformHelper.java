@@ -40,6 +40,11 @@ public final class FabricPlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public boolean supportsConsent(ServerPlayer player) {
+        return ServerPlayNetworking.canSend(player, io.github.emberbocor.mythbound.core.network.EvolutionConsentResult.TYPE);
+    }
+
+    @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         ServerPlayNetworking.send(player, payload);
     }

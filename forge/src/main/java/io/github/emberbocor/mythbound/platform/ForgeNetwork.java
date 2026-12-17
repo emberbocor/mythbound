@@ -10,6 +10,7 @@ import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.CreativeArmorResult;
 import io.github.emberbocor.mythbound.core.network.RecoveryUpdate;
+import io.github.emberbocor.mythbound.core.network.EvolutionConsentResult;
 import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
@@ -17,6 +18,7 @@ import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
 import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
 import io.github.emberbocor.mythbound.core.network.CreativeArmorRequest;
 import io.github.emberbocor.mythbound.core.network.RecoveryReply;
+import io.github.emberbocor.mythbound.core.network.EvolutionConsentRequest;
 import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +30,8 @@ public final class ForgeNetwork {
     private static final int PROTOCOL_VERSION = 1;
 
     private static Channel<CustomPacketPayload> channel;
+
+    private static Channel<CustomPacketPayload> consent;
 
     private ForgeNetwork() {
     }
@@ -90,6 +94,24 @@ public final class ForgeNetwork {
                     }
                 })
                 .build();
+        consent = ChannelBuilder.named(Mythbound.id("evolution_consent"))
+                .networkProtocolVersion(PROTOCOL_VERSION).optional()
+                .payloadChannel().play()
+                .clientbound()
+                .addMain(EvolutionConsentResult.TYPE, EvolutionConsentResult.STREAM_CODEC,
+                        (payload, context) -> ClientPayloadHandler.handle(payload))
+                .serverbound()
+                .addMain(EvolutionConsentRequest.TYPE, EvolutionConsentRequest.STREAM_CODEC, (payload, context) -> {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .build();
+    }
+
+    public static boolean supportsConsent(net.minecraft.network.Connection connection) {
+        return connection.isMemoryConnection() || consent.isRemotePresent(connection);
     }
 
     public static boolean supportsCreativeArmor(net.minecraft.network.Connection connection) {
@@ -97,10 +119,10 @@ public final class ForgeNetwork {
     }
 
     public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
-        channel.send(payload, PacketDistributor.PLAYER.with(player));
+        (payload instanceof EvolutionConsentResult ? consent : channel).send(payload, PacketDistributor.PLAYER.with(player));
     }
 
     public static void sendToServer(CustomPacketPayload payload) {
-        channel.send(payload, PacketDistributor.SERVER.noArg());
+        (payload instanceof EvolutionConsentRequest ? consent : channel).send(payload, PacketDistributor.SERVER.noArg());
     }
 }

@@ -6,6 +6,11 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public final class NeoForgeClientPlatformHelper implements ClientPlatformHelper {
     @Override
+    public boolean supportsConsent() {
+        return net.minecraft.client.Minecraft.getInstance().getConnection().hasChannel(io.github.emberbocor.mythbound.core.network.EvolutionConsentRequest.TYPE);
+    }
+
+    @Override
     public void sendToServer(CustomPacketPayload payload) {
         ClientPacketDistributor.sendToServer(payload);
     }

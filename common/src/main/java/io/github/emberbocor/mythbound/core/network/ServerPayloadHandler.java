@@ -7,6 +7,7 @@ import io.github.emberbocor.mythbound.core.EquipmentRecovery;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.character.CharacterData;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
+import io.github.emberbocor.mythbound.core.character.EvolutionConsent;
 import io.github.emberbocor.mythbound.core.config.ServerConfig;
 import io.github.emberbocor.mythbound.core.data.Definitions;
 import io.github.emberbocor.mythbound.core.item.ScrollItem;
@@ -23,6 +24,10 @@ public final class ServerPayloadHandler {
 
     public static void handle(ServerPlayer player, RecoveryReply reply) {
         EquipmentRecovery.reply(player, reply);
+    }
+
+    public static void handle(ServerPlayer player, EvolutionConsentRequest request) {
+        EvolutionConsent.handle(player, request);
     }
 
     private ServerPayloadHandler() {

@@ -16,6 +16,11 @@ public final class FabricClientPlatformHelper implements ClientPlatformHelper {
     }
 
     @Override
+    public boolean supportsConsent() {
+        return ClientPlayNetworking.canSend(io.github.emberbocor.mythbound.core.network.EvolutionConsentRequest.TYPE);
+    }
+
+    @Override
     public void sendToServer(CustomPacketPayload payload) {
         ClientPlayNetworking.send(payload);
     }

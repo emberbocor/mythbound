@@ -37,6 +37,11 @@ public final class ForgePlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public boolean supportsConsent(ServerPlayer player) {
+        return ForgeNetwork.supportsConsent(player.connection.getConnection());
+    }
+
+    @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         ForgeNetwork.sendToPlayer(player, payload);
     }

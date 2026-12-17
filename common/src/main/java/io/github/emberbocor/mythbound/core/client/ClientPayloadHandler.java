@@ -18,6 +18,7 @@ import io.github.emberbocor.mythbound.core.client.screen.RespecScreen;
 import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
+import io.github.emberbocor.mythbound.core.network.EvolutionConsentResult;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.CreativeArmorResult;
 import io.github.emberbocor.mythbound.core.network.RecoveryUpdate;
@@ -31,7 +32,11 @@ public final class ClientPayloadHandler {
     }
 
     public static void handle(DefinitionsPayload payload) {
+        lateCompletion = null;
         ClientState.setDefinitions(payload.definitions(), payload.settings());
+        if (Minecraft.getInstance().screen instanceof EvolutionScreen dialog) {
+            dialog.definitionsChanged();
+        }
         if (Minecraft.getInstance().screen instanceof CharacterScreen screen) {
             screen.refresh();
         }
@@ -44,6 +49,19 @@ public final class ClientPayloadHandler {
             screen.refresh();
         } else if (Minecraft.getInstance().screen instanceof CreationScreen screen) {
             screen.characterUpdated();
+        }
+    }
+
+    private static EvolutionConsentResult lateCompletion;
+
+    public static void handle(EvolutionConsentResult payload) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (payload.phase() == EvolutionConsentResult.Phase.COMPLETED) {
+            lateCompletion = minecraft.screen instanceof EvolutionScreen dialog && dialog.acceptsCompletion(payload)
+                    ? null : payload;
+        }
+        if (minecraft.screen instanceof EvolutionScreen screen) {
+            screen.receive(payload);
         }
     }
 
@@ -79,6 +97,10 @@ public final class ClientPayloadHandler {
 
     /** The player evolved or specialized: closes the character screen so the animation is seen, and plays it. */
     public static void handle(EvolutionPayload payload) {
+        // COMPLETED precedes the unchanged P5 effects packet. Never close a newer screen for an old request.
+        boolean late = lateCompletion != null && lateCompletion.path() == payload.path()
+                && lateCompletion.node().equals(payload.node());
+        lateCompletion = null;
         Minecraft minecraft = Minecraft.getInstance();
         SkillTree tree = ClientState.tree(payload.path());
         PathDefinition definition = ClientState.definition(payload.path());
@@ -86,7 +108,7 @@ public final class ClientPayloadHandler {
         if (!ClientConfig.evolutionAnimation() || definition == null || node == null || node.evolution().isEmpty()) {
             return;
         }
-        if (minecraft.screen instanceof CharacterScreen || minecraft.screen instanceof EvolutionScreen) {
+        if (!late && (minecraft.screen instanceof CharacterScreen || minecraft.screen instanceof EvolutionScreen)) {
             minecraft.setScreen(null);
         }
         Evolution evolution = node.evolution().get();

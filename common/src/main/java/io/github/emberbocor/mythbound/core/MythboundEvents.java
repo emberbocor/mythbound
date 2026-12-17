@@ -46,6 +46,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.api.SummonCredit;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
+import io.github.emberbocor.mythbound.core.character.EvolutionConsent;
 import io.github.emberbocor.mythbound.core.config.ServerConfig;
 import io.github.emberbocor.mythbound.core.data.Definitions;
 import net.minecraft.server.MinecraftServer;
@@ -71,6 +72,7 @@ public final class MythboundEvents {
 
     public static void serverStopped() {
         server = null;
+        EvolutionConsent.stop();
         Definitions.stop();
     }
 
@@ -85,18 +87,21 @@ public final class MythboundEvents {
     }
 
     public static void playerRespawned(ServerPlayer player) {
+        EvolutionConsent.leave(player);
         EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.invalidate(player);
         CharacterService.onRespawn(player);
     }
 
     public static void playerChangedDimension(ServerPlayer player) {
+        EvolutionConsent.leave(player);
         EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.invalidate(player);
         CharacterService.onChangedDimension(player);
     }
 
     public static void playerLeft(ServerPlayer player) {
+        EvolutionConsent.leave(player);
         EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.leave(player);
         CharacterService.onLeave(player);
@@ -105,6 +110,7 @@ public final class MythboundEvents {
     public static void playerTick(ServerPlayer player) {
         CharacterService.get(player).creative.tick(player);
         CharacterService.tick(player);
+        EvolutionConsent.tick(player);
     }
 
     /** At the end of every server tick, after all entity updates. */

@@ -55,6 +55,11 @@ public final class EquipmentRecovery {
                 && Definitions.ready(player.level().getServer()) && AbilityRuntime.state(player).flight.naturalWings();
     }
 
+    public static boolean pending(ServerPlayer player) {
+        EquipmentRecovery state = sessions.get(player);
+        return state != null && state.token != 0;
+    }
+
     static void remove(ServerPlayer player) {
         EquipmentRecovery state = sessions.remove(player);
         if (state != null && state.token != 0 && !player.hasDisconnected()) {
