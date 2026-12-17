@@ -17,6 +17,10 @@ public interface PlatformHelper {
         return true;
     }
 
+    default boolean supportsRecovery(ServerPlayer player) {
+        return supportsCreativeArmor(player);
+    }
+
     RegistryFriendlyByteBuf creativeBuffer(RegistryAccess registries);
 
     Path configDirectory();

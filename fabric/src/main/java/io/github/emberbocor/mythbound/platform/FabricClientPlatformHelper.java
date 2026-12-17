@@ -11,6 +11,11 @@ public final class FabricClientPlatformHelper implements ClientPlatformHelper {
     }
 
     @Override
+    public boolean supportsRecovery() {
+        return ClientPlayNetworking.canSend(io.github.emberbocor.mythbound.core.network.RecoveryReply.TYPE);
+    }
+
+    @Override
     public void sendToServer(CustomPacketPayload payload) {
         ClientPlayNetworking.send(payload);
     }

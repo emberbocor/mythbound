@@ -16,6 +16,7 @@
     "LivingEntityStatusMixin",
     "PiglinAiMixin",
     "PlayerMixin",
+    "ServerReloadMixin",
     "SmithingMenuMixin"
   ],
   "client": [

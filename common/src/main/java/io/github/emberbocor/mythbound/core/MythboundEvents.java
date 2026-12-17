@@ -47,6 +47,7 @@ import io.github.emberbocor.mythbound.core.api.PassiveAbility;
 import io.github.emberbocor.mythbound.core.api.SummonCredit;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
 import io.github.emberbocor.mythbound.core.config.ServerConfig;
+import io.github.emberbocor.mythbound.core.data.Definitions;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -64,18 +65,18 @@ public final class MythboundEvents {
 
     public static void serverStarting(MinecraftServer startingServer) {
         server = startingServer;
+        Definitions.publish(startingServer);
         ServerConfig.load();
     }
 
     public static void serverStopped() {
         server = null;
+        Definitions.stop();
     }
 
-    /** After {@code /reload} (and the first load): new definitions go to every player. */
-    public static void definitionsReloaded() {
-        MinecraftServer current = server;
-        if (current != null) {
-            current.execute(() -> current.getPlayerList().getPlayers().forEach(CharacterService::onDefinitionsReloaded));
+    public static void definitionsReloaded(MinecraftServer current) {
+        if (server == current && Definitions.publish(current)) {
+            current.getPlayerList().getPlayers().forEach(CharacterService::onDefinitionsReloaded);
         }
     }
 
@@ -84,16 +85,19 @@ public final class MythboundEvents {
     }
 
     public static void playerRespawned(ServerPlayer player) {
+        EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.invalidate(player);
         CharacterService.onRespawn(player);
     }
 
     public static void playerChangedDimension(ServerPlayer player) {
+        EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.invalidate(player);
         CharacterService.onChangedDimension(player);
     }
 
     public static void playerLeft(ServerPlayer player) {
+        EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.leave(player);
         CharacterService.onLeave(player);
     }
@@ -122,6 +126,7 @@ public final class MythboundEvents {
         }
         PlantedTrees.tick(current);
         Reveals.tick(current);
+        current.getPlayerList().getPlayers().forEach(EquipmentRecovery::tick);
     }
 
     /** {@code false} cancels the damage: character not created yet, or the attacker is stunned. */

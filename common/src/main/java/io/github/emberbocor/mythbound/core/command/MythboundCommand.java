@@ -65,14 +65,42 @@ public final class MythboundCommand {
                     .then(Commands.literal("respec").executes(context -> each(context, name + ".respec", player -> CharacterService.respec(player, path))))
                     .then(Commands.literal("node").then(Commands.argument("node", StringArgumentType.word())
                             .suggests((context, builder) -> suggestNodes(context, builder, path))
-                            .then(Commands.literal("unlock").executes(context -> each(context, name + ".node",
-                                    player -> CharacterService.forceNode(player, path, StringArgumentType.getString(context, "node"), true, false)))
-                                    .then(Commands.literal("silent").executes(context -> each(context, name + ".node",
-                                            player -> CharacterService.forceNode(player, path, StringArgumentType.getString(context, "node"), true, true)))))
+                            .then(Commands.literal("unlock").executes(context -> unlock(context, path, false))
+                                    .then(Commands.literal("silent").executes(context -> unlock(context, path, true))))
                             .then(Commands.literal("lock").executes(context -> each(context, name + ".node",
-                                    player -> CharacterService.forceNode(player, path, StringArgumentType.getString(context, "node"), false, true))))))));
+                                    player -> CharacterService.lockNode(player, path, StringArgumentType.getString(context, "node")))))))));
         }
         dispatcher.register(root);
+    }
+
+    private static int unlock(CommandContext<CommandSourceStack> context, PathType path, boolean silent) throws CommandSyntaxException {
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+        String key = StringArgumentType.getString(context, "node");
+        CommandSourceStack source = context.getSource();
+        int added = 0;
+        for (ServerPlayer player : targets) {
+            CharacterService.NodeResult result = CharacterService.forceNode(player, path, key, silent);
+            String fallback = switch (result) {
+                case ADDED -> null;
+                case MISSING -> "%s has no node named %s in this tree.";
+                case UNCHANGED -> "%s already has node %s.";
+                case EQUIPMENT -> "%s must remove incompatible equipment before unlocking %s.";
+            };
+            if (fallback == null) {
+                added++;
+            } else {
+                String reason = "mythbound.command.unlock_" + result.name().toLowerCase(java.util.Locale.ROOT);
+                source.sendFailure(Component.translatableWithFallback(reason, fallback, player.getName(), key));
+            }
+        }
+        Component summary = Component.translatableWithFallback("mythbound.command.unlock_summary",
+                "Node %s: %s unlocked, %s failed.", key, added, targets.size() - added);
+        if (added == 0) {
+            source.sendFailure(summary);
+        } else {
+            source.sendSuccess(() -> summary, true);
+        }
+        return added;
     }
 
     private interface PlayerAction {

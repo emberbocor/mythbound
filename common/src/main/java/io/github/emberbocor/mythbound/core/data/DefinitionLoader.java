@@ -13,7 +13,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 
 import io.github.emberbocor.mythbound.Mythbound;
-import io.github.emberbocor.mythbound.core.MythboundEvents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
@@ -41,10 +40,7 @@ public final class DefinitionLoader implements PreparableReloadListener {
         HolderLookup.Provider provider = registries.apply(state);
         return CompletableFuture.supplyAsync(() -> load(manager, provider), taskExecutor)
                 .thenCompose(barrier::wait)
-                .thenAcceptAsync(definitions -> {
-                    Definitions.setServer(definitions);
-                    MythboundEvents.definitionsReloaded();
-                }, reloadExecutor);
+                .thenAcceptAsync(definitions -> Definitions.stage(manager, definitions), reloadExecutor);
     }
 
     static DefinitionSet load(ResourceManager manager, HolderLookup.Provider provider) {

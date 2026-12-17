@@ -249,10 +249,11 @@ public final class EvolutionScreen extends Screen {
         PathProgress progress = ClientState.character().path(sent.path());
         CharacterLogic.UnlockState state = tree == null ? CharacterLogic.UnlockState.UNKNOWN
                 : CharacterLogic.unlockState(tree, progress, sent.key(), ClientState.status(sent.path()).points());
+        pending = null;
+        // Equipment refusal leaves the node available. The server supplies the action bar.
         if (state == CharacterLogic.UnlockState.AVAILABLE) {
             return;
         }
-        pending = null;
         if (state != CharacterLogic.UnlockState.UNLOCKED) {
             String reason = switch (state) {
                 case POINTS -> "points";

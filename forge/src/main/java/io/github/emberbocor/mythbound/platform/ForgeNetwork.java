@@ -9,12 +9,14 @@ import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.CreativeArmorResult;
+import io.github.emberbocor.mythbound.core.network.RecoveryUpdate;
 import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
 import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
 import io.github.emberbocor.mythbound.core.network.CreativeArmorRequest;
+import io.github.emberbocor.mythbound.core.network.RecoveryReply;
 import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,6 +45,7 @@ public final class ForgeNetwork {
                 .addMain(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast(), (payload, context) -> ClientPayloadHandler.handle(payload))
                 .addMain(CreativeArmorResult.TYPE, CreativeArmorResult.STREAM_CODEC, (payload, context) -> ClientPayloadHandler.handle(payload))
+                .addMain(RecoveryUpdate.TYPE, RecoveryUpdate.STREAM_CODEC, (payload, context) -> ClientPayloadHandler.handle(payload))
                 .serverbound()
                 .addMain(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC.cast(), (payload, context) -> {
                     ServerPlayer player = context.getSender();
@@ -75,6 +78,12 @@ public final class ForgeNetwork {
                     }
                 })
                 .addMain(CreativeArmorRequest.TYPE, CreativeArmorRequest.STREAM_CODEC, (payload, context) -> {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .addMain(RecoveryReply.TYPE, RecoveryReply.STREAM_CODEC, (payload, context) -> {
                     ServerPlayer player = context.getSender();
                     if (player != null) {
                         ServerPayloadHandler.handle(player, payload);

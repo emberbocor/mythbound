@@ -11,6 +11,7 @@ import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
 import io.github.emberbocor.mythbound.core.network.CreativeArmorResult;
+import io.github.emberbocor.mythbound.core.network.RecoveryUpdate;
 import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -36,6 +37,7 @@ public final class MythboundFabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(CharacterPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(FlightPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(CreativeArmorResult.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
+        ClientPlayNetworking.registerGlobalReceiver(RecoveryUpdate.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(ResourcesPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(OpenScreenPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(EvolutionPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));

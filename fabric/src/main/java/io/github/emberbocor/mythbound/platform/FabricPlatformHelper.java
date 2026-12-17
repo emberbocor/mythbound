@@ -35,6 +35,11 @@ public final class FabricPlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public boolean supportsRecovery(ServerPlayer player) {
+        return ServerPlayNetworking.canSend(player, io.github.emberbocor.mythbound.core.network.RecoveryUpdate.TYPE);
+    }
+
+    @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         ServerPlayNetworking.send(player, payload);
     }

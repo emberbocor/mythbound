@@ -10,6 +10,8 @@ import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
+import io.github.emberbocor.mythbound.core.EquipmentRecovery;
+import io.github.emberbocor.mythbound.core.ability.NaturalWingsAbility;
 import io.github.emberbocor.mythbound.core.ability.GlideSkill;
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityState;
 import io.github.emberbocor.mythbound.core.ability.runtime.Fx;
@@ -339,30 +341,55 @@ public final class CharacterService {
             sync(player);
             return;
         }
+        if (blockedGrant(player, tree.node(key))) {
+            player.sendSystemMessage(Component.translatable("mythbound.message.wings_remove"), true);
+            sync(player);
+            return;
+        }
         unlock(player, data, path, key);
         refresh(player, data);
         celebrate(player, data, path, List.of(key));
     }
 
-    /** Admin: unlocks without checks (with the evolution animation and effects unless {@code silent}), or locks a node. */
-    public static void forceNode(ServerPlayer player, PathType path, String key, boolean unlocked, boolean silent) {
+    private static boolean blockedGrant(ServerPlayer player, SkillNode node) {
+        return node.abilities().stream().anyMatch(NaturalWingsAbility.class::isInstance)
+                && EquipmentRecovery.hasConflict(player);
+    }
+
+    public enum NodeResult { ADDED, MISSING, UNCHANGED, EQUIPMENT }
+
+    /** Admin unlocks bypass progression requirements, but still need a real node and compatible equipment. */
+    public static NodeResult forceNode(ServerPlayer player, PathType path, String key, boolean silent) {
         CharacterData data = get(player);
-        boolean added = false;
-        if (unlocked) {
-            added = unlock(player, data, path, key);
-        } else {
-            data.path(path).nodes().remove(key);
-            PathProgress progress = data.path(path);
-            for (int i = 0; i < PathProgress.MAX_SLOTS; i++) {
-                if (progress.slot(i).equals(key)) {
-                    progress.setSlot(i, "");
-                }
+        SkillTree tree = tree(data, path);
+        SkillNode node = tree == null ? null : tree.node(key);
+        if (node == null) {
+            return NodeResult.MISSING;
+        }
+        if (data.path(path).nodes().contains(key)) {
+            return NodeResult.UNCHANGED;
+        }
+        if (blockedGrant(player, node)) {
+            return NodeResult.EQUIPMENT;
+        }
+        unlock(player, data, path, key);
+        refresh(player, data);
+        if (!silent) {
+            celebrate(player, data, path, List.of(key));
+        }
+        return NodeResult.ADDED;
+    }
+
+    public static void lockNode(ServerPlayer player, PathType path, String key) {
+        CharacterData data = get(player);
+        PathProgress progress = data.path(path);
+        progress.nodes().remove(key);
+        for (int i = 0; i < PathProgress.MAX_SLOTS; i++) {
+            if (progress.slot(i).equals(key)) {
+                progress.setSlot(i, "");
             }
         }
         refresh(player, data);
-        if (added && !silent) {
-            celebrate(player, data, path, List.of(key));
-        }
     }
 
     private static void celebrate(ServerPlayer player, CharacterData data, PathType path, List<String> keys) {
@@ -379,11 +406,11 @@ public final class CharacterService {
     private static boolean unlock(ServerPlayer player, CharacterData data, PathType path, String key) {
         PathProgress progress = data.path(path);
         SkillTree tree = tree(data, path);
-        boolean added = progress.nodes().add(key);
         SkillNode node = tree == null ? null : tree.node(key);
         if (node == null) {
-            return added;
+            return false;
         }
+        boolean added = progress.nodes().add(key);
         if (node.skill().isPresent()) {
             boolean slotted = false;
             for (int i = 0; i < PathProgress.MAX_SLOTS; i++) {

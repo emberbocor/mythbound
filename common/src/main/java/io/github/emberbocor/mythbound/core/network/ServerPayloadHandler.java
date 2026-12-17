@@ -2,6 +2,8 @@ package io.github.emberbocor.mythbound.core.network;
 
 import java.util.Optional;
 
+import io.github.emberbocor.mythbound.core.EquipmentRecovery;
+
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.character.CharacterData;
 import io.github.emberbocor.mythbound.core.character.CharacterService;
@@ -17,6 +19,10 @@ import net.minecraft.world.item.ItemStack;
 public final class ServerPayloadHandler {
     public static void handle(ServerPlayer player, CreativeArmorRequest request) {
         CharacterService.get(player).creative.handle(player, request);
+    }
+
+    public static void handle(ServerPlayer player, RecoveryReply reply) {
+        EquipmentRecovery.reply(player, reply);
     }
 
     private ServerPayloadHandler() {

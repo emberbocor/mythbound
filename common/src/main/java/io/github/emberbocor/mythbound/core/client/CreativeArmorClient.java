@@ -70,6 +70,9 @@ public final class CreativeArmorClient {
     public static boolean click(CreativeModeInventoryScreen screen, Slot slot, int button, ContainerInput input,
                                 Set<Slot> drag) {
         LocalPlayer player = Minecraft.getInstance().player;
+        if (RecoveryClient.conflicts(screen, slot, button, input)) {
+            return true;
+        }
         if (player == null || !screen.isInventoryOpen()) {
             return false;
         }
@@ -144,6 +147,10 @@ public final class CreativeArmorClient {
     }
 
     public static boolean touch(CreativeModeInventoryScreen screen, Slot source, Slot target, int button) {
+        if (RecoveryClient.conflicts(screen, source, button, ContainerInput.PICKUP)
+                || RecoveryClient.conflicts(screen, target, button, ContainerInput.PICKUP)) {
+            return true;
+        }
         int dest = index(screen, target);
         int from = index(screen, source);
         return ArmorTransactions.armorIndex(dest) && source != target && source != null && source.hasItem()
@@ -157,7 +164,7 @@ public final class CreativeArmorClient {
 
     private static boolean start(CreativeModeInventoryScreen screen, Action action, int source, int button, long mask) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (pending != null || player == null || !ClientServices.PLATFORM.supportsCreativeArmor()) {
+        if (pending != null || RecoveryClient.active() || player == null || !ClientServices.PLATFORM.supportsCreativeArmor()) {
             return true;
         }
         ItemStack cursor = player.inventoryMenu.getCarried().copy();
@@ -262,6 +269,10 @@ public final class CreativeArmorClient {
             }
         }
         finish();
+    }
+
+    static boolean busy() {
+        return pending != null;
     }
 
     public static boolean frozen(CreativeModeInventoryScreen screen) {

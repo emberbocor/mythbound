@@ -7,5 +7,9 @@ public interface ClientPlatformHelper {
         return true;
     }
 
+    default boolean supportsRecovery() {
+        return supportsCreativeArmor();
+    }
+
     void sendToServer(CustomPacketPayload payload);
 }
