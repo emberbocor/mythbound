@@ -6,6 +6,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public final class FabricClientPlatformHelper implements ClientPlatformHelper {
     @Override
+    public boolean supportsCreativeArmor() {
+        return ClientPlayNetworking.canSend(io.github.emberbocor.mythbound.core.network.CreativeArmorRequest.TYPE);
+    }
+
+    @Override
     public void sendToServer(CustomPacketPayload payload) {
         ClientPlayNetworking.send(payload);
     }

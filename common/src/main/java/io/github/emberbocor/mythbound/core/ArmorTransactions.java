@@ -37,7 +37,7 @@ public final class ArmorTransactions {
         return mode == GameType.SURVIVAL || mode == GameType.ADVENTURE;
     }
 
-    private static boolean blocked(Player player, EquipmentSlot slot, ItemStack stack) {
+    static boolean blocked(Player player, EquipmentSlot slot, ItemStack stack) {
         boolean natural = player instanceof ServerPlayer server
                 ? AbilityRuntime.state(server).flight.naturalWings() : clientNaturalWings.test(player);
         return NaturalWingsEquipment.blocks(natural, slot, stack);
@@ -57,7 +57,7 @@ public final class ArmorTransactions {
                 && blocked(player, equipment, stack) && slot.mayPlace(stack);
     }
 
-    private static void notifyPlayer(Player player, ItemStack stack) {
+    static void notifyPlayer(Player player, ItemStack stack) {
         if (player instanceof ServerPlayer server) {
             server.sendSystemMessage(Component.translatable(stack.is(Items.ELYTRA)
                     ? "mythbound.message.natural_wings_elytra" : "mythbound.message.natural_wings_item"), true);

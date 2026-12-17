@@ -5,6 +5,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public final class ForgeClientPlatformHelper implements ClientPlatformHelper {
     @Override
+    public boolean supportsCreativeArmor() {
+        return ForgeNetwork.supportsCreativeArmor(net.minecraft.client.Minecraft.getInstance().getConnection().getConnection());
+    }
+
+    @Override
     public void sendToServer(CustomPacketPayload payload) {
         ForgeNetwork.sendToServer(payload);
     }

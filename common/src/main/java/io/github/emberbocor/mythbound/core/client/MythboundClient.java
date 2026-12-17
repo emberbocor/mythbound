@@ -33,6 +33,7 @@ public final class MythboundClient {
     }
 
     public static void tick() {
+        CreativeArmorClient.tick();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             if (ClientState.received() && minecraft.getConnection() == null) {

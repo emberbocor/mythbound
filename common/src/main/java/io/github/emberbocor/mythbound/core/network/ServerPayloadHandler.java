@@ -15,6 +15,10 @@ import net.minecraft.world.item.ItemStack;
 
 /** Handles client payloads on the server thread; every request is validated again here. */
 public final class ServerPayloadHandler {
+    public static void handle(ServerPlayer player, CreativeArmorRequest request) {
+        CharacterService.get(player).creative.handle(player, request);
+    }
+
     private ServerPayloadHandler() {
     }
 

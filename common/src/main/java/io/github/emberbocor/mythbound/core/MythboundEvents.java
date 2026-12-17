@@ -84,18 +84,22 @@ public final class MythboundEvents {
     }
 
     public static void playerRespawned(ServerPlayer player) {
+        CharacterService.get(player).creative.invalidate(player);
         CharacterService.onRespawn(player);
     }
 
     public static void playerChangedDimension(ServerPlayer player) {
+        CharacterService.get(player).creative.invalidate(player);
         CharacterService.onChangedDimension(player);
     }
 
     public static void playerLeft(ServerPlayer player) {
+        CharacterService.get(player).creative.leave(player);
         CharacterService.onLeave(player);
     }
 
     public static void playerTick(ServerPlayer player) {
+        CharacterService.get(player).creative.tick(player);
         CharacterService.tick(player);
     }
 

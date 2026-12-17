@@ -12,11 +12,13 @@ import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.CreativeArmorResult;
 import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
 import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
+import io.github.emberbocor.mythbound.core.network.CreativeArmorRequest;
 import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -47,7 +49,7 @@ import io.github.emberbocor.mythbound.core.registry.MythboundEffects;
 
 public final class MythboundFabric implements ModInitializer {
     public static final AttachmentType<CharacterData> CHARACTER = AttachmentRegistry.create(Mythbound.id("character"),
-            builder -> builder.persistent(CharacterData.CODEC).copyOnDeath().initializer(CharacterData::new));
+            builder -> builder.persistent(CharacterData.STORAGE_CODEC).copyOnDeath().initializer(CharacterData::new));
     /** Whether the block being broken drops its items, decided before the tool takes damage. */
     private static boolean harvesting;
 
@@ -111,6 +113,7 @@ public final class MythboundFabric implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(DefinitionsPayload.TYPE, DefinitionsPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CharacterPayload.TYPE, CharacterPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(FlightPayload.TYPE, FlightPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(CreativeArmorResult.TYPE, CreativeArmorResult.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC.cast());
@@ -118,11 +121,13 @@ public final class MythboundFabric implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(UnlockNodePayload.TYPE, UnlockNodePayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(UseSkillPayload.TYPE, UseSkillPayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.serverboundPlay().register(CreativeArmorRequest.TYPE, CreativeArmorRequest.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(ChangeChoicePayload.TYPE, ChangeChoicePayload.STREAM_CODEC.cast());
         ServerPlayNetworking.registerGlobalReceiver(CreateCharacterPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(UnlockNodePayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(SetSlotPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(UseSkillPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(CreativeArmorRequest.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(ChangeChoicePayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
     }
 }

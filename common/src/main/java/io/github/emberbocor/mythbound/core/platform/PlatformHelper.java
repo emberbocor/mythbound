@@ -5,11 +5,20 @@ import java.util.Optional;
 
 import io.github.emberbocor.mythbound.core.character.CharacterData;
 import net.minecraft.core.Holder;
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 
 public interface PlatformHelper {
+    default boolean supportsCreativeArmor(ServerPlayer player) {
+        return true;
+    }
+
+    RegistryFriendlyByteBuf creativeBuffer(RegistryAccess registries);
+
     Path configDirectory();
 
     /** The character stored on the player by the loader's player data storage. */

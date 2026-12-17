@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import io.github.emberbocor.mythbound.core.CreativeArmorSession;
+import net.minecraft.world.item.ItemStack;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.emberbocor.mythbound.core.api.PathType;
@@ -17,15 +20,27 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 
-/** The character of one player: stored by each loader's player data storage with {@link #CODEC}. */
+/** The character of one player: stored by each loader's player data storage with {@link #STORAGE_CODEC}. */
 public final class CharacterData {
-    public static final Codec<CharacterData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    private static final MapCodec<CharacterData> FIELDS = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("created", false).forGetter(c -> c.created),
             PathProgress.CODEC.optionalFieldOf("origin").forGetter(c -> java.util.Optional.of(c.origin)),
             PathProgress.CODEC.optionalFieldOf("class").forGetter(c -> java.util.Optional.of(c.clazz)),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("cooldowns", Map.of()).forGetter(CharacterData::savedCooldowns)
     ).apply(instance, (created, origin, clazz, cooldowns) -> new CharacterData(created,
             origin.orElseGet(PathProgress::new), clazz.orElseGet(PathProgress::new), cooldowns)));
+
+    // The existing character payload must never carry an outstanding Creative delivery.
+    public static final Codec<CharacterData> CODEC = FIELDS.codec();
+    public static final Codec<CharacterData> STORAGE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            FIELDS.forGetter((CharacterData c) -> c),
+            ItemStack.CODEC.optionalFieldOf("creative_delivery", ItemStack.EMPTY).forGetter(c -> c.creative.delivery())
+    ).apply(instance, (character, stack) -> {
+        character.creative.restore(stack);
+        return character;
+    }));
+
+    public final CreativeArmorSession creative = new CreativeArmorSession();
 
     private boolean created;
     private final PathProgress origin;
@@ -94,6 +109,7 @@ public final class CharacterData {
     public void copyFrom(CharacterData other) {
         CharacterData copy = CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,
                 CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, other).getOrThrow()).getOrThrow();
+        this.creative.restore(other.creative.delivery());
         this.created = copy.created;
         for (PathType type : PathType.values()) {
             PathProgress target = path(type);

@@ -15,11 +15,13 @@ import io.github.emberbocor.mythbound.core.network.CreateCharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
 import io.github.emberbocor.mythbound.core.network.EvolutionPayload;
 import io.github.emberbocor.mythbound.core.network.OpenScreenPayload;
+import io.github.emberbocor.mythbound.core.network.CreativeArmorResult;
 import io.github.emberbocor.mythbound.core.network.FlightPayload;
 import io.github.emberbocor.mythbound.core.network.ResourcesPayload;
 import io.github.emberbocor.mythbound.core.network.ServerPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
 import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
+import io.github.emberbocor.mythbound.core.network.CreativeArmorRequest;
 import io.github.emberbocor.mythbound.core.network.UseSkillPayload;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -69,7 +71,7 @@ public final class MythboundNeoForge {
     private static final String PROTOCOL_VERSION = "1";
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Mythbound.MODID);
     public static final Supplier<AttachmentType<CharacterData>> CHARACTER = ATTACHMENTS.register("character",
-            () -> AttachmentType.builder(CharacterData::new).serialize(CharacterData.CODEC.fieldOf("character")).copyOnDeath().build());
+            () -> AttachmentType.builder(CharacterData::new).serialize(CharacterData.STORAGE_CODEC.fieldOf("character")).copyOnDeath().build());
 
     public MythboundNeoForge(IEventBus modEventBus) {
         MythboundCore.init();
@@ -223,6 +225,7 @@ public final class MythboundNeoForge {
                 .playToClient(ResourcesPayload.TYPE, ResourcesPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToClient(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToClient(EvolutionPayload.TYPE, EvolutionPayload.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
+                .playToClient(CreativeArmorResult.TYPE, CreativeArmorResult.STREAM_CODEC, (payload, context) -> NeoForgeClientBridge.handle(payload))
                 .playToServer(CreateCharacterPayload.TYPE, CreateCharacterPayload.STREAM_CODEC, (payload, context) -> {
                     if (context.player() instanceof ServerPlayer player) {
                         ServerPayloadHandler.handle(player, payload);
@@ -244,6 +247,11 @@ public final class MythboundNeoForge {
                     }
                 })
                 .playToServer(ChangeChoicePayload.TYPE, ChangeChoicePayload.STREAM_CODEC, (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerPayloadHandler.handle(player, payload);
+                    }
+                })
+                .playToServer(CreativeArmorRequest.TYPE, CreativeArmorRequest.STREAM_CODEC, (payload, context) -> {
                     if (context.player() instanceof ServerPlayer player) {
                         ServerPayloadHandler.handle(player, payload);
                     }

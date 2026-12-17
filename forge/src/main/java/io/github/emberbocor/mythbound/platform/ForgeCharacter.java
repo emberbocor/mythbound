@@ -44,13 +44,13 @@ public final class ForgeCharacter {
 
         @Override
         public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-            return CharacterData.CODEC.encodeStart(NbtOps.INSTANCE, character.data).result()
+            return CharacterData.STORAGE_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), character.data).result()
                     .filter(CompoundTag.class::isInstance).map(CompoundTag.class::cast).orElseGet(CompoundTag::new);
         }
 
         @Override
         public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
-            CharacterData.CODEC.parse(NbtOps.INSTANCE, tag)
+            CharacterData.STORAGE_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
                     .ifSuccess(character.data::copyFrom)
                     .ifError(error -> Mythbound.LOGGER.error("Could not read the Mythbound character of a player: {}", error.message()));
         }
