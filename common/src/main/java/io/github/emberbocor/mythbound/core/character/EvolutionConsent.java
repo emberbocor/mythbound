@@ -48,6 +48,13 @@ public final class EvolutionConsent {
             EquipmentSlot.LEGS, EquipmentSlot.FEET);
     private static final Map<UUID, EvolutionConsent> offers = new HashMap<>();
 
+    // Ordinary choices only observe changes invisible to the client, such as an identical armor rewrite.
+    // No token, deadline, serialized equipment or authority to commit.
+    private record NormalWatch(EvolutionConsentRequest query, long revision, long generation) {
+    }
+
+    private static final Map<UUID, NormalWatch> normal = new HashMap<>();
+
     private static final Set<UUID> committing = new HashSet<>();
 
     private final ServerPlayer owner;
@@ -204,9 +211,12 @@ public final class EvolutionConsent {
             send(player, request, request.token(), Phase.REJECTED, Kind.INVALID, ItemStack.EMPTY);
             return;
         }
-        offers.remove(player.getUUID());
+        leave(player);
         Kind kind = classify(player, request);
-        if (kind != Kind.NORMAL && kind != Kind.SACRIFICE) {
+        if (kind != Kind.SACRIFICE) {
+            if (kind == Kind.NORMAL) {
+                normal.put(player.getUUID(), new NormalWatch(request, ArmorRevision.get(player), generation(player)));
+            }
             send(player, request, EvolutionConsentRequest.NONE, Phase.OFFER, kind, ItemStack.EMPTY);
             return;
         }
@@ -214,10 +224,10 @@ public final class EvolutionConsent {
         ItemStack preview;
         try {
             offer = new EvolutionConsent(player, request, kind);
-            preview = kind == Kind.SACRIFICE ? ItemStack.CODEC.parse(player.registryAccess().createSerializationContext(
-                    NbtOps.INSTANCE), offer.equipment.get(EquipmentSlot.CHEST).encoded.copy()).getOrThrow() : ItemStack.EMPTY;
-            if (!offer.current() || kind == Kind.SACRIFICE && (CharacterService.project(player, offer.character,
-                    request.path(), request.node()) == null || !offer.fits(preview))) {
+            preview = ItemStack.CODEC.parse(player.registryAccess().createSerializationContext(
+                    NbtOps.INSTANCE), offer.equipment.get(EquipmentSlot.CHEST).encoded.copy()).getOrThrow();
+            if (!offer.current() || CharacterService.project(player, offer.character,
+                    request.path(), request.node()) == null || !offer.fits(preview)) {
                 send(player, request, EvolutionConsentRequest.NONE, Phase.OFFER, Kind.BLOCKED, ItemStack.EMPTY);
                 return;
             }
@@ -249,6 +259,14 @@ public final class EvolutionConsent {
             offer(player, request);
             return;
         }
+        if (request.action() == Action.CANCEL && request.token().equals(EvolutionConsentRequest.NONE)) {
+            NormalWatch watch = normal.get(player.getUUID());
+            if (watch != null && watch.query.dialog() == request.dialog() && watch.query.request() == request.request()
+                    && watch.query.path() == request.path() && watch.query.node().equals(request.node())) {
+                normal.remove(player.getUUID());
+                return;
+            }
+        }
         EvolutionConsent offer = offers.get(player.getUUID());
         if (offer == null || offer.owner != player || !offer.accepts(request)) {
             return;
@@ -276,6 +294,14 @@ public final class EvolutionConsent {
     }
 
     public static void tick(ServerPlayer player) {
+        NormalWatch watch = normal.get(player.getUUID());
+        if (watch != null) {
+            if (watch.revision != ArmorRevision.get(player) || watch.generation != generation(player)
+                    || classify(player, watch.query) != Kind.NORMAL) {
+                invalidate(player);
+            }
+            return;
+        }
         EvolutionConsent offer = offers.get(player.getUUID());
         if (offer == null) {
             return;
@@ -289,6 +315,10 @@ public final class EvolutionConsent {
     }
 
     public static void invalidate(ServerPlayer player) {
+        NormalWatch watch = normal.remove(player.getUUID());
+        if (watch != null && live(player)) {
+            send(player, watch.query, EvolutionConsentRequest.NONE, Phase.REJECTED, Kind.NORMAL, ItemStack.EMPTY);
+        }
         EvolutionConsent offer = offers.remove(player.getUUID());
         if (offer != null && offer.owner == player && player.connection == offer.connection && !player.hasDisconnected()) {
             offer.send(Phase.REJECTED);
@@ -296,10 +326,12 @@ public final class EvolutionConsent {
     }
 
     public static void leave(ServerPlayer player) {
+        normal.remove(player.getUUID());
         offers.remove(player.getUUID());
     }
 
     public static void stop() {
+        normal.clear();
         offers.clear();
         committing.clear();
     }

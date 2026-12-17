@@ -1,7 +1,8 @@
 package io.github.emberbocor.mythbound.core.client.screen;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -78,7 +79,8 @@ public final class EvolutionScreen extends Screen {
     private final CharacterScreen parent;
     private final PathType path;
     private final List<String> choices;
-    private final List<DetailView> cards = new ArrayList<>();
+    private final Map<String, DetailView> cards = new HashMap<>();
+    private int cardHeight;
     private int selected;
     private int held;
     private boolean mouseHeld;
@@ -97,6 +99,8 @@ public final class EvolutionScreen extends Screen {
     private boolean armed;
     private boolean displayed;
     private boolean waiting;
+    private boolean checking;
+    private boolean watchingNormal;
     private boolean ready;
     private boolean submitted;
     private Button cancel;
@@ -142,37 +146,49 @@ public final class EvolutionScreen extends Screen {
     }
 
     private void discard() {
-        if (!submitted && (waiting || !token.equals(EvolutionConsentRequest.NONE)) && supported()) {
+        if (!submitted && (waiting || watchingNormal || !token.equals(EvolutionConsentRequest.NONE)) && supported()) {
             send(Action.CANCEL);
         }
         resetInput();
         token = EvolutionConsentRequest.NONE;
         waiting = false;
+        watchingNormal = false;
         displayed = false;
         request++;
     }
 
     private void requestOffer() {
+        requestOffer(false);
+    }
+
+    private void requestOffer(boolean poll) {
         if (submitted) {
             return;
         }
         discard();
         requestedAt = System.nanoTime();
         preview = ItemStack.EMPTY;
-        kind = Kind.NORMAL;
-        if (special() && owner != null) {
+        checking = false;
+        if (!special() || owner == null) {
+            kind = Kind.NORMAL;
+        } else {
             armor = ARMOR.stream().map(slot -> owner.getItemBySlot(slot).copy()).toList();
             if (!available()) {
                 kind = Kind.INVALID;
             } else if (supported()) {
-                kind = Kind.INVALID;
+                // Polling keeps the last refusal visible, never its authorization.
+                if (!poll) {
+                    kind = Kind.INVALID;
+                    checking = true;
+                }
                 waiting = true;
                 send(Action.REQUEST);
-            } else if (ARMOR.stream().anyMatch(slot -> NaturalWingsEquipment.blocks(true, slot, owner.getItemBySlot(slot)))) {
-                kind = Kind.BLOCKED;
+            } else {
+                kind = ARMOR.stream().anyMatch(slot -> NaturalWingsEquipment.blocks(true, slot, owner.getItemBySlot(slot)))
+                        ? Kind.BLOCKED : Kind.NORMAL;
             }
         }
-        rebuildWidgets();
+        updateLayout();
     }
 
     public boolean acceptsCompletion(EvolutionConsentResult result) {
@@ -193,16 +209,23 @@ public final class EvolutionScreen extends Screen {
                 return;
             }
             waiting = false;
+            checking = false;
             resetInput();
             kind = result.kind();
-            token = result.token();
+            watchingNormal = kind == Kind.NORMAL;
+            token = kind == Kind.SACRIFICE ? result.token() : EvolutionConsentRequest.NONE;
             preview = result.preview().copy();
             if (kind == Kind.SACRIFICE && (!preview.is(net.minecraft.world.item.Items.ELYTRA)
                     || preview.getCount() != 1 || token.equals(EvolutionConsentRequest.NONE))) {
                 kind = Kind.BLOCKED;
             }
             displayed = false;
-            rebuildWidgets();
+            updateLayout();
+            return;
+        }
+        if (watchingNormal && result.phase() == Phase.REJECTED && result.kind() == Kind.NORMAL
+                && result.token().equals(EvolutionConsentRequest.NONE)) {
+            requestOffer();
             return;
         }
         if (!token.equals(result.token()) || token.equals(EvolutionConsentRequest.NONE)) {
@@ -257,7 +280,8 @@ public final class EvolutionScreen extends Screen {
     }
 
     private boolean enabled() {
-        return !submitted && !waiting && displayed && available() && (kind == Kind.NORMAL || kind == Kind.SACRIFICE);
+        return !submitted && !waiting && displayed && available() && (kind == Kind.NORMAL || kind == Kind.SACRIFICE)
+                && (!special() || !changedArmor());
     }
 
     private boolean leftDown() {
@@ -350,7 +374,7 @@ public final class EvolutionScreen extends Screen {
             case SACRIFICE -> consentText("warning");
             case BLOCKED -> consentText("blocked." + path.getSerializedName());
             case NOT_READY -> Component.translatable("mythbound.message.wings_not_ready");
-            default -> consentText(waiting ? "checking" : "invalid");
+            default -> consentText(checking ? "checking" : "invalid");
         };
         return MythDraw.wrap(message, windowWidth() - 2 * PAD - 12);
     }
@@ -408,15 +432,36 @@ public final class EvolutionScreen extends Screen {
                 .bounds(windowX() + PAD, buttonY(), CANCEL_WIDTH, BUTTON_HEIGHT).build());
         cancel.active = !submitted;
         SkillTree tree = ClientState.tree(path);
-        cards.clear();
+        cardHeight = cardsHeight();
         for (int i = 0; i < choices.size(); i++) {
-            DetailView card = new DetailView();
-            card.bounds(cardX(i) + 4, cardsY() + 4, cardWidth() - 8, cardsHeight() - 8 - CARD_LABEL);
+            DetailView card = cards.computeIfAbsent(choices.get(i), key -> new DetailView());
+            card.clear();
+            setCardBounds(card, i);
             SkillNode node = tree == null ? null : tree.node(choices.get(i));
             if (node != null) {
                 fill(card, tree, choices.get(i), node);
             }
-            cards.add(card);
+            card.scrolled(0);
+        }
+    }
+
+    private void setCardBounds(DetailView card, int index) {
+        card.bounds(cardX(index) + 4, cardsY() + 4, cardWidth() - 8, cardHeight - 8 - CARD_LABEL);
+    }
+
+    private void updateLayout() {
+        cancel.active = !submitted;
+        if (cancel.getY() != buttonY()) {
+            cancel.setY(buttonY());
+        }
+        int height = cardsHeight();
+        if (cardHeight != height) {
+            cardHeight = height;
+            for (int i = 0; i < choices.size(); i++) {
+                DetailView card = cards.get(choices.get(i));
+                setCardBounds(card, i);
+                card.scrolled(0);
+            }
         }
     }
 
@@ -490,10 +535,16 @@ public final class EvolutionScreen extends Screen {
             }
             return;
         }
-        if (requestedAt == 0 || special() && (changedArmor() || now - requestedAt >= TimeUnit.SECONDS.toNanos(
-                waiting ? 5 : kind == Kind.NORMAL || kind == Kind.SACRIFICE ? 30 : 1))) {
+        if (requestedAt == 0 || special() && changedArmor()) {
             requestOffer();
             return;
+        }
+        if (special() && (waiting || kind != Kind.NORMAL)) {
+            int seconds = waiting ? 5 : kind == Kind.SACRIFICE ? 30 : 1;
+            if (now - requestedAt >= TimeUnit.SECONDS.toNanos(seconds)) {
+                requestOffer(!checking && kind != Kind.SACRIFICE);
+                return;
+            }
         }
         if (!minecraft.isWindowActive() || !available()) {
             interruptHold();
@@ -525,6 +576,9 @@ public final class EvolutionScreen extends Screen {
 
     private void confirm() {
         String key = choices.get(selected);
+        if (watchingNormal) {
+            discard();
+        }
         pending = new Pending(path, key);
         ClientServices.PLATFORM.sendToServer(new UnlockNodePayload(path, key));
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -604,7 +658,7 @@ public final class EvolutionScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, a);
         int card = cardAt(mouseX, mouseY);
         if (card >= 0) {
-            List<Component> tooltip = cards.get(card).tooltip(mouseX, mouseY);
+            List<Component> tooltip = cards.get(choices.get(card)).tooltip(mouseX, mouseY);
             if (tooltip != null) {
                 MythDraw.tooltip(graphics, tooltip, mouseX, mouseY);
             }
@@ -618,7 +672,7 @@ public final class EvolutionScreen extends Screen {
         int h = cardsHeight();
         boolean chosen = index == selected;
         MythDraw.inset(graphics, x, y, w, h);
-        cards.get(index).render(graphics, mouseX, mouseY);
+        cards.get(choices.get(index)).render(graphics, mouseX, mouseY);
         Component label = Component.translatable(chosen ? "mythbound.screen.evolve.selected" : "mythbound.screen.evolve.choose");
         if (MythDraw.width(label) > w - 8) {
             label = Component.translatable("mythbound.screen.evolve.choose.short");
@@ -749,7 +803,7 @@ public final class EvolutionScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int card = cardAt(mouseX, mouseY);
-        return card >= 0 ? cards.get(card).scrolled(scrollY) : super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return card >= 0 ? cards.get(choices.get(card)).scrolled(scrollY) : super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
