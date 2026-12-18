@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,6 +31,9 @@ public abstract class ContainerArmorMixin {
     @Shadow
     @Final
     private Set<Slot> quickcraftSlots;
+
+    @Unique
+    private int mythbound$bundleCount;
 
     @Unique
     private static final String mythbound$override = "Lnet/minecraft/world/inventory/AbstractContainerMenu;tryItemClickBehaviourOverride("
@@ -57,9 +61,19 @@ public abstract class ContainerArmorMixin {
     @Inject(method = "doClick", at = @At(value = "INVOKE", target = mythbound$override), cancellable = true)
     private void mythbound$checkBundle(int index, int button, ContainerInput input, Player player, CallbackInfo ci) {
         AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
-        if (button == 1 && ArmorTransactions.armorIndex(index) && ArmorTransactions.handles(menu, player)
-                && ArmorTransactions.stopBundle(player, menu.getSlot(index), menu.getCarried())) {
-            ci.cancel();
+        mythbound$bundleCount = 0;
+        if (button == 1 && ArmorTransactions.armorIndex(index) && ArmorTransactions.handles(menu, player)) {
+            ItemStack carried = menu.getCarried();
+            if (ArmorTransactions.stopBundle(player, menu.getSlot(index), carried)) {
+                ci.cancel();
+            } else if (player instanceof ServerPlayer && carried.getItem() instanceof BundleItem) {
+                // Vanilla only plays removal when the entire selected stack fits.
+                BundleContents contents = carried.get(DataComponents.BUNDLE_CONTENTS);
+                if (contents != null && !contents.isEmpty()) {
+                    int selected = contents.getSelectedItemIndex();
+                    mythbound$bundleCount = contents.items().get(selected < 0 || selected >= contents.size() ? 0 : selected).count();
+                }
+            }
         }
     }
 
@@ -80,7 +94,8 @@ public abstract class ContainerArmorMixin {
                                        Inventory inventory, ClickAction action, Slot slot, ItemStack previous, ItemStack carried) {
         if (player instanceof ServerPlayer server && button == 1 && ArmorTransactions.armorIndex(index)
                 && ArmorTransactions.handles((AbstractContainerMenu) (Object) this, player)
-                && previous.isEmpty() && slot.hasItem() && carried.getItem() instanceof BundleItem
+                && previous.isEmpty() && slot.hasItem() && slot.getItem().getCount() == mythbound$bundleCount
+                && carried.getItem() instanceof BundleItem
                 && carried.has(DataComponents.BUNDLE_CONTENTS) && ArmorTransactions.canUseBundle.test(carried)) {
             ArmorTransactions.bundleSound(server);
         }
