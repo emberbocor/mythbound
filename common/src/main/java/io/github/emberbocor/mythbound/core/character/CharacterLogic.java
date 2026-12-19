@@ -57,14 +57,21 @@ public final class CharacterLogic {
 
     /** The current evolution node (highest level among active evolution nodes). */
     public static Optional<SkillNode> form(@Nullable SkillTree tree, PathProgress progress) {
+        return tree == null ? Optional.empty() : formKey(tree, progress).map(tree::node);
+    }
+
+    /** Stable node key of the same form, including the unlock-order tie break. */
+    public static Optional<String> formKey(SkillTree tree, PathProgress progress) {
         SkillNode best = null;
+        String bestKey = null;
         for (String key : activeNodes(tree, progress)) {
             SkillNode node = tree.node(key);
             if (node.evolution().isPresent() && (best == null || node.level() >= best.level())) {
                 best = node;
+                bestKey = key;
             }
         }
-        return Optional.ofNullable(best);
+        return Optional.ofNullable(bestKey);
     }
 
     /** The evolution name, or {@code Class · Specialization} for a label evolution, or the plain name. */

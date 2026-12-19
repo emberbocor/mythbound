@@ -16,6 +16,8 @@ import io.github.emberbocor.mythbound.core.CreativeArmorSession;
 import io.github.emberbocor.mythbound.core.CreativeDelivery;
 import io.github.emberbocor.mythbound.core.api.PathType;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.ByteTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -32,10 +34,16 @@ public final class CharacterData {
 
     // The existing character payload must never carry an outstanding Creative delivery.
     public static final Codec<CharacterData> CODEC = FIELDS.codec();
+    // NBT booleans are bytes. Other numeric tags must not turn the preference off.
+    private static final Codec<Boolean> SHOW_APPEARANCE = Codec.of(Codec.BOOL, Codec.PASSTHROUGH.map(raw ->
+            raw.getValue() instanceof Tag tag ? !ByteTag.ZERO.equals(tag) : raw.asBoolean(true)));
+
     public static final Codec<CharacterData> STORAGE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             FIELDS.forGetter((CharacterData c) -> c),
-            CreativeDelivery.CODEC.optionalFieldOf("creative_delivery", CreativeDelivery.EMPTY).forGetter(c -> c.creative.delivery())
-    ).apply(instance, (character, delivery) -> {
+            CreativeDelivery.CODEC.optionalFieldOf("creative_delivery", CreativeDelivery.EMPTY).forGetter(c -> c.creative.delivery()),
+            SHOW_APPEARANCE.optionalFieldOf("show_appearance", true).forGetter(CharacterData::showAppearance)
+    ).apply(instance, (character, delivery, showAppearance) -> {
+        character.showAppearance = showAppearance;
         character.creative.restore(delivery);
         return character;
     }));
@@ -43,6 +51,7 @@ public final class CharacterData {
     public final CreativeArmorSession creative = new CreativeArmorSession();
 
     private boolean created;
+    private boolean showAppearance = true;
     private final PathProgress origin;
     private final PathProgress clazz;
     private final Map<String, Integer> cooldowns;
@@ -74,6 +83,19 @@ public final class CharacterData {
 
     public void setCreated(boolean created) {
         this.created = created;
+    }
+
+    /** Server-owned preference, independent of character progression. */
+    public boolean showAppearance() {
+        return showAppearance;
+    }
+
+    public void setShowAppearance(boolean showAppearance) {
+        this.showAppearance = showAppearance;
+    }
+
+    public void resetAppearance() {
+        showAppearance = true;
     }
 
     public PathProgress path(PathType type) {
@@ -110,6 +132,7 @@ public final class CharacterData {
         CharacterData copy = CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,
                 CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, other).getOrThrow()).getOrThrow();
         this.creative.restore(other.creative.delivery());
+        this.showAppearance = other.showAppearance;
         this.created = copy.created;
         for (PathType type : PathType.values()) {
             PathProgress target = path(type);

@@ -1,10 +1,12 @@
 package io.github.emberbocor.mythbound;
 
 import io.github.emberbocor.mythbound.core.client.Hud;
+import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances;
 import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterButton;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +22,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class MythboundNeoForgeClient {
     public MythboundNeoForgeClient(IEventBus modEventBus) {
         MythboundClient.init();
+        modEventBus.addListener((AddClientReloadListenersEvent event) -> event.addListener(OriginAppearances.ID, OriginAppearances.INSTANCE));
         modEventBus.addListener((RegisterKeyMappingsEvent event) -> {
             KeyMapping.Category category = new KeyMapping.Category(KeyBindings.CATEGORY);
             event.registerCategory(category);

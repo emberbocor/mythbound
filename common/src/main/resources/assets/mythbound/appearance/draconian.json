@@ -1,0 +1,30 @@
+{
+  "model": "mythbound:draconian",
+  "base": {
+    "horns": {
+      "texture": "mythbound:textures/appearance/draconian/natural_bronze/horns.png"
+    }
+  },
+  "evolutions": {
+    "infernal": {
+      "horns": {
+        "texture": "mythbound:textures/appearance/draconian/infernal/horns.png",
+        "emissive": "mythbound:textures/appearance/draconian/infernal/horns_emissive.png"
+      },
+      "wings": {
+        "texture": "mythbound:textures/appearance/draconian/infernal/wings.png",
+        "emissive": "mythbound:textures/appearance/draconian/infernal/wings_emissive.png"
+      }
+    },
+    "voidscale": {
+      "horns": {
+        "texture": "mythbound:textures/appearance/draconian/voidscale/horns.png",
+        "emissive": "mythbound:textures/appearance/draconian/voidscale/horns_emissive.png"
+      },
+      "wings": {
+        "texture": "mythbound:textures/appearance/draconian/voidscale/wings.png",
+        "emissive": "mythbound:textures/appearance/draconian/voidscale/wings_emissive.png"
+      }
+    }
+  }
+}

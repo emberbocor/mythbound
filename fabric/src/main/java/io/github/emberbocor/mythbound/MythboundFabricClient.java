@@ -2,6 +2,7 @@ package io.github.emberbocor.mythbound;
 
 import io.github.emberbocor.mythbound.core.client.ClientPayloadHandler;
 import io.github.emberbocor.mythbound.core.client.Hud;
+import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances;
 import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
@@ -23,12 +24,15 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.client.KeyMapping;
 
 public final class MythboundFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MythboundClient.init();
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(OriginAppearances.ID, OriginAppearances.INSTANCE);
         KeyBindings.create(KeyMapping.Category.register(KeyBindings.CATEGORY)).forEach(KeyMappingHelper::registerKeyMapping);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Mythbound.id("hud"), Hud::render);
         HudElementRegistry.attachElementAfter(Mythbound.id("hud"), Mythbound.id("evolution"), EvolutionOverlay::render);

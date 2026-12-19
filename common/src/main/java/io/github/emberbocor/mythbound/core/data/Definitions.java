@@ -28,7 +28,14 @@ public final class Definitions {
     public static synchronized boolean publish(MinecraftServer current) {
         ResourceManager manager = current.getResourceManager();
         DefinitionSet loaded = candidates.remove(manager);
-        if (loaded == null) {
+        if (published == null) {
+            // Create World keeps the preview's data pack resources but opens a new manager.
+            // Only the first publication after stop may load directly from the active server.
+            candidates.clear();
+            if (loaded == null) {
+                loaded = DefinitionLoader.load(manager, current.registryAccess());
+            }
+        } else if (loaded == null) {
             return false;
         }
         server = loaded;

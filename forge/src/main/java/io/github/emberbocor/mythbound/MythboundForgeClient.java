@@ -1,10 +1,12 @@
 package io.github.emberbocor.mythbound;
 
 import io.github.emberbocor.mythbound.core.client.Hud;
+import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances;
 import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterButton;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -18,6 +20,7 @@ final class MythboundForgeClient {
 
     static void register() {
         MythboundClient.init();
+        RegisterClientReloadListenersEvent.BUS.addListener(event -> event.registerReloadListener(OriginAppearances.INSTANCE));
         RegisterKeyMappingsEvent.BUS.addListener(event -> KeyBindings.create(KeyMapping.Category.register(KeyBindings.CATEGORY)).forEach(event::register));
         AddGuiOverlayLayersEvent.BUS.addListener(event -> event.getLayeredDraw()
                 .addAbove(ForgeLayeredDraw.PRE_SLEEP_STACK, Mythbound.id("hud"), ForgeLayeredDraw.HOTBAR_AND_DECOS, Hud::render)
