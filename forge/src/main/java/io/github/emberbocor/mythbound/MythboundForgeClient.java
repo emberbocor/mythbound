@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound;
 
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.client.Hud;
@@ -7,6 +9,8 @@ import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances;
 import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
+import io.github.emberbocor.mythbound.core.client.render.appearance.DraconianHorns;
+import io.github.emberbocor.mythbound.core.client.render.appearance.OriginAppearanceLayer;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterButton;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraft.client.KeyMapping;
@@ -22,6 +26,15 @@ final class MythboundForgeClient {
 
     static void register() {
         MythboundClient.init();
+        EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(event ->
+                event.registerLayerDefinition(DraconianHorns.LAYER, DraconianHorns::createLayer));
+        EntityRenderersEvent.AddLayers.BUS.addListener(event -> {
+            for (var type : event.getModelTypes()) {
+                if (event.getPlayerRenderer(type) instanceof AvatarRenderer<?> renderer) {
+                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels()));
+                }
+            }
+        });
         EntityLeaveLevelEvent.BUS.addListener(event -> {
             if (event.getLevel().isClientSide()) {
                 AppearanceState.removed(event.getEntity());

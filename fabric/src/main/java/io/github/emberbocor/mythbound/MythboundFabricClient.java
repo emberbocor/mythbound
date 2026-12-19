@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound;
 
+import io.github.emberbocor.mythbound.core.client.render.appearance.DraconianHorns;
+import io.github.emberbocor.mythbound.core.client.render.appearance.OriginAppearanceLayer;
 import io.github.emberbocor.mythbound.core.network.AppearancePayload;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
@@ -23,18 +25,28 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.world.entity.EntityType;
 
 public final class MythboundFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MythboundClient.init();
+        ModelLayerRegistry.registerModelLayer(DraconianHorns.LAYER, DraconianHorns::createLayer);
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (type == EntityType.PLAYER && renderer instanceof AvatarRenderer<?> avatar) {
+                helper.register(new OriginAppearanceLayer(avatar, context.getModelSet()));
+            }
+        });
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(OriginAppearances.ID, OriginAppearances.INSTANCE);
         KeyBindings.create(KeyMapping.Category.register(KeyBindings.CATEGORY)).forEach(KeyMappingHelper::registerKeyMapping);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Mythbound.id("hud"), Hud::render);

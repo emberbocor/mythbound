@@ -1,5 +1,8 @@
 package io.github.emberbocor.mythbound;
 
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.client.Hud;
@@ -7,6 +10,8 @@ import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances;
 import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
+import io.github.emberbocor.mythbound.core.client.render.appearance.DraconianHorns;
+import io.github.emberbocor.mythbound.core.client.render.appearance.OriginAppearanceLayer;
 import io.github.emberbocor.mythbound.core.client.screen.CharacterButton;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.minecraft.client.KeyMapping;
@@ -24,6 +29,16 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class MythboundNeoForgeClient {
     public MythboundNeoForgeClient(IEventBus modEventBus) {
         MythboundClient.init();
+        modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) ->
+                event.registerLayerDefinition(DraconianHorns.LAYER, DraconianHorns::createLayer));
+        modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> {
+            for (var type : event.getSkins()) {
+                AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(type);
+                if (renderer != null) {
+                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels()));
+                }
+            }
+        });
         NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent event) -> {
             if (event.getLevel().isClientSide()) {
                 AppearanceState.removed(event.getEntity());
