@@ -1,5 +1,10 @@
 package io.github.emberbocor.mythbound;
 
+import io.github.emberbocor.mythbound.core.network.SetAppearancePayload;
+import io.github.emberbocor.mythbound.core.network.AppearancePayload;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.fabricmc.fabric.api.networking.v1.ClientboundPlayChannelEvents;
+import io.github.emberbocor.mythbound.core.character.AppearanceSync;
 import io.github.emberbocor.mythbound.core.MythboundCore;
 import io.github.emberbocor.mythbound.core.MythboundEvents;
 import io.github.emberbocor.mythbound.core.character.CharacterData;
@@ -69,6 +74,13 @@ public final class MythboundFabric implements ModInitializer {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(output -> MythboundItems.ALL.forEach(id -> output.accept(BuiltInRegistries.ITEM.getValue(id))));
         registerPayloads();
+        EntityTrackingEvents.START_TRACKING.register(AppearanceSync::start);
+        EntityTrackingEvents.STOP_TRACKING.register(AppearanceSync::stop);
+        ClientboundPlayChannelEvents.REGISTER.register((listener, sender, server, channels) -> {
+            if (channels.contains(AppearancePayload.TYPE.id())) {
+                server.execute(() -> AppearanceSync.channelsReady(listener.player));
+            }
+        });
         ServerLifecycleEvents.SERVER_STARTING.register(MythboundEvents::serverStarting);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> MythboundEvents.serverStopped());
         ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(DefinitionLoader.ID,
@@ -136,6 +148,8 @@ public final class MythboundFabric implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(CreativeArmorRequest.TYPE, CreativeArmorRequest.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(RecoveryReply.TYPE, RecoveryReply.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(EvolutionConsentRequest.TYPE, EvolutionConsentRequest.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(AppearancePayload.TYPE, AppearancePayload.STREAM_CODEC.cast());
+        PayloadTypeRegistry.serverboundPlay().register(SetAppearancePayload.TYPE, SetAppearancePayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(ChangeChoicePayload.TYPE, ChangeChoicePayload.STREAM_CODEC.cast());
         ServerPlayNetworking.registerGlobalReceiver(CreateCharacterPayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(UnlockNodePayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
@@ -144,6 +158,8 @@ public final class MythboundFabric implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(CreativeArmorRequest.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(RecoveryReply.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(EvolutionConsentRequest.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(SetAppearancePayload.TYPE, (payload, context) ->
+                AppearanceSync.handle(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(ChangeChoicePayload.TYPE, (payload, context) -> ServerPayloadHandler.handle(context.player(), payload));
     }
 }

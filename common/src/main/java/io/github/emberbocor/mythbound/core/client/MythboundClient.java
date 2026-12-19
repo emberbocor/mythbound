@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.client;
 
+import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.ArmorTransactions;
 import io.github.emberbocor.mythbound.core.MythboundEvents;
 import io.github.emberbocor.mythbound.core.ability.WingsAbility;
@@ -35,6 +36,7 @@ public final class MythboundClient {
     public static void tick() {
         CreativeArmorClient.tick();
         RecoveryClient.tick();
+        AppearanceState.tick();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             if (ClientState.received() && minecraft.getConnection() == null) {

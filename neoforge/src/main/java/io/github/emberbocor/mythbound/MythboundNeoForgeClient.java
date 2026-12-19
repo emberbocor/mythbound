@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound;
 
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.client.Hud;
 import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances;
 import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
@@ -22,6 +24,11 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class MythboundNeoForgeClient {
     public MythboundNeoForgeClient(IEventBus modEventBus) {
         MythboundClient.init();
+        NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent event) -> {
+            if (event.getLevel().isClientSide()) {
+                AppearanceState.removed(event.getEntity());
+            }
+        });
         modEventBus.addListener((AddClientReloadListenersEvent event) -> event.addListener(OriginAppearances.ID, OriginAppearances.INSTANCE));
         modEventBus.addListener((RegisterKeyMappingsEvent event) -> {
             KeyMapping.Category category = new KeyMapping.Category(KeyBindings.CATEGORY);

@@ -1,5 +1,8 @@
 package io.github.emberbocor.mythbound;
 
+import io.github.emberbocor.mythbound.core.network.AppearancePayload;
+import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
+import net.minecraft.network.Connection;
 import io.github.emberbocor.mythbound.core.client.ClientPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.CharacterPayload;
 import io.github.emberbocor.mythbound.core.network.DefinitionsPayload;
@@ -50,5 +53,9 @@ final class NeoForgeClientBridge {
 
     static void handle(EvolutionPayload payload) {
         ClientPayloadHandler.handle(payload);
+    }
+
+    static void appearance(Connection connection, AppearancePayload payload) {
+        AppearanceState.receive(connection, payload);
     }
 }

@@ -1,5 +1,8 @@
 package io.github.emberbocor.mythbound;
 
+import io.github.emberbocor.mythbound.core.network.AppearancePayload;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.client.ClientPayloadHandler;
 import io.github.emberbocor.mythbound.core.client.Hud;
 import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances;
@@ -36,6 +39,7 @@ public final class MythboundFabricClient implements ClientModInitializer {
         KeyBindings.create(KeyMapping.Category.register(KeyBindings.CATEGORY)).forEach(KeyMappingHelper::registerKeyMapping);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Mythbound.id("hud"), Hud::render);
         HudElementRegistry.attachElementAfter(Mythbound.id("hud"), Mythbound.id("evolution"), EvolutionOverlay::render);
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> AppearanceState.removed(entity));
         ClientTickEvents.END_CLIENT_TICK.register(client -> MythboundClient.tick());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> CharacterButton.attach(screen, Screens.getWidgets(screen)::add));
         ClientPlayNetworking.registerGlobalReceiver(DefinitionsPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
@@ -44,6 +48,12 @@ public final class MythboundFabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(CreativeArmorResult.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(RecoveryUpdate.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(EvolutionConsentResult.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
+        ClientPlayNetworking.registerGlobalReceiver(AppearancePayload.TYPE, (payload, context) -> {
+            var listener = context.client().getConnection();
+            if (listener != null && context.responseSender() == ClientPlayNetworking.getSender()) {
+                AppearanceState.receive(listener.getConnection(), payload);
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(ResourcesPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(OpenScreenPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(EvolutionPayload.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));

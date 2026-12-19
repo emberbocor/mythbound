@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound;
 
+import io.github.emberbocor.mythbound.core.character.AppearanceSync;
 import io.github.emberbocor.mythbound.core.MythboundCore;
 import io.github.emberbocor.mythbound.core.MythboundEvents;
 import io.github.emberbocor.mythbound.core.command.MythboundCommand;
@@ -72,6 +73,10 @@ public final class MythboundForge {
             event.addListener(new DefinitionLoader(state -> registries));
         });
         RegisterCommandsEvent.BUS.addListener(event -> MythboundCommand.register(event.getDispatcher()));
+        PlayerEvent.StartTracking.BUS.addListener(event ->
+                AppearanceSync.start(event.getTarget(), event.getEntity()));
+        PlayerEvent.StopTracking.BUS.addListener(event ->
+                AppearanceSync.stop(event.getTarget(), event.getEntity()));
         PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 MythboundEvents.playerJoined(player);

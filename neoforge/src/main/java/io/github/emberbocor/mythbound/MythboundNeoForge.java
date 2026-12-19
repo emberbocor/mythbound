@@ -1,5 +1,8 @@
 package io.github.emberbocor.mythbound;
 
+import io.github.emberbocor.mythbound.core.network.SetAppearancePayload;
+import io.github.emberbocor.mythbound.core.network.AppearancePayload;
+import io.github.emberbocor.mythbound.core.character.AppearanceSync;
 import java.util.function.Supplier;
 
 import io.github.emberbocor.mythbound.core.ArmorTransactions;
@@ -91,6 +94,10 @@ public final class MythboundNeoForge {
         bus.addListener((AddServerReloadListenersEvent event) ->
                 event.addListener(DefinitionLoader.ID, new NeoForgeDefinitionLoader()));
         bus.addListener((RegisterCommandsEvent event) -> MythboundCommand.register(event.getDispatcher()));
+        bus.addListener((PlayerEvent.StartTracking event) ->
+                AppearanceSync.start(event.getTarget(), event.getEntity()));
+        bus.addListener((PlayerEvent.StopTracking event) ->
+                AppearanceSync.stop(event.getTarget(), event.getEntity()));
         bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 MythboundEvents.playerJoined(player);
@@ -273,6 +280,15 @@ public final class MythboundNeoForge {
                 .playToServer(EvolutionConsentRequest.TYPE, EvolutionConsentRequest.STREAM_CODEC, (payload, context) -> {
                     if (context.player() instanceof ServerPlayer player) {
                         ServerPayloadHandler.handle(player, payload);
+                    }
+                });
+
+        event.registrar(PROTOCOL_VERSION).optional()
+                .playToClient(AppearancePayload.TYPE, AppearancePayload.STREAM_CODEC.cast(),
+                        (payload, context) -> NeoForgeClientBridge.appearance(context.connection(), payload))
+                .playToServer(SetAppearancePayload.TYPE, SetAppearancePayload.STREAM_CODEC.cast(), (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        AppearanceSync.handle(player, payload);
                     }
                 });
     }

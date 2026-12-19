@@ -59,7 +59,13 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
         if (tree == null) {
             return Optional.empty();
         }
-        var key = CharacterLogic.formKey(tree, origin);
+        return select(origin.id().orElseThrow(), CharacterLogic.formKey(tree, origin));
+    }
+
+    public Optional<Selection> select(Identifier origin, Optional<String> key) {
+        if (!OriginAppearance.Model.ID.equals(origin)) {
+            return Optional.empty();
+        }
         return draconian.flatMap(appearance -> key.isEmpty()
                 ? Optional.of(new Selection(appearance.model(), appearance.base()))
                 : key.map(appearance.evolutions()::get).map(form -> new Selection(appearance.model(), form)));

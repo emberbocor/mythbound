@@ -108,6 +108,7 @@ public final class CharacterService {
         data.resourcesDirty = false;
         data.flightResourceChanged = false;
         data.lastResourceSync = player.level().getGameTime();
+        AppearanceSync.sync(player);
     }
 
     private static void syncResources(ServerPlayer player, CharacterData data) {

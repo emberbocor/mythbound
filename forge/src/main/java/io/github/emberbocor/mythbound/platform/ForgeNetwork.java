@@ -1,5 +1,9 @@
 package io.github.emberbocor.mythbound.platform;
 
+import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
+import io.github.emberbocor.mythbound.core.character.AppearanceSync;
+import io.github.emberbocor.mythbound.core.network.AppearancePayload;
+import io.github.emberbocor.mythbound.core.network.SetAppearancePayload;
 import io.github.emberbocor.mythbound.Mythbound;
 import io.github.emberbocor.mythbound.core.client.ClientPayloadHandler;
 import io.github.emberbocor.mythbound.core.network.ChangeChoicePayload;
@@ -32,6 +36,7 @@ public final class ForgeNetwork {
     private static Channel<CustomPacketPayload> channel;
 
     private static Channel<CustomPacketPayload> consent;
+    private static Channel<CustomPacketPayload> appearance;
 
     private ForgeNetwork() {
     }
@@ -108,6 +113,24 @@ public final class ForgeNetwork {
                     }
                 })
                 .build();
+        appearance = ChannelBuilder.named(Mythbound.id("origin_appearance"))
+                .networkProtocolVersion(PROTOCOL_VERSION).optional()
+                .payloadChannel().play()
+                .clientbound()
+                .addMain(AppearancePayload.TYPE, AppearancePayload.STREAM_CODEC.cast(),
+                        (payload, context) -> AppearanceState.receive(context.getConnection(), payload))
+                .serverbound()
+                .addMain(SetAppearancePayload.TYPE, SetAppearancePayload.STREAM_CODEC.cast(), (payload, context) -> {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        AppearanceSync.handle(player, payload);
+                    }
+                })
+                .build();
+    }
+
+    public static boolean supportsAppearance(net.minecraft.network.Connection connection) {
+        return connection.isMemoryConnection() || appearance.isRemotePresent(connection);
     }
 
     public static boolean supportsConsent(net.minecraft.network.Connection connection) {
@@ -119,10 +142,12 @@ public final class ForgeNetwork {
     }
 
     public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
-        (payload instanceof EvolutionConsentResult ? consent : channel).send(payload, PacketDistributor.PLAYER.with(player));
+        (payload instanceof AppearancePayload ? appearance : payload instanceof EvolutionConsentResult ? consent : channel)
+                .send(payload, PacketDistributor.PLAYER.with(player));
     }
 
     public static void sendToServer(CustomPacketPayload payload) {
-        (payload instanceof EvolutionConsentRequest ? consent : channel).send(payload, PacketDistributor.SERVER.noArg());
+        (payload instanceof SetAppearancePayload ? appearance : payload instanceof EvolutionConsentRequest ? consent : channel)
+                .send(payload, PacketDistributor.SERVER.noArg());
     }
 }

@@ -37,6 +37,11 @@ public final class ForgePlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public boolean supportsAppearance(ServerPlayer player) {
+        return ForgeNetwork.supportsAppearance(player.connection.getConnection());
+    }
+
+    @Override
     public boolean supportsConsent(ServerPlayer player) {
         return ForgeNetwork.supportsConsent(player.connection.getConnection());
     }

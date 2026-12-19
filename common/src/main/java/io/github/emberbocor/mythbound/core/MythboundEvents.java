@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core;
 
+import io.github.emberbocor.mythbound.core.character.AppearanceSync;
 import io.github.emberbocor.mythbound.core.ability.runtime.AbilityRuntime;
 import io.github.emberbocor.mythbound.core.ability.runtime.MobControl;
 import io.github.emberbocor.mythbound.core.ability.runtime.Reveals;
@@ -72,6 +73,7 @@ public final class MythboundEvents {
 
     public static void serverStopped() {
         server = null;
+        AppearanceSync.clear();
         EvolutionConsent.stop();
         Definitions.stop();
     }
@@ -84,6 +86,7 @@ public final class MythboundEvents {
 
     public static void playerJoined(ServerPlayer player) {
         CharacterService.onJoin(player);
+        AppearanceSync.ready(player);
     }
 
     public static void playerRespawned(ServerPlayer player) {
@@ -91,6 +94,7 @@ public final class MythboundEvents {
         EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.invalidate(player);
         CharacterService.onRespawn(player);
+        AppearanceSync.ready(player);
     }
 
     public static void playerChangedDimension(ServerPlayer player) {
@@ -98,12 +102,14 @@ public final class MythboundEvents {
         EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.invalidate(player);
         CharacterService.onChangedDimension(player);
+        AppearanceSync.ready(player);
     }
 
     public static void playerLeft(ServerPlayer player) {
         EvolutionConsent.leave(player);
         EquipmentRecovery.remove(player);
         CharacterService.get(player).creative.leave(player);
+        AppearanceSync.leave(player);
         CharacterService.onLeave(player);
     }
 

@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound;
 
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
+import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.client.Hud;
 import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances;
 import io.github.emberbocor.mythbound.core.client.render.EvolutionOverlay;
@@ -20,6 +22,11 @@ final class MythboundForgeClient {
 
     static void register() {
         MythboundClient.init();
+        EntityLeaveLevelEvent.BUS.addListener(event -> {
+            if (event.getLevel().isClientSide()) {
+                AppearanceState.removed(event.getEntity());
+            }
+        });
         RegisterClientReloadListenersEvent.BUS.addListener(event -> event.registerReloadListener(OriginAppearances.INSTANCE));
         RegisterKeyMappingsEvent.BUS.addListener(event -> KeyBindings.create(KeyMapping.Category.register(KeyBindings.CATEGORY)).forEach(event::register));
         AddGuiOverlayLayersEvent.BUS.addListener(event -> event.getLayeredDraw()

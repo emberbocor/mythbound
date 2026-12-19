@@ -35,6 +35,11 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public boolean supportsAppearance(ServerPlayer player) {
+        return player.connection.hasChannel(io.github.emberbocor.mythbound.core.network.AppearancePayload.TYPE);
+    }
+
+    @Override
     public boolean supportsConsent(ServerPlayer player) {
         return player.connection.hasChannel(io.github.emberbocor.mythbound.core.network.EvolutionConsentResult.TYPE);
     }
