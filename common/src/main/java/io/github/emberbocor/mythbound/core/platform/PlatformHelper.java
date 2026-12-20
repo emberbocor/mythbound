@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 
 public interface PlatformHelper {
+    boolean supportsThrust(ServerPlayer player);
+
     boolean supportsAppearance(ServerPlayer player);
 
     boolean supportsConsent(ServerPlayer player);

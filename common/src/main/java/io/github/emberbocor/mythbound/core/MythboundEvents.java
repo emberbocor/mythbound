@@ -116,6 +116,7 @@ public final class MythboundEvents {
     public static void playerTick(ServerPlayer player) {
         CharacterService.get(player).creative.tick(player);
         CharacterService.tick(player);
+        AppearanceSync.updateThrust(player);
         EvolutionConsent.tick(player);
     }
 

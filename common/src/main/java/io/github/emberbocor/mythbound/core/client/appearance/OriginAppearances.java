@@ -1,6 +1,9 @@
 package io.github.emberbocor.mythbound.core.client.appearance;
 
+import io.github.emberbocor.mythbound.core.client.render.appearance.WingMotion;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import com.google.gson.Gson;
@@ -27,17 +30,14 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
     private static final Identifier FILE = Mythbound.id("appearance/draconian.json");
     private static final Gson JSON = new Gson();
 
-    private record Loaded(OriginAppearance definition, boolean baseAvailable) {
-    }
-
-    private volatile Optional<Loaded> draconian = Optional.empty();
+    private volatile Map<Optional<String>, Selection> draconian = Map.of();
 
     private OriginAppearances() {
     }
 
     @Override
     public void onResourceManagerReload(ResourceManager manager) {
-        Optional<Loaded> next = Optional.empty();
+        Map<Optional<String>, Selection> next = new HashMap<>();
         try (var reader = new JsonReader(manager.openAsReader(FILE))) {
             reader.setStrictness(Strictness.STRICT);
             JsonObject json = JSON.fromJson(reader, JsonObject.class);
@@ -45,23 +45,48 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
                 throw new IllegalArgumentException("Expected a single JSON object");
             }
             var definition = OriginAppearance.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
-            next = Optional.of(new Loaded(definition, readable(manager, definition.base().horns().texture())));
+            Map<Identifier, Boolean> textures = new HashMap<>();
+            load(manager, textures, next, definition, Optional.empty(), definition.base());
+            definition.evolutions().forEach((key, form) -> {
+                if (key.equals("infernal") || key.equals("voidscale")) {
+                    load(manager, textures, next, definition, Optional.of(key), form);
+                }
+            });
         } catch (IOException | RuntimeException e) {
+            next.clear();
             Mythbound.LOGGER.warn("Could not load {} for {}: {}", FILE, OriginAppearance.Model.ID, e.getMessage());
         }
-        draconian = next;
+        draconian = Map.copyOf(next);
+        WingMotion.clear();
+    }
+
+    private static void load(ResourceManager manager, Map<Identifier, Boolean> textures,
+                             Map<Optional<String>, Selection> next, OriginAppearance definition,
+                             Optional<String> key, OriginAppearance.Form form) {
+        var horns = Optional.of(form.horns().texture()).filter(id -> textures.computeIfAbsent(id, t -> readable(manager, t)));
+        var wings = key.flatMap(ignored -> form.wings()).map(OriginAppearance.Part::texture)
+                .filter(id -> textures.computeIfAbsent(id, t -> readable(manager, t)));
+        if (horns.isPresent() || wings.isPresent()) {
+            var hornMask = key.flatMap(ignored -> horns).flatMap(id -> form.horns().emissive())
+                    .filter(id -> textures.computeIfAbsent(id, t -> readable(manager, t)));
+            var wingMask = wings.flatMap(id -> form.wings()).flatMap(OriginAppearance.Part::emissive)
+                    .filter(id -> textures.computeIfAbsent(id, t -> readable(manager, t)));
+            next.put(key, new Selection(definition.model(), key, horns, wings, hornMask, wingMask));
+        }
     }
 
     private static boolean readable(ResourceManager manager, Identifier texture) {
         try (var stream = manager.open(texture); var image = NativeImage.read(stream)) {
             return image.getWidth() > 0 && image.getHeight() > 0;
         } catch (IOException | RuntimeException e) {
-            Mythbound.LOGGER.warn("Could not load base horns {}: {}", texture, e.getMessage());
+            Mythbound.LOGGER.warn("Could not load appearance texture {}: {}", texture, e.getMessage());
             return false;
         }
     }
 
-    public record Selection(OriginAppearance.Model model, OriginAppearance.Form form, boolean base) {
+    public record Selection(OriginAppearance.Model model, Optional<String> evolution,
+                            Optional<Identifier> horns, Optional<Identifier> wings,
+                            Optional<Identifier> hornMask, Optional<Identifier> wingMask) {
     }
 
     public Optional<Selection> select(CharacterData character, DefinitionSet definitions) {
@@ -80,13 +105,6 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
         if (!OriginAppearance.Model.ID.equals(origin)) {
             return Optional.empty();
         }
-        return draconian.flatMap(loaded -> {
-            OriginAppearance appearance = loaded.definition();
-            if (key.isEmpty()) {
-                return loaded.baseAvailable() ? Optional.of(new Selection(appearance.model(), appearance.base(), true))
-                        : Optional.empty();
-            }
-            return key.map(appearance.evolutions()::get).map(form -> new Selection(appearance.model(), form, false));
-        });
+        return Optional.ofNullable(draconian.get(key));
     }
 }

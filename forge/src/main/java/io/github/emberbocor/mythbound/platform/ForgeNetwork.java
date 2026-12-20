@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.platform;
 
+import io.github.emberbocor.mythbound.core.network.ThrustPayload;
 import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.character.AppearanceSync;
 import io.github.emberbocor.mythbound.core.network.AppearancePayload;
@@ -37,6 +38,7 @@ public final class ForgeNetwork {
 
     private static Channel<CustomPacketPayload> consent;
     private static Channel<CustomPacketPayload> appearance;
+    private static Channel<CustomPacketPayload> thrust;
 
     private ForgeNetwork() {
     }
@@ -127,6 +129,16 @@ public final class ForgeNetwork {
                     }
                 })
                 .build();
+        thrust = ChannelBuilder.named(Mythbound.id("thrust_status"))
+                .networkProtocolVersion(PROTOCOL_VERSION).optional()
+                .payloadChannel().play().clientbound()
+                .addMain(ThrustPayload.TYPE, ThrustPayload.STREAM_CODEC.cast(),
+                        (payload, context) -> AppearanceState.receive(context.getConnection(), payload))
+                .build();
+    }
+
+    public static boolean supportsThrust(net.minecraft.network.Connection connection) {
+        return connection.isMemoryConnection() || thrust.isRemotePresent(connection);
     }
 
     public static boolean supportsAppearance(net.minecraft.network.Connection connection) {
@@ -142,6 +154,10 @@ public final class ForgeNetwork {
     }
 
     public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        if (payload instanceof ThrustPayload) {
+            thrust.send(payload, PacketDistributor.PLAYER.with(player));
+            return;
+        }
         (payload instanceof AppearancePayload ? appearance : payload instanceof EvolutionConsentResult ? consent : channel)
                 .send(payload, PacketDistributor.PLAYER.with(player));
     }

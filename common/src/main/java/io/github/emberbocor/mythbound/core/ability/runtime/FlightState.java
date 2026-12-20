@@ -56,6 +56,14 @@ public final class FlightState {
         return effective.climb().isPresent() && effective.climb().get().path() == path;
     }
 
+    /** Read-only counterpart of the local Dragon Flight motion condition. */
+    public boolean thrusting(ServerPlayer player) {
+        var climb = effective.climb().orElse(null);
+        return climb != null && climb.wings().mode() == WingsAbility.Mode.THRUST && climb.wings().thrust() > 0
+                && climb.wings().climbFactor(player, player.getLastClientInput().forward()) > 0
+                && CharacterService.get(player).path(climb.path()).resource() > 0;
+    }
+
     void payForClimb(ServerPlayer player) {
         effective.climb().ifPresent(climb -> climb.wings().pay(player, climb.path()));
     }

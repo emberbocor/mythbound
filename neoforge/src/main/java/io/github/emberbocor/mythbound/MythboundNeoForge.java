@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound;
 
+import io.github.emberbocor.mythbound.core.network.ThrustPayload;
 import io.github.emberbocor.mythbound.core.network.SetAppearancePayload;
 import io.github.emberbocor.mythbound.core.network.AppearancePayload;
 import io.github.emberbocor.mythbound.core.character.AppearanceSync;
@@ -291,5 +292,9 @@ public final class MythboundNeoForge {
                         AppearanceSync.handle(player, payload);
                     }
                 });
+
+        event.registrar(PROTOCOL_VERSION).optional()
+                .playToClient(ThrustPayload.TYPE, ThrustPayload.STREAM_CODEC.cast(),
+                        (payload, context) -> NeoForgeClientBridge.thrust(context.connection(), payload));
     }
 }

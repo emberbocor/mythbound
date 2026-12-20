@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound;
 
+import net.minecraftforge.client.event.RenderAvatarEvent;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
@@ -26,12 +27,19 @@ final class MythboundForgeClient {
 
     static void register() {
         MythboundClient.init();
-        EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(event ->
-                event.registerLayerDefinition(DraconianHorns.LAYER, DraconianHorns::createLayer));
+        RenderAvatarEvent.Pre.BUS.addListener(event -> {
+            var state = event.getState();
+            state.showCape = state.showCape && OriginAppearanceLayer.allowCape(state);
+        });
+        EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(event -> {
+            event.registerLayerDefinition(DraconianHorns.LAYER, DraconianHorns::createLayer);
+            event.registerLayerDefinition(DraconianHorns.INFERNAL_LAYER, DraconianHorns::infernal);
+            event.registerLayerDefinition(DraconianHorns.VOIDSCALE_LAYER, DraconianHorns::voidscale);
+        });
         EntityRenderersEvent.AddLayers.BUS.addListener(event -> {
             for (var type : event.getModelTypes()) {
                 if (event.getPlayerRenderer(type) instanceof AvatarRenderer<?> renderer) {
-                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels()));
+                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels(), event.getContext().getEquipmentAssets()));
                 }
             }
         });

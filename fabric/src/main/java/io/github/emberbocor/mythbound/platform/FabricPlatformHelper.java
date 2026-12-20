@@ -40,6 +40,11 @@ public final class FabricPlatformHelper implements PlatformHelper {
     }
 
     @Override
+    public boolean supportsThrust(ServerPlayer player) {
+        return ServerPlayNetworking.canSend(player, io.github.emberbocor.mythbound.core.network.ThrustPayload.TYPE);
+    }
+
+    @Override
     public boolean supportsAppearance(ServerPlayer player) {
         return ServerPlayNetworking.canSend(player, io.github.emberbocor.mythbound.core.network.AppearancePayload.TYPE);
     }

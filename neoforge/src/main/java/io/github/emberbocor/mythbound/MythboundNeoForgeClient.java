@@ -1,5 +1,12 @@
 package io.github.emberbocor.mythbound;
 
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import com.google.common.reflect.TypeToken;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -27,15 +34,39 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = Mythbound.MODID, dist = Dist.CLIENT)
 public final class MythboundNeoForgeClient {
+    // The avatar-specific registration API is not available across the 26.1 minimum pins.
+    private static final class LivingType extends TypeToken<LivingEntityRenderer<LivingEntity, LivingEntityRenderState, ?>> {
+        private static final long serialVersionUID = 1L;
+    }
+
     public MythboundNeoForgeClient(IEventBus modEventBus) {
         MythboundClient.init();
-        modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) ->
-                event.registerLayerDefinition(DraconianHorns.LAYER, DraconianHorns::createLayer));
+        OriginAppearanceLayer.setLayerTintCheck((stack, layers) -> {
+            var extensions = IClientItemExtensions.of(stack);
+            int fallback = extensions.getDefaultDyeColor(stack);
+            for (int i = 0; i < layers.size(); i++) {
+                if (extensions.getArmorLayerTintColor(stack, layers.get(i), i, fallback) != 0) {
+                    return true;
+                }
+            }
+            return false;
+        });
+        modEventBus.addListener((RegisterRenderStateModifiersEvent event) ->
+                event.<LivingEntity, LivingEntityRenderState>registerEntityModifier(new LivingType(), (entity, state) -> {
+                    if (state instanceof AvatarRenderState avatar && avatar.showCape) {
+                        avatar.showCape = OriginAppearanceLayer.allowCape(avatar);
+                    }
+                }));
+        modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> {
+            event.registerLayerDefinition(DraconianHorns.LAYER, DraconianHorns::createLayer);
+            event.registerLayerDefinition(DraconianHorns.INFERNAL_LAYER, DraconianHorns::infernal);
+            event.registerLayerDefinition(DraconianHorns.VOIDSCALE_LAYER, DraconianHorns::voidscale);
+        });
         modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> {
             for (var type : event.getSkins()) {
                 AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(type);
                 if (renderer != null) {
-                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels()));
+                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels(), event.getContext().getEquipmentAssets()));
                 }
             }
         });

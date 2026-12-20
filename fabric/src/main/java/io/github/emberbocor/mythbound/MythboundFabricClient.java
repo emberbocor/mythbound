@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound;
 
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRenderEvents;
+import io.github.emberbocor.mythbound.core.network.ThrustPayload;
 import io.github.emberbocor.mythbound.core.client.render.appearance.DraconianHorns;
 import io.github.emberbocor.mythbound.core.client.render.appearance.OriginAppearanceLayer;
 import io.github.emberbocor.mythbound.core.network.AppearancePayload;
@@ -41,10 +43,13 @@ public final class MythboundFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MythboundClient.init();
+        LivingEntityFeatureRenderEvents.ALLOW_CAPE_RENDER.register(OriginAppearanceLayer::allowCape);
         ModelLayerRegistry.registerModelLayer(DraconianHorns.LAYER, DraconianHorns::createLayer);
+        ModelLayerRegistry.registerModelLayer(DraconianHorns.INFERNAL_LAYER, DraconianHorns::infernal);
+        ModelLayerRegistry.registerModelLayer(DraconianHorns.VOIDSCALE_LAYER, DraconianHorns::voidscale);
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (type == EntityType.PLAYER && renderer instanceof AvatarRenderer<?> avatar) {
-                helper.register(new OriginAppearanceLayer(avatar, context.getModelSet()));
+                helper.register(new OriginAppearanceLayer(avatar, context.getModelSet(), context.getEquipmentAssets()));
             }
         });
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(OriginAppearances.ID, OriginAppearances.INSTANCE);
@@ -61,6 +66,12 @@ public final class MythboundFabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(RecoveryUpdate.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(EvolutionConsentResult.TYPE, (payload, context) -> ClientPayloadHandler.handle(payload));
         ClientPlayNetworking.registerGlobalReceiver(AppearancePayload.TYPE, (payload, context) -> {
+            var listener = context.client().getConnection();
+            if (listener != null && context.responseSender() == ClientPlayNetworking.getSender()) {
+                AppearanceState.receive(listener.getConnection(), payload);
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(ThrustPayload.TYPE, (payload, context) -> {
             var listener = context.client().getConnection();
             if (listener != null && context.responseSender() == ClientPlayNetworking.getSender()) {
                 AppearanceState.receive(listener.getConnection(), payload);

@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound;
 
+import io.github.emberbocor.mythbound.core.network.ThrustPayload;
 import io.github.emberbocor.mythbound.core.network.SetAppearancePayload;
 import io.github.emberbocor.mythbound.core.network.AppearancePayload;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
@@ -77,7 +78,7 @@ public final class MythboundFabric implements ModInitializer {
         EntityTrackingEvents.START_TRACKING.register(AppearanceSync::start);
         EntityTrackingEvents.STOP_TRACKING.register(AppearanceSync::stop);
         ClientboundPlayChannelEvents.REGISTER.register((listener, sender, server, channels) -> {
-            if (channels.contains(AppearancePayload.TYPE.id())) {
+            if (channels.contains(AppearancePayload.TYPE.id()) || channels.contains(ThrustPayload.TYPE.id())) {
                 server.execute(() -> AppearanceSync.channelsReady(listener.player));
             }
         });
@@ -148,6 +149,7 @@ public final class MythboundFabric implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(CreativeArmorRequest.TYPE, CreativeArmorRequest.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(RecoveryReply.TYPE, RecoveryReply.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(EvolutionConsentRequest.TYPE, EvolutionConsentRequest.STREAM_CODEC.cast());
+        PayloadTypeRegistry.clientboundPlay().register(ThrustPayload.TYPE, ThrustPayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.clientboundPlay().register(AppearancePayload.TYPE, AppearancePayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(SetAppearancePayload.TYPE, SetAppearancePayload.STREAM_CODEC.cast());
         PayloadTypeRegistry.serverboundPlay().register(ChangeChoicePayload.TYPE, ChangeChoicePayload.STREAM_CODEC.cast());

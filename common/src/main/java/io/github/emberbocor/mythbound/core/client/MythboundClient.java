@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.client;
 
+import io.github.emberbocor.mythbound.core.client.render.appearance.WingMotion;
 import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.ArmorTransactions;
 import io.github.emberbocor.mythbound.core.MythboundEvents;
@@ -49,6 +50,7 @@ public final class MythboundClient {
         }
         NightSight.tick(minecraft);
         if (!minecraft.isPaused()) {
+            WingMotion.tick(minecraft, thrusting(minecraft.player));
             wings(minecraft.player);
         }
         if (KeyBindings.characterScreen() == null || !ClientState.received()) {
@@ -73,6 +75,13 @@ public final class MythboundClient {
                 }
             }
         }
+    }
+
+    public static boolean thrusting(LocalPlayer player) {
+        var climb = ClientState.flight().climb().orElse(null);
+        return climb != null && climb.wings().mode() == WingsAbility.Mode.THRUST && climb.wings().thrust() > 0
+                && climb.wings().climbFactor(player, player.input.keyPresses.forward()) > 0
+                && ClientState.character().path(climb.path()).resource() > 0;
     }
 
     /** Wings climb and stall: the client moves its own player; the server only pays the resource. */

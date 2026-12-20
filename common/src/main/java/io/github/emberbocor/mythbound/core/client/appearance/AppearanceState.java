@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound.core.client.appearance;
 
+import io.github.emberbocor.mythbound.core.network.ThrustPayload;
+import io.github.emberbocor.mythbound.core.client.render.appearance.WingMotion;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -21,6 +23,8 @@ public final class AppearanceState {
     // Normal tracking starts after spawn. Bound the fallback for a snapshot received before insertion.
     private static final LinkedHashMap<Integer, AppearancePayload> PENDING = new LinkedHashMap<>();
     private static final int MAX_PENDING = 256;
+    private static final Map<Player, Boolean> THRUST = new IdentityHashMap<>();
+    private static final Map<Integer, ThrustPayload> EARLY_THRUST = new LinkedHashMap<>();
     private static ClientLevel level;
     private static Connection connection;
 
@@ -32,6 +36,9 @@ public final class AppearanceState {
         var listener = client.getConnection();
         Connection active = listener == null ? null : listener.getConnection();
         if (connection != active || level != client.level) {
+            WingMotion.clear();
+            THRUST.clear();
+            EARLY_THRUST.clear();
             PLAYERS.clear();
             PENDING.clear();
             connection = active;
@@ -45,19 +52,45 @@ public final class AppearanceState {
             return;
         }
         Entity entity = level.getEntity(snapshot.entityId());
+        EARLY_THRUST.remove(snapshot.entityId());
         PENDING.remove(snapshot.entityId());
         if (entity == null) {
             if (PENDING.size() >= MAX_PENDING) {
-                PENDING.pollFirstEntry();
+                EARLY_THRUST.remove(PENDING.pollFirstEntry().getKey());
             }
             PENDING.put(snapshot.entityId(), snapshot);
         } else if (entity instanceof Player player && player.getUUID().equals(snapshot.player())) {
+            if (!snapshot.enabled() || snapshot.form().isEmpty()) {
+                THRUST.remove(player);
+            }
+            WingMotion.remove(player);
             PLAYERS.put(player, snapshot);
         }
     }
 
+    public static void receive(Connection source, ThrustPayload signal) {
+        tick();
+        if (source != connection || level == null || !level.dimension().identifier().equals(signal.dimension())) {
+            return;
+        }
+        var pending = PENDING.get(signal.entityId());
+        if (pending != null && pending.player().equals(signal.player())) {
+            EARLY_THRUST.put(signal.entityId(), signal);
+        } else if (level.getEntity(signal.entityId()) instanceof Player player && player.getUUID().equals(signal.player())
+                && PLAYERS.containsKey(player)) {
+            THRUST.put(player, signal.active());
+        }
+    }
+
+    public static boolean thrusting(Player player) {
+        return Boolean.TRUE.equals(THRUST.get(player));
+    }
+
     public static void removed(Entity entity) {
         if (entity.level() == level && entity instanceof Player player) {
+            WingMotion.remove(player);
+            THRUST.remove(player);
+            EARLY_THRUST.remove(player.getId());
             PLAYERS.remove(player);
             PENDING.remove(player.getId());
         }
@@ -70,7 +103,11 @@ public final class AppearanceState {
             return Optional.empty();
         }
         var pending = PENDING.remove(player.getId());
+        var signal = EARLY_THRUST.remove(player.getId());
         if (pending != null && player.getUUID().equals(pending.player())) {
+            if (signal != null && player.getUUID().equals(signal.player())) {
+                THRUST.put(player, signal.active());
+            }
             PLAYERS.put(player, pending);
         }
         return Optional.ofNullable(PLAYERS.get(player));

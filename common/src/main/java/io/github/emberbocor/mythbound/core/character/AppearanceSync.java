@@ -1,5 +1,7 @@
 package io.github.emberbocor.mythbound.core.character;
 
+import io.github.emberbocor.mythbound.core.network.ThrustPayload;
+import io.github.emberbocor.mythbound.Mythbound;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -20,6 +22,9 @@ public final class AppearanceSync {
 
     // Each pairing starts without a delivery. A respawn can reuse both the entity ID and UUID.
     private final Map<ServerPlayer, AppearancePayload> recipients = new IdentityHashMap<>();
+    private final Map<ServerPlayer, Boolean> thrustSent = new IdentityHashMap<>();
+    private boolean thrust;
+    private boolean winged;
     private ServerLevel level;
     private AppearancePayload current;
     private boolean deferred;
@@ -42,6 +47,7 @@ public final class AppearanceSync {
         state.level = player.level();
         state.recipients.put(player, null);
         state.current = null;
+        state.thrustSent.clear();
         sync(player);
         channelsReady(player);
     }
@@ -68,6 +74,7 @@ public final class AppearanceSync {
             AppearanceSync state = SESSIONS.get(target);
             if (state != null) {
                 state.recipients.remove(observer);
+                state.thrustSent.remove(observer);
                 if (state.level == null && state.recipients.isEmpty()) {
                     SESSIONS.remove(target);
                 }
@@ -77,7 +84,10 @@ public final class AppearanceSync {
 
     public static void leave(ServerPlayer player) {
         SESSIONS.remove(player);
-        SESSIONS.values().forEach(state -> state.recipients.remove(player));
+        SESSIONS.values().forEach(state -> {
+            state.recipients.remove(player);
+            state.thrustSent.remove(player);
+        });
     }
 
     public static void clear() {
@@ -120,14 +130,43 @@ public final class AppearanceSync {
         if (state.deferred || !snapshot.equals(state.current)) {
             state.deferred = false;
             state.current = snapshot;
+            state.winged = snapshot.form().filter(form -> form.origin().equals(Mythbound.id("draconian")))
+                    .flatMap(AppearancePayload.Form::evolution)
+                    .filter(key -> key.equals("infernal") || key.equals("voidscale")).isPresent();
+            state.thrust = state.winged && data.abilities.flight.thrusting(player);
+            if (!state.winged) {
+                state.thrustSent.clear();
+            }
             state.recipients.keySet().forEach(viewer -> state.deliver(player, viewer));
         }
+    }
+
+    public static void updateThrust(ServerPlayer player) {
+        AppearanceSync state = SESSIONS.get(player);
+        if (state == null || !state.winged || state.level != player.level()) {
+            return;
+        }
+        boolean active = CharacterService.get(player).abilities.flight.thrusting(player);
+        if (state.thrust != active) {
+            state.thrust = active;
+            state.recipients.keySet().forEach(viewer -> state.deliverThrust(player, viewer));
+        }
+    }
+
+    private void deliverThrust(ServerPlayer target, ServerPlayer viewer) {
+        if (!winged || viewer == target || viewer.level() != level || target.level() != level
+                || viewer.isRemoved() || target.isRemoved() || !current.equals(recipients.get(viewer))
+                || Boolean.valueOf(thrust).equals(thrustSent.get(viewer)) || !Services.PLATFORM.supportsThrust(viewer)) {
+            return;
+        }
+        Services.PLATFORM.sendToPlayer(viewer, new ThrustPayload(current.dimension(), current.entityId(), current.player(), thrust));
+        thrustSent.put(viewer, thrust);
     }
 
     private void deliver(ServerPlayer target, ServerPlayer viewer) {
         AppearanceSync peer = SESSIONS.get(viewer);
         if (current == null || peer == null || peer.level != level || target.level() != level || viewer.level() != level
-                || target.isRemoved() || viewer.isRemoved() || current.equals(recipients.get(viewer))
+                || target.isRemoved() || viewer.isRemoved()
                 || !Services.PLATFORM.supportsAppearance(viewer)) {
             return;
         }
@@ -141,6 +180,10 @@ public final class AppearanceSync {
         if (!outgoing.equals(recipients.get(viewer))) {
             Services.PLATFORM.sendToPlayer(viewer, outgoing);
             recipients.put(viewer, outgoing);
+            if (outgoing.form().isEmpty()) {
+                thrustSent.remove(viewer);
+            }
         }
+        deliverThrust(target, viewer);
     }
 }
