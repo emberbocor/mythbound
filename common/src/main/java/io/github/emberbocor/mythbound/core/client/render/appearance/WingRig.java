@@ -26,6 +26,8 @@ final class WingRig {
     private final int[] indices;
     final Part[] parts;
     final Vector3d[] normals;
+    private final Vector3d jointRight = new Vector3d();
+    private final Vector3d jointUp = new Vector3d();
     private final Vector3d start = new Vector3d();
     private final Vector3d end = new Vector3d();
     private final Vector3d axis = new Vector3d();
@@ -235,7 +237,17 @@ final class WingRig {
         }
     }
 
-    private void bone(int k, int j, double from, double to, double width, double fold) {
+    private void blendSection(Vector3d a, Vector3d b, double weight) {
+        axis.set(b).sub(a).normalize();
+        jointRight.set(axis.y, -axis.x, 0).normalize();
+        jointUp.set(jointRight).cross(axis);
+        if (weight < 1) {
+            right.lerp(jointRight, weight, jointRight);
+            up.lerp(jointUp, weight, jointUp);
+        }
+    }
+
+    private void bone(int k, int j, double from, double to, double width, double fold, double joint) {
         var line = lines[k];
         along(line, (j + from) / (line.length - 1), start);
         along(line, (j + to) / (line.length - 1), end);
@@ -246,14 +258,39 @@ final class WingRig {
         double r0 = shape[k][j].radius();
         double r1 = shape[k][j + 1].radius();
         for (int ring = 0; ring < 2; ring++) {
+            var sectionRight = right;
+            var sectionUp = up;
             double radius = mix(r0, r1, ring == 0 ? from : to) / 12.2 * width * scale;
             if (k != 4) {
                 radius *= 1 - fold * .46;
+                if (joint > 0 && (k == 0 ? j == 3 && ring == 1 : j == 0 && ring == 0)) {
+                    radius *= 1 + .16 * joint;
+                }
+            } else if (joint > 0 && j == 0 && ring == 0) {
+                radius *= 1 - .30 * joint;
+                blendSection(lines[0][3], lines[0][4], joint);
+                right.set(jointRight);
+                up.set(jointUp);
+            } else if (joint > 0 && j + ring == 1) {
+                // The dark base carries its lower frame into the upper blend.
+                // The nail starts from its own frame. Both meet at the same section.
+                blendSection(line[1], line[2], joint);
+                sectionRight = jointRight;
+                sectionUp = jointUp;
+                var center = ring == 0 ? start : end;
+                double nominal = shape[4][1].radius() / 12.2 * scale;
+                if (joint == 1) {
+                    center.set(line[1]);
+                    radius = nominal;
+                } else {
+                    center.lerp(line[1], joint);
+                    radius = mix(radius, nominal, joint);
+                }
             }
             for (int m = 0; m <= 8; m++) {
                 double[] corner = RING[m % 8];
                 points[next++].set(ring == 0 ? start : end)
-                        .fma(corner[0] * radius, right).fma(corner[1] * radius * .84, up);
+                        .fma(corner[0] * radius, sectionRight).fma(corner[1] * radius * .84, sectionUp);
             }
         }
         if (!baking) {
@@ -349,6 +386,9 @@ final class WingRig {
         }
         next = 0;
         back = ROOT_Z + (armored ? 1.18 : 0);
+        // Use the composed, unsmoothed wrist fold for every support on this side.
+        double wrist = side.fold()[2];
+        double joint = wrist <= .55 ? 0 : wrist >= 1 ? 1 : smooth((wrist - .55) / .45);
         pose(side);
         for (int k = 0; k < 3; k++) {
             panel(k, side, ground);
@@ -357,9 +397,9 @@ final class WingRig {
             int last = lines[k].length - 2;
             double fold = smooth(side.fold()[k == 0 ? 1 : k == 4 ? 2 : k + 2]);
             for (int j = 0; j <= last; j++) {
-                bone(k, j, -.065, j == last ? 1 : 1.065, 1, fold);
+                bone(k, j, -.065, j == last ? 1 : 1.065, 1, fold, joint);
                 if (k < 4 && j < last && (fire || j % 2 == 0)) {
-                    bone(k, j, .06, .71, 1.14, fold);
+                    bone(k, j, .06, .71, 1.14, fold, 0);
                 }
             }
         }
