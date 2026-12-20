@@ -6,6 +6,7 @@ import java.util.Map;
 import io.github.emberbocor.mythbound.core.client.MythboundClient;
 import io.github.emberbocor.mythbound.core.client.appearance.AppearanceState;
 import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances.Selection;
+import io.github.emberbocor.mythbound.core.config.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
@@ -27,6 +28,13 @@ public final class WingMotion {
     private double z;
     private int lastTick;
     private final GroundMotion ground;
+    private final AnimationDetail.Tracker detail;
+
+    private static double distance(Minecraft client, Player player) {
+        if (player == client.player || !ClientConfig.animation().lod()) return 0;
+        var camera = client.gameRenderer.getMainCamera().position();
+        return Math.sqrt(player.distanceToSqr(camera.x, camera.y, camera.z));
+    }
 
     private WingMotion(Player player, Selection branch, boolean thrust) {
         this.branch = branch;
@@ -37,7 +45,9 @@ public final class WingMotion {
         var delta = player.getDeltaMovement();
         var input = input(player, thrust, delta.length(), 0);
         animation = new FlightAnimation(fire, input, time, offset);
-        ground = new GroundMotion(fire, offset, time, read(player, input, delta.x, delta.y, delta.z, 0));
+        var client = Minecraft.getInstance();
+        detail = new AnimationDetail.Tracker(ClientConfig.animation(), player == client.player, distance(client, player));
+        ground = new GroundMotion(fire, offset, time, read(player, input, delta.x, delta.y, delta.z, 0), detail.sample(1));
     }
 
     private static GroundMotion.Mode mode(Player p, FlightAnimation.Input flight) {
@@ -131,7 +141,7 @@ public final class WingMotion {
             MOTION.put(player, motion);
         }
         float t = Mth.clamp(state.ageInTicks - player.tickCount, 0, 1);
-        return new Pose(motion.ground.sample(t), motion.animation.sample(t, 0));
+        return new Pose(motion.ground.sample(t), motion.animation.sample(t, 0, motion.detail.sample(t)));
     }
 
     private void advance(Player player, boolean thrust) {
@@ -139,8 +149,10 @@ public final class WingMotion {
                 && !player.isVisuallySwimming() && !player.isInWater() ? player.walkAnimation.speed() : 0;
         var input = input(player, thrust, Math.sqrt(player.distanceToSqr(x, y, z)), step);
         animation.advance(input);
+        var client = Minecraft.getInstance();
+        detail.advance(ClientConfig.animation(), player == client.player, distance(client, player));
         ground.advance(read(player, input, player.getX() - x, player.getY() - y, player.getZ() - z,
-                Mth.wrapDegrees(player.yBodyRot - player.yBodyRotO)));
+                Mth.wrapDegrees(player.yBodyRot - player.yBodyRotO)), detail.sample(1));
         remember(player);
     }
 }

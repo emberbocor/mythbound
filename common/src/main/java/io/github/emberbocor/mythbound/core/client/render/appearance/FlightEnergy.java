@@ -88,20 +88,29 @@ final class FlightEnergy {
         return .925 + .075 * Math.sin(TAU * (phase % period) / period);
     }
 
-    Frame sample(double partial) {
+    Frame sample(double partial, AnimationDetail detail) {
+        if (detail.responsive() == 0) return Frame.STATIC;
         double age = tick - 1 - ramp.start + partial;
-        double head = pulse(history[(tick + 4) % 5].at(partial));
-        double wing = pulse(history[tick % 5].at(partial));
-        return new Frame(head, wing, ramp.global(age), ramp, age);
+        double head = detail.pulse() == 0 ? 1 : pulse(history[(tick + 4) % 5].at(partial));
+        double wing = detail.pulse() == 0 ? 1 : pulse(history[tick % 5].at(partial));
+        if (detail.pulse() < 1) {
+            head = 1 + (head - 1) * detail.pulse();
+            wing = 1 + (wing - 1) * detail.pulse();
+        }
+        return new Frame(head, wing, ramp.global(age) * detail.responsive(), ramp, age, detail);
     }
 
-    record Frame(double head, double wing, double energy, Ramp ramp, double age) {
+    record Frame(double head, double wing, double energy, Ramp ramp, double age, AnimationDetail detail) {
+        private static final Frame STATIC = new Frame(1, 1, 0, null, 0, null);
+
         double accent(double beat) {
-            return FlightEnergy.accent(ramp, age, beat);
+            return this == STATIC || detail.full() == 0 ? 0 : detail.full() * FlightEnergy.accent(ramp, age, beat);
         }
 
         double zone(int index) {
-            return ramp.local(index, age);
+            if (this == STATIC || detail.full() == 0) return energy;
+            double local = ramp.local(index, age);
+            return detail.full() == 1 ? local : energy + (local - ramp.global(age)) * detail.full();
         }
     }
 }

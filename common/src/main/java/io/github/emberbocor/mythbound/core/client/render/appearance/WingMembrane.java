@@ -17,6 +17,8 @@ final class WingMembrane extends ModelPart.Cube {
     private final Vector3f position = new Vector3f();
     private boolean glow;
     private float pivotZ;
+    private WingMotion.Pose prepared;
+    private boolean armored;
 
     WingMembrane(WingRig rig, int side) {
         super(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, 128, 128, Set.of());
@@ -28,7 +30,12 @@ final class WingMembrane extends ModelPart.Cube {
         var motion = draw.motion();
         var flight = motion.flight();
         var ground = side > 0 ? motion.ground().left() : motion.ground().right();
-        rig.update(side > 0 ? flight.left() : flight.right(), draw.armored(), ground);
+        // The two passes share the exact pose object. An interleaved draw invalidates this hit.
+        if (prepared != motion || armored != draw.armored()) {
+            rig.update(side > 0 ? flight.left() : flight.right(), draw.armored(), ground);
+            prepared = motion;
+            armored = draw.armored();
+        }
         pivotZ = (float) rig.pivotZ();
         part.setPos(side * (float) WingRig.ROOT_X, (float) (WingRig.ROOT_Y - ground.lift()),
                 pivotZ + (float) ground.depth());

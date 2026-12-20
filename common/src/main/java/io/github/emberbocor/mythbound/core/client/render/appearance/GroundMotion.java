@@ -60,6 +60,13 @@ final class GroundMotion {
     private boolean jumping;
 
     GroundMotion(boolean fire, double offset, double time, Input initial) {
+        this(fire, offset, time, initial, AnimationDetail.FULL);
+    }
+
+    private AnimationDetail detail;
+
+    GroundMotion(boolean fire, double offset, double time, Input initial, AnimationDetail quality) {
+        detail = quality;
         period = fire ? 90 : 80;
         seed = offset;
         clock = time;
@@ -121,6 +128,11 @@ final class GroundMotion {
     }
 
     void advance(Input input) {
+        advance(input, AnimationDetail.FULL);
+    }
+
+    void advance(Input input, AnimationDetail quality) {
+        detail = quality;
         previous = current;
         tick++;
         clock++;
@@ -143,7 +155,7 @@ final class GroundMotion {
         turn = mode == Mode.WALK || mode == Mode.RIDE ? signed((input.yaw + last.yaw) / 12) : 0;
         steps[tick & 3] = step(input);
 
-        boolean still = walking && !input.busy && !input.sneak && input.hurt == 0
+        boolean still = detail.full() > 0 && walking && !input.busy && !input.sneak && input.hurt == 0
                 && input.speed < .001 && Math.abs(input.yaw) < .1 && Math.abs(input.vertical) < .001;
         idle = still ? idle + 1 : 0;
         if (idle >= wait) {
@@ -157,7 +169,7 @@ final class GroundMotion {
         }
         adjustAge = Math.min(33, adjustAge + (still ? 1 : 3));
 
-        if (input.hurt > last.hurt && damageAge >= 10 && mode != Mode.DEAD && mode != Mode.GLIDE) {
+        if (detail.full() > 0 && input.hurt > last.hurt && damageAge >= 10 && mode != Mode.DEAD && mode != Mode.GLIDE) {
             damageAge = 0;
         }
         damageAge = Math.min(12, damageAge + 1);
@@ -196,23 +208,23 @@ final class GroundMotion {
         double flat = mode == Mode.CRAWL || mode == Mode.SWIM ? 1 : 0;
         double water = mode == Mode.SWIM || mode == Mode.WADE ? 1 : 0;
         double crouch = walk ? ease(sneak) : 0;
-        double breath = Math.sin(2 * Math.PI * breathPhase) * (1 - .65 * sleep)
+        double breath = detail.responsive() == 0 ? 0 : detail.responsive() * Math.sin(2 * Math.PI * breathPhase) * (1 - .65 * sleep)
                 * (1 - .77 * unit(input.gait)) * (1 - flat);
         double stretch = (sequence + (int) (seed * 3)) % 3 == (side > 0 ? 0 : 1)
-                ? 0 : impulse(adjustAge, 33);
-        double step = steps[tick & 3] * side;
-        double finger = steps[(tick - 1) & 3] * side;
-        double tip = steps[(tick - 2) & 3] * side;
-        double stop = impulse(slipAge, 5) * slip;
-        double land = impulse(impactAge, 8) * impact;
-        double hurt = impulse(damageAge, 7);
+                ? 0 : detail.full() * impulse(adjustAge, 33);
+        double step = detail.near() * steps[tick & 3] * side;
+        double finger = detail.flex() * steps[(tick - 1) & 3] * side;
+        double tip = detail.flex() * steps[(tick - 2) & 3] * side;
+        double stop = detail.flex() * impulse(slipAge, 5) * slip;
+        double land = detail.flex() * impulse(impactAge, 8) * impact;
+        double hurt = detail.full() * impulse(damageAge, 7);
         double hover = mode == Mode.CREATIVE ? 1 : 0;
         double slow = mode == Mode.SLOW ? 1 : 0;
         double drift = mode == Mode.AIR || slow > 0 ? unit(-input.vertical / .6) : 0;
         double opening = switch (mode) {
-            case CREATIVE -> .30 + .05 * Math.sin(clock * .1);
+            case CREATIVE -> .30 + .05 * detail.near() * Math.sin(clock * .1);
             case LEVITATE -> .14;
-            case SLOW -> .15 + .05 * drift + .05 * (.5 + .5 * Math.sin(clock * .12));
+            case SLOW -> .15 + .05 * drift + .05 * (.5 + .5 * detail.near() * Math.sin(clock * .12));
             case SLEEP -> .22;
             default -> Math.max(jump, .1 * stretch);
         };
@@ -222,10 +234,10 @@ final class GroundMotion {
         double sweep = 2.8 * sprint + 1.4 * reverse + 2 * crouch + 1.6 * climb
                 + 2.1 * ride - 13 * sleep - 2.5 * stretch;
         double tuck = 4 * sprint + 2 * reverse + 3 * crouch + 3 * climb + 4 * ride + 5 * flat;
-        double wrist = 1.5 * breath + .75 * (step + finger) - 3.6 * hurt + 4.2 * stretch;
-        double end = 1.5 * finger - 3.6 * hurt + 1.35 * ride * acceleration - (ride > 0 ? 2 : 6) * turn * side;
-        double flutter = .15 * breath + .09 * (finger + tip) + .20 * drift
-                + .16 * water * Math.sin(clock * .14);
+        double wrist = 1.5 * breath + .75 * (detail.flex() * step + finger) - 3.6 * hurt + 4.2 * stretch;
+        double end = 1.5 * finger - 3.6 * hurt + 1.35 * ride * acceleration * detail.flex() - (ride > 0 ? 2 : 6) * turn * side * detail.flex();
+        double flutter = .15 * breath + .09 * (finger + tip) + .20 * drift * detail.flex()
+                + (water == 0 || detail.flex() == 0 ? 0 : .16 * water * Math.sin(clock * .14) * detail.flex());
         return new Wing(opening, lift, .32 * flat - .06 * sleep, -9 * flat - 2 * sprint - 4 * stop - 3 * land,
                 -side * tuck, bank + side * sweep, wrist, end, flutter);
     }

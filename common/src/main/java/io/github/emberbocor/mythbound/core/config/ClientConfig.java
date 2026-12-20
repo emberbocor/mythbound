@@ -30,6 +30,79 @@ public final class ClientConfig {
     private static final int VERSION = 2;
     private static final Gson JSON = new Gson();
 
+    public enum Quality { FULL, REDUCED, MINIMAL }
+
+    public record Animation(Quality you, Quality others, boolean lod, int full, int reduced, int minimal, boolean pulse) {
+        static final Animation DEFAULT = new Animation(Quality.FULL, Quality.FULL, true, 24, 48, 96, true);
+
+        private static Quality quality(JsonObject json, String key) {
+            if (json.get(key) instanceof JsonPrimitive value && value.isString()) {
+                for (Quality option : Quality.values()) {
+                    if (option.name().equals(value.getAsString())) return option;
+                }
+            }
+            return Quality.FULL;
+        }
+
+        private static int distance(JsonObject json, String key) {
+            if (json.get(key) instanceof JsonPrimitive value && value.isNumber()) {
+                try {
+                    return value.getAsBigDecimal().intValueExact();
+                } catch (ArithmeticException | NumberFormatException ignored) {
+                    // A fractional or overflowing number cannot represent a block threshold.
+                }
+            }
+            return 0;
+        }
+
+        private static Animation read(JsonObject json, Path file) {
+            int[] values = {distance(json, "animationFullDistance"), distance(json, "animationReducedDistance"),
+                    distance(json, "animationMinimalDistance")};
+            int[] defaults = {24, 48, 96};
+            // Keep the largest feasible subset. Prefer earlier boundaries on ties.
+            for (int mask : new int[]{7, 3, 5, 6, 1, 2, 4, 0}) {
+                long last = 0;
+                int[] result = new int[3];
+                for (int i = 0; i < 3; i++) {
+                    long limit = Integer.MAX_VALUE - (2 - i);
+                    for (int j = i + 1; j < 3; j++) {
+                        if ((mask & (1 << j)) != 0) {
+                            limit = (long) values[j] - (j - i);
+                            break;
+                        }
+                    }
+                    if (last >= limit) break;
+                    long v = (mask & (1 << i)) != 0 ? values[i] : Math.clamp((long) defaults[i], last + 1, limit);
+                    if (v <= last || v > limit) break;
+                    result[i] = (int) v;
+                    last = v;
+                    if (i == 2) {
+                        return new Animation(quality(json, "animationQualityYou"), quality(json, "animationQualityOthers"),
+                                bool(json, "animationLodEnabled", true, file), result[0], result[1], result[2],
+                                bool(json, "emissivePulseEnabled", true, file));
+                    }
+                }
+            }
+            return DEFAULT;
+        }
+
+        private void put(JsonObject json) {
+            json.addProperty("animationQualityYou", you.name());
+            json.addProperty("animationQualityOthers", others.name());
+            json.addProperty("animationLodEnabled", lod);
+            json.addProperty("animationFullDistance", full);
+            json.addProperty("animationReducedDistance", reduced);
+            json.addProperty("animationMinimalDistance", minimal);
+            json.addProperty("emissivePulseEnabled", pulse);
+        }
+    }
+
+    private static Animation animation = Animation.DEFAULT;
+
+    public static Animation animation() {
+        return animation;
+    }
+
     public enum Anchor {
         HOTBAR_RIGHT, HOTBAR_LEFT, BOTTOM_LEFT, BOTTOM_RIGHT, TOP_LEFT, TOP_RIGHT
     }
@@ -86,7 +159,9 @@ public final class ClientConfig {
         try {
             JsonObject json = Files.notExists(file) ? currentSettings() : readFile(file);
             JsonObject updated = json.deepCopy();
+            if (integer(json, "configVersion", file) > VERSION) return false;
             settings.put(updated);
+            animation.put(updated);
             if (!updated.equals(json) && !write(file, updated)) {
                 return false;
             }
@@ -104,6 +179,8 @@ public final class ClientConfig {
             if (Files.notExists(file)) {
                 JsonObject json = currentSettings();
                 appearance = Appearance.DEFAULT;
+                animation = Animation.DEFAULT;
+                animation.put(json);
                 appearance.put(json);
                 write(file, json);
                 return;
@@ -121,6 +198,8 @@ public final class ClientConfig {
             evolutionAnimation = bool(json, "evolutionAnimation", true, file);
             confirmHoldTicks = json.has("confirmHoldTicks") ? Math.clamp(integer(json, "confirmHoldTicks", file), 1, 200) : 30;
             appearance = Appearance.read(json, file);
+            animation = Animation.read(json, file);
+            if (json.has("configVersion") && integer(json, "configVersion", file) > VERSION) return;
             JsonObject updated = json.deepCopy();
             if (!json.has("configVersion") && hudAnchor == Anchor.HOTBAR_RIGHT) {
                 hudAnchor = Anchor.BOTTOM_RIGHT;
@@ -133,6 +212,7 @@ public final class ClientConfig {
                 }
             });
             appearance.put(updated);
+            animation.put(updated);
             if (!updated.equals(json)) {
                 write(file, updated);
             }

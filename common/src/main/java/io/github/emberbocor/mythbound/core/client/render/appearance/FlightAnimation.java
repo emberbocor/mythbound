@@ -230,12 +230,17 @@ final class FlightAnimation {
     }
 
     Sample sample(double partial, double hop) {
-        double t = previous == current ? 1 : unit(partial);
-        double beat = beatPhase(beatAge - (1 - t));
-        return new Sample(side(1, t, hop), side(-1, t, hop), light.sample(t), beat, delayed(power, 1 - t));
+        return sample(partial, hop, AnimationDetail.FULL);
     }
 
-    private Side side(int side, double t, double hop) {
+    Sample sample(double partial, double hop, AnimationDetail detail) {
+        double t = previous == current ? 1 : unit(partial);
+        double beat = beatPhase(beatAge - (1 - t));
+        return new Sample(side(1, t, hop, detail), side(-1, t, hop, detail), light.sample(t, detail), beat, delayed(power, 1 - t));
+    }
+
+    private Side side(int side, double t, double hop, AnimationDetail detail) {
+        double flex = detail.flex();
         double time = mix(previous.time, current.time, t);
         double flight = mix(previous.influence, current.influence, t);
         double pitchNow = mix(previous.pitch, current.pitch, t);
@@ -244,26 +249,27 @@ final class FlightAnimation {
         double inner = side * leanNow;
         double speed = mix(previous.pace, current.pace, t);
         double brake = mix(previous.brake, current.brake, t);
-        double tail = mix(previous.tail, current.tail, t);
+        double tail = mix(previous.tail, current.tail, t) * flex;
         double extra = mix(previous.extra, current.extra, t) + 6 * unit(-pitchNow / 40) * flight - 2 * tail;
         double[] fold = new double[6];
         double[] angles = new double[7];
         for (int i = 0; i < angles.length; i++) {
-            double delta = i * .5;
+            double delta = i * .5 * flex;
             double delay = delta + 1 - t;
             double age = beatAge - delay;
             double prep = age > 0 && age < 2.5 ? 5 * Math.sin(Math.PI * age / 2.5) : 0;
-            double swing = mix(stroke(delay, down), stroke(delay + .55, down), .48) + prep;
-            double wobble = (fire ? 1.2 : 1.9) * Math.sin((time - delta) * .13) * flight;
+            double swing = flex == 0 ? stroke(delay, down)
+                    : mix(stroke(delay, down), stroke(delay + .55, down), .48 * flex) + prep * flex;
+            double wobble = flex == 0 ? 0 : flex * (fire ? 1.2 : 1.9) * Math.sin((time - delta) * .13) * flight;
             // In the vanilla glide rotation positive local Z lifts the wing. Lower the inside.
             angles[i] = swing * Math.min(1, flight * 2) * (1 - inner * .075) + extra + wobble - inner * 11;
             if (i < fold.length) {
                 double value = mix(previous.open[i], current.open[i], t);
-                double tuck = dive(down) + Math.max(0, inner) * .075 + scoop(delay, down);
+                double tuck = dive(down) + Math.max(0, inner) * .075 + detail.near() * scoop(delay, down);
                 fold[i] = unit(Math.min(1 - value, 1 - hop) + value * tuck * (1 - .8 * brake));
             }
         }
         return new Side(fold, angles, Math.min(23, speed * speed * 9 + down * .255) * flight,
-                stroke(4.5 + 1 - t, down) * Math.min(1, flight * 2) / 35, inner, time, flight, 1.6 * tail);
+                flex == 0 ? 0 : flex * stroke(4.5 + 1 - t, down) * Math.min(1, flight * 2) / 35, inner * flex, time, flight * flex, 1.6 * tail);
     }
 }

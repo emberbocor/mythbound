@@ -26,19 +26,26 @@ final class EmissionTextures {
     static Identifier prepare(EmissionMask mask, FlightAnimation.Sample sample) {
         var free = FREE.computeIfAbsent(mask, ignored -> new ArrayDeque<>());
         Slot slot = free.pollFirst();
+        boolean changed = slot == null;
         if (slot == null) {
             Identifier id = UNUSED.isEmpty() ? Mythbound.id("dynamic/emission/" + next++) : UNUSED.removeFirst();
             var texture = new DynamicTexture("Mythbound emission", mask.width, mask.height, true);
             Minecraft.getInstance().getTextureManager().register(id, texture);
-            slot = new Slot(id, texture, mask);
+            slot = new Slot(id, texture, mask, free);
         }
         double accent = sample.membraneAccent();
         var image = slot.texture.getPixels();
         for (int i = 0; i < mask.size(); i++) {
             int offset = mask.offset(i);
-            image.setPixel(offset % mask.width, offset / mask.width, mask.color(i, sample.light(), accent));
+            int x = offset % mask.width;
+            int y = offset / mask.width;
+            int color = mask.color(i, sample.light(), accent);
+            if (changed || image.getPixel(x, y) != color) {
+                image.setPixel(x, y, color);
+                changed = true;
+            }
         }
-        slot.texture.upload();
+        if (changed) slot.texture.upload();
         if (PENDING.isEmpty()) {
             RenderSystem.queueFencedTask(EmissionTextures::recycle);
         }
@@ -50,7 +57,7 @@ final class EmissionTextures {
     private static void recycle() {
         for (Slot slot : PENDING) {
             var free = FREE.get(slot.mask);
-            if (free == null) {
+            if (free != slot.owner) {
                 slot.release();
             } else {
                 free.addLast(slot);
@@ -66,7 +73,7 @@ final class EmissionTextures {
         FREE.clear();
     }
 
-    private record Slot(Identifier id, DynamicTexture texture, EmissionMask mask) {
+    private record Slot(Identifier id, DynamicTexture texture, EmissionMask mask, ArrayDeque<Slot> owner) {
         void release() {
             Minecraft.getInstance().getTextureManager().release(id);
             UNUSED.addLast(id);
