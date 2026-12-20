@@ -133,7 +133,8 @@ final class WingRig {
                     continue;
                 }
                 double u = (double) j / (path.length - 1);
-                double f = k == 0 ? fold[j / 2] : k == 4 ? fold[2] : mix(fold[2], fold[k + 2], u);
+                double f = k == 0 ? mix(fold[j / 2], fold[Math.min(2, j / 2 + 1)], j % 2 * .5)
+                        : k == 4 ? fold[2] : mix(fold[2], fold[k + 2], u);
                 double flex = k > 0 && k < 4 ? u : 0;
                 double amount = k == 0 ? u : 1;
                 double a = smooth(f);
@@ -151,14 +152,25 @@ final class WingRig {
                 if (k == 0 && u > .5) {
                     angle = mix(angles[1], angles[2], u * 2 - 1);
                 }
+                if (k == 3) {
+                    angle += smooth(u) * (angles[6] - angles[5]);
+                }
                 point.sub(ROOT_X, ROOT_Y, ROOT_Z).rotateZ(Math.toRadians(amount * side.sweep()))
                         .rotateY(Math.toRadians(-amount * angle)).add(ROOT_X, ROOT_Y, back);
+                if (k == 4) {
+                    var wrist = lines[0][4];
+                    point.sub(wrist).rotateX(Math.toRadians(clawAngle(side))).add(wrist);
+                }
             }
         }
         for (int j = 0; j < 5; j++) {
             inner[j].set(lines[0][4 - j]);
         }
         inner[5].set(2.01, 5.68, back + .05);
+    }
+
+    private static double clawAngle(FlightAnimation.Side side) {
+        return Math.clamp((side.angles()[4] - side.angles()[2]) * .24, -4, 4);
     }
 
     private static void along(Vector3d[] line, double t, Vector3d dest) {
@@ -174,9 +186,11 @@ final class WingRig {
             double v = (double) j / ROWS;
             along(k == 0 ? inner : lines[k], v, start);
             along(lines[k + 1], v, end);
-            double ripple = .21 * (fire ? 1 : 1.24) * Math.sin(side.time() * .31 - 4 * v - k * .5);
-            double pressure = (1 - a) * v * (ripple * side.influence() - 1.05 * side.pressure()
-                    + .22 * side.lean() + .012 * (side.angles()[6] - side.angles()[5]));
+            // The column arc pins the seams. Keep the strongest pressure near mid-span.
+            double ripple = .11 * Math.sin(side.time() * .25 - 4 * v - k * .5);
+            double edge = fire ? 1 : 1 + .15 * smooth(2 * v - 1);
+            double pressure = (1 - a) * edge * (v * (ripple * side.influence() + .12 * side.lean())
+                    - (fire ? 1.2 : 1.36) * side.pressure() * Math.sin(v * Math.PI * .75) / .9238795325);
             double swell = Math.sin(Math.PI * v);
             double wrinkle = Math.sin(v * Math.PI * .74);
             for (int m = 0; m <= COLS; m++) {
@@ -316,7 +330,14 @@ final class WingRig {
             }
         }
         plate(2.17, 4.59, .58, .85, 1.45, .94, .16);
+        int upper = next;
         plate(2.28, 3.47, 1.07, 1.22, 1.36, 1.25, .23);
+        double shoulder = Math.toRadians(-side.angles()[0] * .12);
+        if (shoulder != 0) {
+            for (int j = upper; j < next; j++) {
+                points[j].sub(ROOT_X, ROOT_Y, back).rotateY(shoulder).add(ROOT_X, ROOT_Y, back);
+            }
+        }
         for (int i = 0; i < parts.length; i++) {
             int c = 3 * i;
             axis.set(vertex(c + 1)).sub(vertex(c));

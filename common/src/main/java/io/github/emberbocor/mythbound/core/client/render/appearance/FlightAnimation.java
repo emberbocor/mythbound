@@ -14,7 +14,7 @@ final class FlightAnimation {
                 double time, double influence, double tail) {
     }
 
-    record Sample(Side left, Side right, double energy, double pulse, boolean fire) {
+    record Sample(Side left, Side right, double energy, double pulse, boolean fire, double beatPhase, double beatAccent) {
         int tint(boolean boost, boolean horn) {
             if (!boost) {
                 return 0xFF000000 | (int) Math.round(255 * pulse) * 0x010101;
@@ -39,6 +39,7 @@ final class FlightAnimation {
     private final boolean fire;
     private final double[] open = new double[6];
     private final double[] from = new double[6];
+    // 3 ticks to the tip + 1.5 to the membrane + 1 partial tick and the interpolation neighbour.
     private final double[] power = new double[8];
     private final double[] accent = new double[8];
     private int tick;
@@ -57,6 +58,8 @@ final class FlightAnimation {
     private double pitch;
     private double pace;
     private double brakePace;
+    private double residualLift;
+    private int residualAge = 4;
     private int braking = 100;
     private int liftAge = 100;
     private int settleAge = 100;
@@ -102,6 +105,8 @@ final class FlightAnimation {
 
     private void begin(boolean glide, boolean splash) {
         System.arraycopy(open, 0, from, 0, open.length);
+        residualLift = current.extra;
+        residualAge = 0;
         flying = glide;
         water = splash;
         progress = 0;
@@ -154,6 +159,7 @@ final class FlightAnimation {
             influence = target;
         }
         advancePower(input.powered && flying);
+        residualAge = Math.min(4, residualAge + 1);
         current = frame();
         braking = Math.min(100, braking + 1);
         liftAge = Math.min(100, liftAge + 1);
@@ -167,7 +173,7 @@ final class FlightAnimation {
             energyStart = energy;
             powerStart = power[last];
             energyAge = powerAge = 0;
-            if (active && powerStart == 0 && delayed(power, 5) == 0) {
+            if (active && powerStart == 0 && delayed(power, 6) == 0) {
                 beatAge = 0;
             }
         }
@@ -182,6 +188,7 @@ final class FlightAnimation {
     private Frame frame() {
         double brake = Math.sin(Math.PI * unit(braking / 9.0));
         double extra = brake * mix(4, 18, brakePace) + 5 * Math.sin(Math.PI * unit(liftAge / 6.0));
+        extra += residualLift * (1 - smooth(residualAge / 4.0));
         double tail = Math.sin(Math.PI * unit(settleAge / 8.0));
         return new Frame(clock, phase, energy, open.clone(), influence, lean, pace, pitch, extra, brake, tail);
     }
@@ -195,28 +202,45 @@ final class FlightAnimation {
         return mix(data[(tick - whole) & 7], data[(tick - whole - 1) & 7], delay - whole);
     }
 
-    private double cycle(double delay, double down, boolean scoop) {
-        double u = beatAge - delay;
-        double wave = (u - 2.5) / period() + .6 + (fire ? .042 : .035) * Math.sin(u * .068);
-        double ph = wave - Math.floor(wave);
-        double swing = ph < .6 ? mix(-25, 35, smooth(ph / .6)) : mix(35, -25, smooth((ph - .6) / .4));
-        double amplitude = delayed(power, delay) * (1 + .13 * delayed(accent, delay))
-                * (1 - .6 * smooth(down / 85)) * (fire ? 1 : .9);
-        return amplitude * (scoop ? smooth((swing + 18) / 53) : swing);
+    private double beatPhase(double age) {
+        double wave = (age - 2.5) / period() + .6 + (fire ? .042 : .035) * Math.sin(age * .068);
+        return wave - Math.floor(wave);
     }
 
-    static double dive(double angle) {
+    private double swing(double delay) {
+        double ph = beatPhase(beatAge - delay);
+        return ph < .6 ? mix(-25, 35, smooth(ph / .6)) : mix(35, -25, smooth((ph - .6) / .4));
+    }
+
+    private double strength(double delay, double down) {
+        return delayed(power, delay) * (1 + .13 * delayed(accent, delay))
+                * (1 - .6 * smooth(down / 85)) * (fire ? .95 : .9 * .93);
+    }
+
+    private double stroke(double delay, double down) {
+        return swing(delay) * strength(delay, down);
+    }
+
+    private double scoop(double delay, double down) {
+        return (fire ? .125 : .15) * unit(strength(delay, down) * smooth((swing(delay) + 18) / 53));
+    }
+
+    private double dive(double angle) {
         if (angle <= 15) return 0;
-        if (angle <= 30) return .05 * (angle - 15) / 15;
-        if (angle <= 45) return .05 + .07 * (angle - 30) / 15;
-        if (angle <= 60) return .12 + .08 * (angle - 45) / 15;
-        return .20 + .10 * unit((angle - 60) / 20);
+        if (angle <= 30) return mix(0, fire ? .05 : .06, (angle - 15) / 15);
+        if (angle <= 45) return mix(fire ? .05 : .06, fire ? .12 : .14, (angle - 30) / 15);
+        if (angle <= 60) return mix(fire ? .12 : .14, fire ? .20 : .24, (angle - 45) / 15);
+        return mix(fire ? .20 : .24, fire ? .30 : .35, unit((angle - 60) / 20));
     }
 
     Sample sample(double partial, double hop) {
-        double t = unit(partial);
+        double t = previous == current ? 1 : unit(partial);
         double pulse = .925 + .075 * Math.sin(TAU * mix(previous.phase, current.phase, t) / 100);
-        return new Sample(side(1, t, hop), side(-1, t, hop), mix(previous.energy, current.energy, t), pulse, fire);
+        // Reserve the actual beat for the later energy pass. Neither value affects tint here.
+        double beat = beatPhase(beatAge - (1 - t));
+        double highlight = .05 * delayed(power, 1 - t) * smooth((swing(1 - t) - 17) / 18);
+        return new Sample(side(1, t, hop), side(-1, t, hop), mix(previous.energy, current.energy, t),
+                pulse, fire, beat, highlight);
     }
 
     private Side side(int side, double t, double hop) {
@@ -230,23 +254,24 @@ final class FlightAnimation {
         double brake = mix(previous.brake, current.brake, t);
         double tail = mix(previous.tail, current.tail, t);
         double extra = mix(previous.extra, current.extra, t) + 6 * unit(-pitchNow / 40) * flight - 2 * tail;
-        double lag = fire ? .94 : 1;
         double[] fold = new double[6];
         double[] angles = new double[7];
         for (int i = 0; i < angles.length; i++) {
-            double delta = i * .5 * lag;
+            double delta = i * .5;
             double delay = delta + 1 - t;
-            double swing = mix(cycle(delay, down, false), cycle(delay + .55, down, false), .48);
+            double age = beatAge - delay;
+            double prep = age > 0 && age < 2.5 ? 5 * Math.sin(Math.PI * age / 2.5) : 0;
+            double swing = mix(stroke(delay, down), stroke(delay + .55, down), .48) + prep;
             double wobble = (fire ? 1.2 : 1.9) * Math.sin((time - delta) * .13) * flight;
             // In the vanilla glide rotation positive local Z lifts the wing. Lower the inside.
             angles[i] = swing * Math.min(1, flight * 2) * (1 - inner * .075) + extra + wobble - inner * 11;
             if (i < fold.length) {
                 double value = mix(previous.open[i], current.open[i], t);
-                double tuck = dive(down) + Math.max(0, inner) * .075 + cycle(delay, down, true) * .125;
+                double tuck = dive(down) + Math.max(0, inner) * .075 + scoop(delay, down);
                 fold[i] = unit(Math.min(1 - value, 1 - hop) + value * tuck * (1 - .8 * brake));
             }
         }
         return new Side(fold, angles, Math.min(23, speed * speed * 9 + down * .255) * flight,
-                cycle(3 * lag + 1 - t, down, false) * Math.min(1, flight * 2) / 35, inner, time, flight, 1.6 * tail);
+                stroke(4.5 + 1 - t, down) * Math.min(1, flight * 2) / 35, inner, time, flight, 1.6 * tail);
     }
 }
