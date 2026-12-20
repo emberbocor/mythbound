@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.client.appearance;
 
+import io.github.emberbocor.mythbound.core.client.render.appearance.EmissionMask;
 import io.github.emberbocor.mythbound.core.client.render.appearance.WingMotion;
 import java.io.IOException;
 import java.util.HashMap;
@@ -67,11 +68,21 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
         var wings = key.flatMap(ignored -> form.wings()).map(OriginAppearance.Part::texture)
                 .filter(id -> textures.computeIfAbsent(id, t -> readable(manager, t)));
         if (horns.isPresent() || wings.isPresent()) {
+            boolean fire = key.filter("infernal"::equals).isPresent();
             var hornMask = key.flatMap(ignored -> horns).flatMap(id -> form.horns().emissive())
-                    .filter(id -> textures.computeIfAbsent(id, t -> readable(manager, t)));
+                    .flatMap(id -> mask(manager, id, fire, true));
             var wingMask = wings.flatMap(id -> form.wings()).flatMap(OriginAppearance.Part::emissive)
-                    .filter(id -> textures.computeIfAbsent(id, t -> readable(manager, t)));
+                    .flatMap(id -> mask(manager, id, fire, false));
             next.put(key, new Selection(definition.model(), key, horns, wings, hornMask, wingMask));
+        }
+    }
+
+    private static Optional<EmissionMask> mask(ResourceManager manager, Identifier id, boolean fire, boolean horn) {
+        try (var stream = manager.open(id); var image = NativeImage.read(stream)) {
+            return Optional.of(new EmissionMask(fire, horn, image.getWidth(), image.getHeight(), image.getPixels()));
+        } catch (IOException | RuntimeException e) {
+            Mythbound.LOGGER.warn("Could not load appearance mask {}: {}", id, e.getMessage());
+            return Optional.empty();
         }
     }
 
@@ -86,7 +97,7 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
 
     public record Selection(OriginAppearance.Model model, Optional<String> evolution,
                             Optional<Identifier> horns, Optional<Identifier> wings,
-                            Optional<Identifier> hornMask, Optional<Identifier> wingMask) {
+                            Optional<EmissionMask> hornMask, Optional<EmissionMask> wingMask) {
     }
 
     public Optional<Selection> select(CharacterData character, DefinitionSet definitions) {

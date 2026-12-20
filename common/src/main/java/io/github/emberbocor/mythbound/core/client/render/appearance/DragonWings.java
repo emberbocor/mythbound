@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 final class DragonWings extends Model<DragonWings.Draw> {
-    record Draw(AvatarRenderState avatar, WingMotion.Pose motion, boolean armored, boolean glow, boolean boost) {
+    record Draw(AvatarRenderState avatar, WingMotion.Pose motion, boolean armored, boolean glow) {
     }
 
     private final PlayerModel player;

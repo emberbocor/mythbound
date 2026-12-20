@@ -16,7 +16,6 @@ final class WingMembrane extends ModelPart.Cube {
     private final Vector3f normal = new Vector3f();
     private final Vector3f position = new Vector3f();
     private boolean glow;
-    private int veinColor;
     private float pivotZ;
 
     WingMembrane(WingRig rig, int side) {
@@ -35,9 +34,6 @@ final class WingMembrane extends ModelPart.Cube {
         part.setPos(side * (float) WingRig.ROOT_X, (float) WingRig.ROOT_Y - lift, pivotZ);
         part.setRotation(0, -side * (0.057F * motion.tuck()), motion.bank());
         glow = draw.glow();
-        if (glow) {
-            veinColor = flight.tint(draw.boost(), false);
-        }
     }
 
     @Override
@@ -47,7 +43,7 @@ final class WingMembrane extends ModelPart.Cube {
             if (glow && !web) {
                 continue;
             }
-            emit(pose, buffer, light, overlay, glow ? veinColor : color, i, 1);
+            emit(pose, buffer, light, overlay, glow ? 0xFFFFFFFF : color, i, 1);
             if (!glow) {
                 emit(pose, buffer, light, overlay, web ? innerColor(color) : color, i, -1);
             }

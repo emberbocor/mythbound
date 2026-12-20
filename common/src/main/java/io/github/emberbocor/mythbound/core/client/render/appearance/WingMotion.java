@@ -40,7 +40,8 @@ public final class WingMotion {
         this.branch = branch;
         remember(player);
         animation = new FlightAnimation(branch.evolution().filter("infernal"::equals).isPresent(),
-                input(player, thrust, player.getDeltaMovement().length(), 0), player.level().getGameTime());
+                input(player, thrust, player.getDeltaMovement().length(), 0), player.level().getGameTime(),
+                FlightEnergy.offset(player.getUUID()));
     }
 
     private void remember(Player player) {
@@ -63,6 +64,7 @@ public final class WingMotion {
 
     public static void clear() {
         MOTION.clear();
+        EmissionTextures.clear();
     }
 
     public static void remove(Player player) {

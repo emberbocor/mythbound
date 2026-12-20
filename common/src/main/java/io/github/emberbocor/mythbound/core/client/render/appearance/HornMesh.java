@@ -11,7 +11,6 @@ import net.minecraft.client.model.geom.ModelPart;
 
 /** One closed pair. Each split replaces a single mask triangle with three coplanar pieces. */
 final class HornMesh extends ModelPart.Cube {
-    private static final float MASK_BOUNDARY = 57.0F / 64;
     private final float[] vertices;
     private final int[] faces;
     private final int[] splits;
@@ -20,8 +19,6 @@ final class HornMesh extends ModelPart.Cube {
     private final Vector3f normal = new Vector3f();
     private float offset;
     private boolean emissive;
-    private boolean boost;
-    private int crackColor;
 
     HornMesh(float[] vertices, int[] faces, int[] splits) {
         super(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, 64, 64, Set.of());
@@ -40,11 +37,9 @@ final class HornMesh extends ModelPart.Cube {
         return new Vector3f(vertices[k], vertices[k + 1], vertices[k + 2]);
     }
 
-    void prepare(boolean helmet, boolean mask, boolean extra, int tint) {
+    void prepare(boolean helmet, boolean mask) {
         offset = helmet ? 0.38F : 0;
         emissive = mask;
-        boost = extra;
-        crackColor = tint;
     }
 
     @Override
@@ -65,12 +60,9 @@ final class HornMesh extends ModelPart.Cube {
 
     private void triangle(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color,
                           int[] indices, int start) {
-        // Mask pieces never straddle row 57. The shared edge belongs to both adjoining regions.
-        if (emissive && (v(indices[start]) < MASK_BOUNDARY || v(indices[start + 1]) < MASK_BOUNDARY
-                || v(indices[start + 2]) < MASK_BOUNDARY)) {
-            color = crackColor;
-        } else if (boost) {
-            return;
+        // The derived mask already separates constant tips from animated cracks at V = 57/64.
+        if (emissive) {
+            color = 0xFFFFFFFF;
         }
         for (int corner = 0; corner < 4; corner++) {
             int k = 5 * indices[start + Math.min(corner, 2)];
@@ -79,9 +71,5 @@ final class HornMesh extends ModelPart.Cube {
             buffer.addVertex(position.x, position.y, position.z, color, vertices[k + 3], vertices[k + 4],
                     overlay, light, normal.x, normal.y, normal.z);
         }
-    }
-
-    private float v(int index) {
-        return vertices[5 * index + 4];
     }
 }

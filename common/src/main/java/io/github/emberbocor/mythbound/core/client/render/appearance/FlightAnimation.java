@@ -14,25 +14,21 @@ final class FlightAnimation {
                 double time, double influence, double tail) {
     }
 
-    record Sample(Side left, Side right, double energy, double pulse, boolean fire, double beatPhase, double beatAccent) {
-        int tint(boolean boost, boolean horn) {
-            if (!boost) {
-                return 0xFF000000 | (int) Math.round(255 * pulse) * 0x010101;
-            }
-            // Reserve headroom against the brightest texel in each authored chart.
-            int base = (int) Math.round(255 * pulse);
-            int red = channel(base, fire ? 255 : horn ? 233 : 232, 0);
-            int green = channel(base, fire ? horn ? 213 : 184 : horn ? 180 : 177, fire ? .08 : .065);
-            int blue = channel(base, fire ? 89 : 255, fire ? .23 : 0);
-            return 0xFF000000 | red << 16 | green << 8 | blue;
+    record Sample(Side left, Side right, FlightEnergy.Frame light, double beatPhase, double beatPower) {
+        double beatAccent() {
+            return highlight(beatPhase(), beatPower);
         }
 
-        private int channel(int base, int max, double shift) {
-            int gain = (int) Math.round(255 * energy * (.25 * pulse + shift));
-            // Keep part of the pulse even when the dominant channel reaches its ceiling.
-            int headroom = 255 * 255 / max - base;
-            int reserve = (int) Math.round((255 - base) * (max == 255 ? .55 : .38));
-            return Math.min(gain, headroom - reserve);
+        double membraneAccent() {
+            return light.accent(beatAccent());
+        }
+
+        double energy() {
+            return light.energy();
+        }
+
+        double pulse() {
+            return light.head();
         }
     }
 
@@ -44,11 +40,8 @@ final class FlightAnimation {
     private final double[] accent = new double[8];
     private int tick;
     private double clock;
-    private double phase;
+    private final FlightEnergy light;
     private double beatAge;
-    private double energy;
-    private double energyStart;
-    private int energyAge;
     private boolean powered;
     private boolean flying;
     private boolean water;
@@ -69,23 +62,22 @@ final class FlightAnimation {
     private Frame previous;
     private Frame current;
 
-    private record Frame(double time, double phase, double energy, double[] open, double influence,
+    private record Frame(double time, double[] open, double influence,
                          double lean, double pace, double pitch, double extra, double brake, double tail) {
     }
 
-    FlightAnimation(boolean fire, Input input, double time) {
+    FlightAnimation(boolean fire, Input input, double time, double offset) {
         this.fire = fire;
         clock = time;
-        phase = time % 100;
         flying = input.flying;
         powered = flying && input.powered;
         pace = input.pace;
         pitch = flying ? input.pitch : 0;
         influence = flying ? 1 : 0;
         java.util.Arrays.fill(open, influence);
-        energy = powered ? 1 : 0;
-        java.util.Arrays.fill(power, energy);
-        powerAge = energyAge = 100;
+        light = new FlightEnergy(fire, powered, time, offset);
+        java.util.Arrays.fill(power, powered ? 1 : 0);
+        powerAge = 100;
         beatAge = 100 + time % 1200;
         previous = current = frame();
     }
@@ -116,6 +108,7 @@ final class FlightAnimation {
 
     void advance(Input input) {
         previous = current;
+        light.advance(input.powered && input.flying, highlight(beatPhase(beatAge), power[tick & 7]));
         tick++;
         clock++;
         boolean edge = input.flying != flying;
@@ -170,16 +163,12 @@ final class FlightAnimation {
         int last = (tick - 1) & 7;
         if (active != powered) {
             powered = active;
-            energyStart = energy;
             powerStart = power[last];
-            energyAge = powerAge = 0;
+            powerAge = 0;
             if (active && powerStart == 0 && delayed(power, 6) == 0) {
                 beatAge = 0;
             }
         }
-        double lastEnergy = energy;
-        energy = mix(energyStart, powered ? 1 : 0, smooth(++energyAge / (powered ? 5.0 : 12.0)));
-        phase += 1 + (lastEnergy + energy) * .5;
         beatAge++;
         power[tick & 7] = mix(powerStart, powered ? 1 : 0, smooth(++powerAge / (powered ? 2.5 : 7)));
         accent[tick & 7] = 1 - smooth((beatAge - 3) / period());
@@ -190,7 +179,7 @@ final class FlightAnimation {
         double extra = brake * mix(4, 18, brakePace) + 5 * Math.sin(Math.PI * unit(liftAge / 6.0));
         extra += residualLift * (1 - smooth(residualAge / 4.0));
         double tail = Math.sin(Math.PI * unit(settleAge / 8.0));
-        return new Frame(clock, phase, energy, open.clone(), influence, lean, pace, pitch, extra, brake, tail);
+        return new Frame(clock, open.clone(), influence, lean, pace, pitch, extra, brake, tail);
     }
 
     private double period() {
@@ -208,7 +197,10 @@ final class FlightAnimation {
     }
 
     private double swing(double delay) {
-        double ph = beatPhase(beatAge - delay);
+        return swingAt(beatPhase(beatAge - delay));
+    }
+
+    private static double swingAt(double ph) {
         return ph < .6 ? mix(-25, 35, smooth(ph / .6)) : mix(35, -25, smooth((ph - .6) / .4));
     }
 
@@ -233,14 +225,14 @@ final class FlightAnimation {
         return mix(fire ? .20 : .24, fire ? .30 : .35, unit((angle - 60) / 20));
     }
 
+    private static double highlight(double phase, double weight) {
+        return .05 * weight * smooth((swingAt(phase) - 17) / 18);
+    }
+
     Sample sample(double partial, double hop) {
         double t = previous == current ? 1 : unit(partial);
-        double pulse = .925 + .075 * Math.sin(TAU * mix(previous.phase, current.phase, t) / 100);
-        // Reserve the actual beat for the later energy pass. Neither value affects tint here.
         double beat = beatPhase(beatAge - (1 - t));
-        double highlight = .05 * delayed(power, 1 - t) * smooth((swing(1 - t) - 17) / 18);
-        return new Sample(side(1, t, hop), side(-1, t, hop), mix(previous.energy, current.energy, t),
-                pulse, fire, beat, highlight);
+        return new Sample(side(1, t, hop), side(-1, t, hop), light.sample(t), beat, delayed(power, 1 - t));
     }
 
     private Side side(int side, double t, double hop) {
