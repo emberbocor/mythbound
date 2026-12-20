@@ -9,43 +9,70 @@ import io.github.emberbocor.mythbound.core.client.appearance.OriginAppearances.S
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 
 /** Advance once at the end of a client tick. Rendering only interpolates the two samples. */
 public final class WingMotion {
     private static final Map<Player, WingMotion> MOTION = new IdentityHashMap<>();
-    private static final int JUMP_TICKS = 7;
 
-    record Pose(float tuck, float lift, float bank, FlightAnimation.Sample flight) {
+    record Pose(GroundMotion.Pose ground, FlightAnimation.Sample flight) {
     }
 
     private final Selection branch;
     private final FlightAnimation animation;
-    private boolean grounded;
     private double x;
     private double y;
     private double z;
     private int lastTick;
-    private int jump;
-    private float previousHop;
-    private float hop;
-    private float previousTuck;
-    private float tuck;
-    private float previousLift;
-    private float lift;
-    private float previousBank;
-    private float bank;
+    private final GroundMotion ground;
 
     private WingMotion(Player player, Selection branch, boolean thrust) {
         this.branch = branch;
         remember(player);
-        animation = new FlightAnimation(branch.evolution().filter("infernal"::equals).isPresent(),
-                input(player, thrust, player.getDeltaMovement().length(), 0), player.level().getGameTime(),
-                FlightEnergy.offset(player.getUUID()));
+        boolean fire = branch.evolution().filter("infernal"::equals).isPresent();
+        double time = player.level().getGameTime();
+        double offset = FlightEnergy.offset(player.getUUID());
+        var delta = player.getDeltaMovement();
+        var input = input(player, thrust, delta.length(), 0);
+        animation = new FlightAnimation(fire, input, time, offset);
+        ground = new GroundMotion(fire, offset, time, read(player, input, delta.x, delta.y, delta.z, 0));
+    }
+
+    private static GroundMotion.Mode mode(Player p, FlightAnimation.Input flight) {
+        if (!p.isAlive()) return GroundMotion.Mode.DEAD;
+        if (p.isSleeping()) return GroundMotion.Mode.SLEEP;
+        if (p.isPassenger()) return GroundMotion.Mode.RIDE;
+        if (flight.flying()) return GroundMotion.Mode.GLIDE;
+        if (p.getPose() == net.minecraft.world.entity.Pose.SWIMMING) {
+            return p.isInWater() ? GroundMotion.Mode.SWIM : GroundMotion.Mode.CRAWL;
+        }
+        // Abilities are owner data. Never infer creative flight from an observer's velocity.
+        if (p.isLocalPlayer() && p.getAbilities().flying) return GroundMotion.Mode.CREATIVE;
+        if (p.getInBlockState().is(BlockTags.CLIMBABLE)) return GroundMotion.Mode.CLIMB;
+        if (p.isInWater()) return GroundMotion.Mode.WADE;
+        if (!p.onGround()) {
+            if (p.hasEffect(MobEffects.LEVITATION)) return GroundMotion.Mode.LEVITATE;
+            if (p.hasEffect(MobEffects.SLOW_FALLING)) return GroundMotion.Mode.SLOW;
+            return GroundMotion.Mode.AIR;
+        }
+        return GroundMotion.Mode.WALK;
+    }
+
+    private static GroundMotion.Input read(Player p, FlightAnimation.Input flight, double dx, double dy,
+                                           double dz, double turn) {
+        double yaw = Math.toRadians(p.yBodyRot);
+        double forward = dz * Math.cos(yaw) - dx * Math.sin(yaw);
+        double left = dx * Math.cos(yaw) + dz * Math.sin(yaw);
+        boolean busy = p.swinging || p.isUsingItem() || Math.abs(Mth.wrapDegrees(p.getYRot() - p.yRotO)) > .1
+                || Math.abs(p.getXRot() - p.xRotO) > .1;
+        return new GroundMotion.Input(mode(p, flight), Math.hypot(dx, dz), dy, forward, left, turn,
+                p.walkAnimation.speed(), p.walkAnimation.position() * .6662, p.isSprinting(), p.isCrouching(),
+                p.isLocalPlayer() ? p.isJumping() : dy > .18, p.hurtTime, busy);
     }
 
     private void remember(Player player) {
-        grounded = player.onGround();
         x = player.getX();
         y = player.getY();
         z = player.getZ();
@@ -104,35 +131,16 @@ public final class WingMotion {
             MOTION.put(player, motion);
         }
         float t = Mth.clamp(state.ageInTicks - player.tickCount, 0, 1);
-        return new Pose(Mth.lerp(t, motion.previousTuck, motion.tuck), Mth.lerp(t, motion.previousLift, motion.lift),
-                Mth.lerp(t, motion.previousBank, motion.bank),
-                motion.animation.sample(t, Mth.lerp(t, motion.previousHop, motion.hop)));
+        return new Pose(motion.ground.sample(t), motion.animation.sample(t, 0));
     }
 
     private void advance(Player player, boolean thrust) {
-        previousHop = hop;
-        previousTuck = tuck;
-        previousLift = lift;
-        previousBank = bank;
-        boolean compact = player.isSleeping() || player.isVisuallySwimming() || player.isInWater();
-        boolean riding = player.isPassenger();
-        boolean ground = player.onGround();
-        float step = ground && !compact && !riding ? player.walkAnimation.speed() : 0;
+        float step = player.onGround() && !player.isPassenger() && !player.isSleeping()
+                && !player.isVisuallySwimming() && !player.isInWater() ? player.walkAnimation.speed() : 0;
         var input = input(player, thrust, Math.sqrt(player.distanceToSqr(x, y, z)), step);
         animation.advance(input);
-        if (compact || riding || input.flying() || player.getAbilities().flying || ground) {
-            jump = 0;
-        } else if (grounded && player.getY() - y > 0.12 && !player.onClimbable()) {
-            jump = JUMP_TICKS;
-        }
+        ground.advance(read(player, input, player.getX() - x, player.getY() - y, player.getZ() - z,
+                Mth.wrapDegrees(player.yBodyRot - player.yBodyRotO)));
         remember(player);
-        hop = jump > 0 ? 0.19F * (float) Math.sin(Math.PI * jump-- / JUMP_TICKS) : 0;
-        boolean crouch = player.isCrouching() && !input.flying();
-        float phase = player.walkAnimation.position() * 0.6662F;
-        float breath = (float) Math.sin(lastTick * 0.092F) * 0.065F;
-        float target = compact ? 1 : riding ? 0.75F : crouch ? 0.8F : player.isSprinting() && ground ? 0.62F : 0;
-        tuck = Mth.lerp(0.32F, tuck, target);
-        lift = Mth.lerp(0.35F, lift, compact ? 0 : riding ? 0.57F : crouch ? -0.38F : breath + step * 0.19F * (float) Math.cos(phase));
-        bank = Mth.lerp(0.35F, bank, step * 0.025F * (float) Math.sin(phase));
     }
 }

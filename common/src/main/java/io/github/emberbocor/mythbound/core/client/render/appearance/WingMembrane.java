@@ -26,13 +26,14 @@ final class WingMembrane extends ModelPart.Cube {
 
     void prepare(ModelPart part, DragonWings.Draw draw) {
         var motion = draw.motion();
-        var avatar = draw.avatar();
         var flight = motion.flight();
-        rig.update(side > 0 ? flight.left() : flight.right(), draw.armored());
-        float lift = motion.lift() - (avatar.isCrouching ? 1.42F : 0);
+        var ground = side > 0 ? motion.ground().left() : motion.ground().right();
+        rig.update(side > 0 ? flight.left() : flight.right(), draw.armored(), ground);
         pivotZ = (float) rig.pivotZ();
-        part.setPos(side * (float) WingRig.ROOT_X, (float) WingRig.ROOT_Y - lift, pivotZ);
-        part.setRotation(0, -side * (0.057F * motion.tuck()), motion.bank());
+        part.setPos(side * (float) WingRig.ROOT_X, (float) (WingRig.ROOT_Y - ground.lift()),
+                pivotZ + (float) ground.depth());
+        part.setRotation((float) Math.toRadians(ground.pitch()), (float) Math.toRadians(ground.yaw()),
+                (float) Math.toRadians(ground.roll()));
         glow = draw.glow();
     }
 

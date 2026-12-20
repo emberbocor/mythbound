@@ -179,7 +179,7 @@ final class WingRig {
         dest.set(line[j]).lerp(line[j + 1], s - j);
     }
 
-    private void panel(int k, FlightAnimation.Side side) {
+    private void panel(int k, FlightAnimation.Side side, GroundMotion.Wing ground) {
         int first = next;
         double a = smooth(side.fold()[k + 3]);
         for (int j = 0; j <= ROWS; j++) {
@@ -192,6 +192,10 @@ final class WingRig {
             double pressure = (1 - a) * edge * (v * (ripple * side.influence() + .12 * side.lean())
                     - (fire ? 1.2 : 1.36) * side.pressure() * Math.sin(v * Math.PI * .75) / .9238795325);
             double swell = Math.sin(Math.PI * v);
+            // The inner fan pinches across its middle when folded. Put the swell
+            // near its upper edge, away from the compressed crease.
+            double fabric = k == 0 ? Math.sin(Math.PI * Math.min(1, v / .3)) : swell;
+            pressure += ground.flutter() * fabric;
             double wrinkle = Math.sin(v * Math.PI * .74);
             for (int m = 0; m <= COLS; m++) {
                 int index = next++;
@@ -312,12 +316,42 @@ final class WingRig {
         return back;
     }
 
+    // Bend the assembled surface and frame together. A continuous field keeps
+    // coincident corners together even across the folded fan and finger seams.
+    private void bend(GroundMotion.Wing ground) {
+        if (ground.wrist() == 0 && ground.finger() == 0) return;
+        double wrist = Math.toRadians(ground.wrist());
+        double finger = Math.toRadians(ground.finger());
+        double cw = Math.cos(wrist), sw = Math.sin(wrist);
+        double cf = Math.cos(finger), sf = Math.sin(finger);
+        for (int i = 0; i < next; i++) {
+            var point = points[i];
+            double x = point.x - ROOT_X, z = point.z - back;
+            double tip = smooth((point.y - ROOT_Y) / 10);
+            double c = mix(cw, cf, tip), s = mix(sw, sf, tip);
+            point.set(ROOT_X + c * x + s * z, point.y, back + c * z - s * x);
+        }
+    }
+
     void update(FlightAnimation.Side side, boolean armored) {
+        update(side, armored, GroundMotion.Wing.STILL);
+    }
+
+    void update(FlightAnimation.Side side, boolean armored, GroundMotion.Wing ground) {
+        // Keep the more open pose during handover. Do not add a second opening to flight.
+        if (ground.opening() > 0) {
+            double[] fold = side.fold().clone();
+            for (int j = 0; j < fold.length; j++) {
+                fold[j] = Math.min(fold[j], 1 - ground.opening());
+            }
+            side = new FlightAnimation.Side(fold, side.angles(), side.sweep(), side.pressure(),
+                    side.lean(), side.time(), side.influence(), side.tail());
+        }
         next = 0;
         back = ROOT_Z + (armored ? 1.18 : 0);
         pose(side);
         for (int k = 0; k < 3; k++) {
-            panel(k, side);
+            panel(k, side, ground);
         }
         for (int k = 0; k < lines.length; k++) {
             int last = lines[k].length - 2;
@@ -329,6 +363,7 @@ final class WingRig {
                 }
             }
         }
+        bend(ground);
         plate(2.17, 4.59, .58, .85, 1.45, .94, .16);
         int upper = next;
         plate(2.28, 3.47, 1.07, 1.22, 1.36, 1.25, .23);
