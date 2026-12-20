@@ -135,7 +135,7 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
         if (branch != null && motion != null && look.wings) {
             boolean armor = renders(state.chestEquipment, LayerType.HUMANOID);
             var draw = new DragonWings.Draw(state, motion, armor, false, false);
-            collector.submitModel(branch.wings(), draw, pose, RenderTypes.entityCutout(selection.wings().get()),
+            collector.submitModel(branch.wings(), draw, pose, RenderTypes.entityCutoutCull(selection.wings().get()),
                     light, overlay, state.outlineColor, null);
             if (glow && selection.wingMask().isPresent()) {
                 collector.order(1).submitModel(branch.wings(), new DragonWings.Draw(state, motion, armor, true, false), pose,
