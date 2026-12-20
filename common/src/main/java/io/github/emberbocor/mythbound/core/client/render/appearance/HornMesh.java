@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.ModelPart;
 
 /** One closed pair. Each split replaces a single mask triangle with three coplanar pieces. */
 final class HornMesh extends ModelPart.Cube {
-    private static final float MASK_BOUNDARY = 60.5F / 64;
+    private static final float MASK_BOUNDARY = 57.0F / 64;
     private final float[] vertices;
     private final int[] faces;
     private final int[] splits;
@@ -65,8 +65,9 @@ final class HornMesh extends ModelPart.Cube {
 
     private void triangle(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color,
                           int[] indices, int start) {
-        // The boundary lies inside a transparent row. All corners of a piece get the same tint.
-        if (emissive && (v(indices[start]) + v(indices[start + 1]) + v(indices[start + 2])) < 3 * MASK_BOUNDARY) {
+        // Mask pieces never straddle row 57. The shared edge belongs to both adjoining regions.
+        if (emissive && (v(indices[start]) < MASK_BOUNDARY || v(indices[start + 1]) < MASK_BOUNDARY
+                || v(indices[start + 2]) < MASK_BOUNDARY)) {
             color = crackColor;
         } else if (boost) {
             return;
