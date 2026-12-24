@@ -49,9 +49,9 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
         assets = equipment;
         horns = new DraconianHorns(models.bakeLayer(DraconianHorns.LAYER), BronzeHornData.create());
         evolutions = Map.of(
-                "infernal", new Evolved(new DraconianHorns(models.bakeLayer(DraconianHorns.INFERNAL_LAYER), InfernalHornData.create()),
+                "infernal", new Evolved(new DraconianHorns(models.bakeLayer(DraconianHorns.INFERNAL_LAYER), InfernalHornData.create().variants(true)),
                         new DragonWings(true)),
-                "voidscale", new Evolved(new DraconianHorns(models.bakeLayer(DraconianHorns.VOIDSCALE_LAYER), VoidscaleHornData.create()),
+                "voidscale", new Evolved(new DraconianHorns(models.bakeLayer(DraconianHorns.VOIDSCALE_LAYER), VoidscaleHornData.create().variants(false)),
                         new DragonWings(false)));
     }
 
@@ -115,24 +115,24 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
         var motion = branch == null ? null : WingMotion.sample(look.player, selection, state);
         if (selection.horns().isPresent()) {
             var model = branch == null ? horns : branch.horns();
-            collector.submitModel(model, new DraconianHorns.Draw(state, false), pose,
+            collector.submitModel(model, new DraconianHorns.Draw(state, false, motion == null ? 0 : motion.mesh().detail()), pose,
                     RenderTypes.entityCutoutCull(selection.horns().get()),
                     light, overlay, state.outlineColor, null);
             if (glow && motion != null && selection.hornMask().isPresent()) {
                 var texture = EmissionTextures.prepare(selection.hornMask().orElseThrow(), motion.flight());
-                collector.order(1).submitModel(model, new DraconianHorns.Draw(state, true), pose,
+                collector.order(1).submitModel(model, new DraconianHorns.Draw(state, true, motion.mesh().detail()), pose,
                         RenderTypes.entityTranslucentEmissive(texture, false),
                         LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0, null);
             }
         }
         if (branch != null && motion != null && look.wings) {
             boolean armor = renders(state.chestEquipment, LayerType.HUMANOID);
-            var draw = new DragonWings.Draw(state, motion, armor, false);
+            var draw = new DragonWings.Draw(state, motion, armor, false, null);
             collector.submitModel(branch.wings(), draw, pose, RenderTypes.entityCutoutCull(selection.wings().get()),
                     light, overlay, state.outlineColor, null);
             if (glow && selection.wingMask().isPresent()) {
                 var texture = EmissionTextures.prepare(selection.wingMask().orElseThrow(), motion.flight());
-                collector.order(1).submitModel(branch.wings(), new DragonWings.Draw(state, motion, armor, true), pose,
+                collector.order(1).submitModel(branch.wings(), new DragonWings.Draw(state, motion, armor, true, selection.wingMask().orElseThrow()), pose,
                         RenderTypes.entityTranslucentEmissive(texture, false),
                         LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0, null);
             }

@@ -17,7 +17,18 @@ final class HornMesh extends ModelPart.Cube {
     private final Vector3f[] normals;
     private final Vector3f position = new Vector3f();
     private final Vector3f normal = new Vector3f();
+    private HornMesh distant;
+    private HornMesh selected;
     private float offset;
+
+    HornMesh variants(boolean fire) {
+        distant = coarse(fire ? InfernalTopology.vertices2() : VoidscaleTopology.vertices1(),
+                fire ? InfernalTopology.splits2() : VoidscaleTopology.splits1(), fire ? 128 : 188);
+        return this;
+    }
+    private static HornMesh coarse(float[] xyz, int[] split, int n) {
+        return new HornMesh(xyz, java.util.stream.IntStream.range(0, n * 3).toArray(), split);
+    }
     private boolean emissive;
 
     HornMesh(float[] vertices, int[] faces, int[] splits) {
@@ -37,13 +48,19 @@ final class HornMesh extends ModelPart.Cube {
         return new Vector3f(vertices[k], vertices[k + 1], vertices[k + 2]);
     }
 
-    void prepare(boolean helmet, boolean mask) {
+    void prepare(boolean helmet, boolean mask, int level) {
+        selected = level == 3 ? distant : null;
+        if (selected != null) selected.prepare(helmet, mask, 0);
         offset = helmet ? 0.38F : 0;
         emissive = mask;
     }
 
     @Override
     public void compile(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+        if (selected != null) {
+            selected.compile(pose, buffer, light, overlay, color);
+            return;
+        }
         int split = 0;
         for (int i = 0; i < normals.length; i++) {
             pose.transformNormal(normals[i], normal);

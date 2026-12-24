@@ -18,7 +18,14 @@ import net.minecraft.world.entity.player.Player;
 public final class WingMotion {
     private static final Map<Player, WingMotion> MOTION = new IdentityHashMap<>();
 
-    record Pose(GroundMotion.Pose ground, FlightAnimation.Sample flight) {
+    record Pose(GroundMotion.Pose ground, FlightAnimation.Sample flight, MeshLevel.Frame mesh) {
+    }
+
+    private final MeshLevel geometry = new MeshLevel();
+
+    private void trackMesh(Minecraft client, Player player) {
+        geometry.tick(ClientConfig.animation(), player == client.player, distance(client, player),
+                ground.sample(1), animation.sample(1, 0, detail.sample(1)));
     }
 
     private final Selection branch;
@@ -48,6 +55,7 @@ public final class WingMotion {
         var client = Minecraft.getInstance();
         detail = new AnimationDetail.Tracker(ClientConfig.animation(), player == client.player, distance(client, player));
         ground = new GroundMotion(fire, offset, time, read(player, input, delta.x, delta.y, delta.z, 0), detail.sample(1));
+        trackMesh(client, player);
     }
 
     private static GroundMotion.Mode mode(Player p, FlightAnimation.Input flight) {
@@ -141,7 +149,7 @@ public final class WingMotion {
             MOTION.put(player, motion);
         }
         float t = Mth.clamp(state.ageInTicks - player.tickCount, 0, 1);
-        return new Pose(motion.ground.sample(t), motion.animation.sample(t, 0, motion.detail.sample(t)));
+        return new Pose(motion.ground.sample(t), motion.animation.sample(t, 0, motion.detail.sample(t)), motion.geometry.sample(t));
     }
 
     private void advance(Player player, boolean thrust) {
@@ -153,6 +161,7 @@ public final class WingMotion {
         detail.advance(ClientConfig.animation(), player == client.player, distance(client, player));
         ground.advance(read(player, input, player.getX() - x, player.getY() - y, player.getZ() - z,
                 Mth.wrapDegrees(player.yBodyRot - player.yBodyRotO)), detail.sample(1));
+        trackMesh(client, player);
         remember(player);
     }
 }

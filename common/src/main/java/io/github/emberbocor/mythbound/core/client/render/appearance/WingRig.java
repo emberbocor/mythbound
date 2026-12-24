@@ -38,6 +38,31 @@ final class WingRig {
     private final double[][] wave = new double[3][STRIDE];
     private int next;
     private int face;
+    private final Vector3d temporary = new Vector3d();
+    WingTable mesh;
+    private WingTable coarse;
+    private MeshLevel.Choice choice;
+
+    void select(MeshLevel.Choice target) {
+        var tables = fire ? WingTable.FIRE : WingTable.VOID;
+        choice = target;
+        // At exact endpoints, use the native topology instead of collapsing cap triangles.
+        if (target.weight() <= 0 || target.weight() >= 1) {
+            mesh = coarse = tables[target.weight() <= 0 ? target.from() : target.to()];
+        } else {
+            mesh = tables[target.high()];
+            coarse = tables[target.low()];
+        }
+    }
+
+    private boolean skip(int i) {
+        return mesh != null && !mesh.active[i] && !coarse.active[i];
+    }
+
+    boolean[] coverage(int side, EmissionMask mask) {
+        return mesh.coverage(atlas, side, mask);
+    }
+
     private boolean baking = true;
     private double back;
 
@@ -81,12 +106,12 @@ final class WingRig {
     }
 
     Vector3d vertex(int corner) {
-        return points[indices[corner]];
+        return points[mesh == null ? indices[corner] : mesh.corners[corner]];
     }
 
     float uv(int corner, int side, int component) {
-        float value = atlas[2 * indices[corner] + component];
-        return component == 0 && side < 0 && parts[corner / 3] == Part.WEB ? value + .5F : value;
+        float value = atlas[2 * (mesh == null ? indices[corner] : mesh.corners[corner]) + component];
+        return component == 0 && side < 0 && (mesh == null ? parts[corner / 3] == Part.WEB : corner < 3 * mesh.web) ? value + .5F : value;
     }
 
     private void uv(int index, double u, double v) {
@@ -201,6 +226,7 @@ final class WingRig {
             double wrinkle = Math.sin(v * Math.PI * .74);
             for (int m = 0; m <= COLS; m++) {
                 int index = next++;
+                if (skip(index)) continue;
                 var point = points[index];
                 double u = (double) m / COLS;
                 double h = arc[m];
@@ -362,6 +388,7 @@ final class WingRig {
         double cw = Math.cos(wrist), sw = Math.sin(wrist);
         double cf = Math.cos(finger), sf = Math.sin(finger);
         for (int i = 0; i < next; i++) {
+            if (skip(i)) continue;
             var point = points[i];
             double x = point.x - ROOT_X, z = point.z - back;
             double tip = smooth((point.y - ROOT_Y) / 10);
@@ -413,11 +440,15 @@ final class WingRig {
                 points[j].sub(ROOT_X, ROOT_Y, back).rotateY(shoulder).add(ROOT_X, ROOT_Y, back);
             }
         }
-        for (int i = 0; i < parts.length; i++) {
+        if (mesh != null && mesh != coarse) mesh.align(points, choice.low(), choice.mix(), temporary);
+        int count = mesh == null ? parts.length : mesh.reverse.length;
+        for (int i = 0; i < count; i++) {
             int c = 3 * i;
             axis.set(vertex(c + 1)).sub(vertex(c));
             right.set(vertex(c + 2)).sub(vertex(c));
-            axis.cross(right, normals[i]).normalize();
+            axis.cross(right, normals[i]);
+            if (normals[i].lengthSquared() > 1e-24) normals[i].normalize();
+            else normals[i].set(0, 0, 1);
         }
     }
 }

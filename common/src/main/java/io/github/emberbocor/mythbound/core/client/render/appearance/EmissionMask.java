@@ -32,6 +32,13 @@ public final class EmissionMask {
     private final int[] colors;
     private final byte[] stages;
 
+    private final java.util.Map<WingTable, boolean[][]> coverage = new java.util.IdentityHashMap<>();
+
+    boolean[] selection(WingTable mesh, int side) {
+        boolean[][] pair = coverage.get(mesh);
+        return pair == null ? null : pair[side < 0 ? 1 : 0];
+    }
+
     public EmissionMask(boolean fire, boolean horn, int width, int height, int[] pixels) {
         this.fire = fire;
         this.horn = horn;
@@ -61,6 +68,13 @@ public final class EmissionMask {
                 stages[index] = nearest(x, (int) (v * 128));
             }
             index++;
+        }
+        if (!horn) {
+            var rig = new WingRig(fire);
+            for (WingTable mesh : fire ? WingTable.FIRE : WingTable.VOID) {
+                rig.mesh = mesh;
+                coverage.put(mesh, new boolean[][] {rig.coverage(1, this), rig.coverage(-1, this)});
+            }
         }
     }
 

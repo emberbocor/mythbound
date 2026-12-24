@@ -20,7 +20,7 @@ public final class DraconianHorns extends Model<DraconianHorns.Draw> {
     public static final ModelLayerLocation INFERNAL_LAYER = new ModelLayerLocation(Mythbound.id("infernal_horns"), "main");
     public static final ModelLayerLocation VOIDSCALE_LAYER = new ModelLayerLocation(Mythbound.id("voidscale_horns"), "main");
 
-    record Draw(AvatarRenderState avatar, boolean emissive) {
+    record Draw(AvatarRenderState avatar, boolean emissive, int level) {
     }
 
     private final PlayerModel rig;
@@ -56,6 +56,6 @@ public final class DraconianHorns extends Model<DraconianHorns.Draw> {
     @Override
     public void setupAnim(Draw draw) {
         rig.setupAnim(draw.avatar);
-        mesh.prepare(!draw.avatar.headEquipment.isEmpty(), draw.emissive);
+        mesh.prepare(!draw.avatar.headEquipment.isEmpty(), draw.emissive, draw.level);
     }
 }

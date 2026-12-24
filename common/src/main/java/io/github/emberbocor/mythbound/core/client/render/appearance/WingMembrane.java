@@ -15,6 +15,7 @@ final class WingMembrane extends ModelPart.Cube {
     private final int side;
     private final Vector3f normal = new Vector3f();
     private final Vector3f position = new Vector3f();
+    private boolean[] selected;
     private boolean glow;
     private float pivotZ;
     private WingMotion.Pose prepared;
@@ -32,6 +33,7 @@ final class WingMembrane extends ModelPart.Cube {
         var ground = side > 0 ? motion.ground().left() : motion.ground().right();
         // The two passes share the exact pose object. An interleaved draw invalidates this hit.
         if (prepared != motion || armored != draw.armored()) {
+            rig.select(side > 0 ? motion.mesh().left() : motion.mesh().right());
             rig.update(side > 0 ? flight.left() : flight.right(), draw.armored(), ground);
             prepared = motion;
             armored = draw.armored();
@@ -42,17 +44,18 @@ final class WingMembrane extends ModelPart.Cube {
         part.setRotation((float) Math.toRadians(ground.pitch()), (float) Math.toRadians(ground.yaw()),
                 (float) Math.toRadians(ground.roll()));
         glow = draw.glow();
+        selected = glow && draw.mask() != null ? draw.mask().selection(rig.mesh, side) : null;
     }
 
     @Override
     public void compile(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
-        for (int i = 0; i < rig.parts.length; i++) {
-            boolean web = rig.parts[i] == WingRig.Part.WEB;
-            if (glow && !web) {
+        for (int i = 0; i < (glow ? rig.mesh.web : rig.mesh.reverse.length); i++) {
+            boolean web = i < rig.mesh.web;
+            if (glow && selected != null && !selected[i]) {
                 continue;
             }
             emit(pose, buffer, light, overlay, glow ? 0xFFFFFFFF : color, i, 1);
-            if (!glow) {
+            if (!glow && (web || rig.mesh.reverse[i])) {
                 emit(pose, buffer, light, overlay, web ? innerColor(color) : color, i, -1);
             }
         }
