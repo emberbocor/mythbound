@@ -124,6 +124,20 @@ public final class AppearanceState {
         return Optional.ofNullable(PLAYERS.get(player));
     }
 
+    /** Read only an installed owner snapshot. A GUI extraction must never consume the spawn queue. */
+    public static Optional<AppearancePayload> preview() {
+        var client = Minecraft.getInstance();
+        var listener = client.getConnection();
+        Player player = client.player;
+        if (player == null || listener == null || listener.getConnection() != connection || level == null
+                || level != client.level || player != owner || player.level() != level || player.isRemoved()
+                || level.getEntity(player.getId()) != player) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(PLAYERS.get(player)).filter(payload -> payload.entityId() == player.getId()
+                && payload.player().equals(player.getUUID()) && payload.dimension().equals(level.dimension().identifier()));
+    }
+
     public static Optional<Boolean> showAppearance() {
         return snapshot(Minecraft.getInstance().player).map(AppearancePayload::enabled);
     }

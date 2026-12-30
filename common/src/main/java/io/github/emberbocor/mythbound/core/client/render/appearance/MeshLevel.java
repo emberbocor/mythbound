@@ -34,6 +34,15 @@ final class MeshLevel {
     void tick(Animation config, boolean self, double distance, GroundMotion.Pose ground, FlightAnimation.Sample flight) {
         level = resolve(band, distance, self, config.lod(), (self ? config.you() : config.others()).ordinal(), false);
         band = self || !config.lod() ? -1 : distanceBand(band, distance);
+        updateSides(ground, flight);
+    }
+
+    void preview(GroundMotion.Pose ground, FlightAnimation.Sample flight) {
+        level = resolve(-1, 0, true, false, 0, true);
+        updateSides(ground, flight);
+    }
+
+    private void updateSides(GroundMotion.Pose ground, FlightAnimation.Sample flight) {
         left.advance(level, flight.left().fold(), ground.left().opening());
         right.advance(level, flight.right().fold(), ground.right().opening());
     }

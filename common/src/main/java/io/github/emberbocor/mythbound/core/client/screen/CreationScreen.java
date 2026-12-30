@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.github.emberbocor.mythbound.core.api.PathType;
 import io.github.emberbocor.mythbound.core.client.ClientState;
-import io.github.emberbocor.mythbound.core.client.render.EntityPreview;
+import io.github.emberbocor.mythbound.core.client.render.appearance.PreviewModel;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
 import io.github.emberbocor.mythbound.core.data.DefinitionSet;
@@ -66,6 +66,7 @@ public class CreationScreen extends Screen {
     private record Tile(@Nullable Identifier id, PathDefinition definition) {
     }
 
+    private final CharacterPreview preview = new CharacterPreview(PreviewModel.Mode.WIZARD);
     private final Mode mode;
     private final boolean replacing;
     private final List<Step> steps = new ArrayList<>();
@@ -133,6 +134,18 @@ public class CreationScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        preview.tick();
+    }
+
+    @Override
+    public void removed() {
+        preview.close();
+        super.removed();
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
@@ -188,7 +201,7 @@ public class CreationScreen extends Screen {
     }
 
     /**
-     * About 40 % for the model, less when the widest tab row would not fit the details otherwise; the same on every
+     * About 36 % for the model, less when the widest tab row would not fit the details otherwise; the same on every
      * step. On narrow screens the short Specialization label keeps the model column from shrinking.
      */
     private int previewWidth() {
@@ -198,7 +211,7 @@ public class CreationScreen extends Screen {
     private int previewWidth(Component specialization) {
         int tabs = 2 * TAB_GAP + MythDraw.width(tabLabel(Tab.OVERVIEW)) + MythDraw.width(tabLabel(Tab.SKILLS))
                 + Math.max(MythDraw.width(Component.translatable("mythbound.screen.tab.evolution")), MythDraw.width(specialization));
-        return Math.max(40, Math.min(innerWidth() * 40 / 100, innerWidth() - GAP - tabs - 14));
+        return PreviewLayout.wizardWidth(innerWidth() - GAP, tabs);
     }
 
     private Component specializationLabel() {
@@ -255,6 +268,15 @@ public class CreationScreen extends Screen {
             return specializationLabel();
         }
         return Component.translatable("mythbound.screen.tab." + tab.name().toLowerCase(Locale.ROOT));
+    }
+
+    // Share the same truncated width between paint and hit testing on narrow translations.
+    private int tabWidth(Tab target) {
+        int available = detailWidth() - 14 - (tabs().size() - 1) * TAB_GAP;
+        int total = 0;
+        for (Tab each : tabs()) total += MythDraw.width(tabLabel(each));
+        int actual = MythDraw.width(tabLabel(target));
+        return total <= available ? actual : actual * available / total;
     }
 
     private void selectTab(Tab selected) {
@@ -469,6 +491,7 @@ public class CreationScreen extends Screen {
             addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
                     .bounds(right - nextWidth() - 4 - backWidth(), footerY(), backWidth(), FOOTER).build());
         }
+        preview.init(innerX(), mainY(), previewWidth(), mainBottom() - mainY(), this::addWidget, waiting);
         buildDetails();
     }
 
@@ -533,12 +556,10 @@ public class CreationScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, a);
 
         drawTiles(graphics, mouseX, mouseY);
-        if (minecraft.player != null) {
-            int top = mainY() + 3;
-            int bottom = mainBottom() - 3;
-            int size = (int) Math.max(8, Math.min((bottom - top - 8) / 2.1, (previewWidth() - 8) / 1.2));
-            EntityPreview.rotating(graphics, minecraft.player, innerX() + 2, top, innerX() + previewWidth() - 2, bottom, size);
-        }
+        Identifier candidate = mode == Mode.CLASS ? ClientState.character().path(PathType.ORIGIN).id().orElse(null) : origin;
+        PathDefinition chosen = candidate == null ? null : defs().origins().get(candidate);
+        preview.render(graphics, mouseX, mouseY, a, waiting, chosen == null ? null : candidate,
+                chosen == null ? Component.translatable("mythbound.screen.none") : chosen.name());
         drawDetailHeader(graphics, mouseX, mouseY);
         details.render(graphics, mouseX, mouseY);
     }
@@ -578,17 +599,19 @@ public class CreationScreen extends Screen {
             if (definition != null) {
                 float scale = Math.min(NAME_SCALE, (right - x) / (float) Math.max(1, MythDraw.width(definition.name())));
                 MythDraw.scaled(graphics, definition.name(), x, mainY() + 6, scale, Palette.TITLE, true);
-                MythDraw.text(graphics, definition.subtitle(), x, mainY() + 20, Palette.SOFT);
+                MythDraw.line(graphics, MythDraw.ellipsize(definition.subtitle(), right - x), x, mainY() + 20, Palette.SOFT, true);
             }
         }
         int tabX = x;
         int y = tabsY();
         for (Tab each : tabs()) {
             Component label = tabLabel(each);
-            int labelWidth = MythDraw.width(label);
+            int labelWidth = tabWidth(each);
             boolean active = each == tab;
             boolean hovered = !waiting && mouseX >= tabX - 2 && mouseX < tabX + labelWidth + 2 && mouseY >= y - 2 && mouseY < y + TAB_HEIGHT;
-            MythDraw.text(graphics, label, tabX, y + 1, active ? Palette.TITLE : hovered ? 0xFFFFFFFF : Palette.MUTED);
+            MythDraw.line(graphics, MythDraw.ellipsize(label, labelWidth), tabX, y + 1,
+                    active ? Palette.TITLE : hovered ? 0xFFFFFFFF : Palette.MUTED, true);
+            if (hovered && labelWidth < MythDraw.width(label)) MythDraw.tooltip(graphics, List.of(label), mouseX, mouseY);
             if (active) {
                 MythDraw.fill(graphics, tabX - 1, y + TAB_HEIGHT - 2, tabX + labelWidth + 1, y + TAB_HEIGHT, Palette.TITLE);
             }
@@ -625,7 +648,7 @@ public class CreationScreen extends Screen {
         }
         int tabX = detailX() + 6;
         for (Tab each : tabs()) {
-            int labelWidth = MythDraw.width(tabLabel(each));
+            int labelWidth = tabWidth(each);
             if (mouseX >= tabX - 2 && mouseX < tabX + labelWidth + 2 && mouseY >= tabsY() - 2 && mouseY < tabsY() + TAB_HEIGHT) {
                 selectTab(each);
                 return true;

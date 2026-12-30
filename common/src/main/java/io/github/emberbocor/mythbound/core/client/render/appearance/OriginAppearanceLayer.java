@@ -55,7 +55,7 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
                         new DragonWings(false)));
     }
 
-    private record Look(AbstractClientPlayer player, AppearanceState.Visible visible, boolean wings) {
+    private record Look(@Nullable AbstractClientPlayer player, AppearanceState.Visible visible, boolean wings) {
     }
 
     // Match the layer color and trim checks of EquipmentLayerRenderer, not GLIDER or the item ID.
@@ -84,13 +84,22 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
     }
 
     private static @Nullable Look resolve(AvatarRenderState state) {
+        // This branch must also terminate on an empty selection. Never fall through to world lookup.
+        if (state instanceof PreviewAvatar preview) {
+            return preview.visible == null || assets == null ? null : look(state, null, preview.visible);
+        }
         var level = Minecraft.getInstance().level;
         if (level == null || assets == null || state.entityType != EntityType.PLAYER || state.isInvisible || state.isSpectator
                 || !(level.getEntity(state.id) instanceof AbstractClientPlayer player)) {
             return null;
         }
         var visible = AppearanceState.visible(player).orElse(null);
-        if (visible == null || visible.selection().model() != OriginAppearance.Model.DRACONIAN) {
+        return visible == null ? null : look(state, player, visible);
+    }
+
+    private static @Nullable Look look(AvatarRenderState state, @Nullable AbstractClientPlayer player,
+                                       AppearanceState.Visible visible) {
+        if (visible.selection().model() != OriginAppearance.Model.DRACONIAN) {
             return null;
         }
         var selection = visible.selection();
@@ -112,7 +121,8 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
         }
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
         boolean glow = look.visible.emissiveDetails();
-        var motion = branch == null ? null : WingMotion.sample(look.player, selection, state);
+        var motion = branch == null ? null : state instanceof PreviewAvatar preview
+                ? preview.motion : WingMotion.sample(look.player, selection, state);
         if (selection.horns().isPresent()) {
             var model = branch == null ? horns : branch.horns();
             collector.submitModel(model, new DraconianHorns.Draw(state, false, motion == null ? 0 : motion.mesh().detail()), pose,

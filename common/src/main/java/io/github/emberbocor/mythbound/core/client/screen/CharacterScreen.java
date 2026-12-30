@@ -12,7 +12,7 @@ import io.github.emberbocor.mythbound.core.character.CharacterLogic;
 import io.github.emberbocor.mythbound.core.character.PathProgress;
 import io.github.emberbocor.mythbound.core.client.ClientState;
 import io.github.emberbocor.mythbound.core.client.KeyBindings;
-import io.github.emberbocor.mythbound.core.client.render.EntityPreview;
+import io.github.emberbocor.mythbound.core.client.render.appearance.PreviewModel;
 import io.github.emberbocor.mythbound.core.client.render.MythDraw;
 import io.github.emberbocor.mythbound.core.client.render.Palette;
 import io.github.emberbocor.mythbound.core.data.Icon;
@@ -42,7 +42,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 
 /**
- * The character screen: a window in the middle of the screen with an Overview tab (origin and class, a rotating model, lore,
+ * The character screen: a window in the middle of the screen with an Overview tab (origin and class, an interactive preview, lore,
  * passives and skill slots, changed through a pop-up) and a skill tree tab for the origin and for the class.
  */
 public final class CharacterScreen extends Screen {
@@ -59,6 +59,7 @@ public final class CharacterScreen extends Screen {
         OVERVIEW, ORIGIN, CLASS, APPEARANCE
     }
 
+    private final CharacterPreview preview = new CharacterPreview(PreviewModel.Mode.CHARACTER);
     private Tab tab = Tab.OVERVIEW;
     private final EnumMap<Tab, TabButton> tabs = new EnumMap<>(Tab.class);
     private final AppearancePage appearance = new AppearancePage();
@@ -79,6 +80,18 @@ public final class CharacterScreen extends Screen {
 
     public void refresh() {
         rebuildWidgets();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        preview.tick();
+    }
+
+    @Override
+    public void removed() {
+        preview.close();
+        super.removed();
     }
 
     @Override
@@ -128,7 +141,7 @@ public final class CharacterScreen extends Screen {
     }
 
     private int previewWidth() {
-        return Math.clamp((windowWidth() - 2 * PAD) * 11 / 40, 70, 114);
+        return PreviewLayout.characterWidth(windowWidth() - 2 * PAD - 4);
     }
 
     private int previewX() {
@@ -207,6 +220,7 @@ public final class CharacterScreen extends Screen {
 
     @Override
     protected void init() {
+        preview.pause();
         if (popupPath == null) {
             for (Tab value : Tab.values()) {
                 TabButton button = tabs.computeIfAbsent(value, TabButton::new);
@@ -228,6 +242,7 @@ public final class CharacterScreen extends Screen {
                     path == PathType.ORIGIN ? CreationScreen.Mode.ORIGIN : CreationScreen.Mode.CLASS, true)));
             return;
         }
+        preview.init(previewX(), bodyTop(), previewWidth(), bodyBottom() - bodyTop(), this::addWidget, popupPath != null);
         buildOverview();
         if (popupPath != null) {
             buildPopup();
@@ -428,7 +443,7 @@ public final class CharacterScreen extends Screen {
                 triggerImmediateNarration(true);
             }
         } else {
-            drawOverview(graphics, pointerX, pointerY);
+            drawOverview(graphics, pointerX, pointerY, a);
             tooltip = overview.tooltip(pointerX, pointerY);
         }
         if (modal) {
@@ -466,27 +481,22 @@ public final class CharacterScreen extends Screen {
         MythDraw.icon(graphics, definition == null ? Icon.item(Identifier.withDefaultNamespace("barrier")) : definition.icon(), x + 6, y + 9, 16);
     }
 
-    private void drawOverview(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawOverview(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
         int top = windowY() + PAD;
         int half = (windowWidth() - 2 * PAD - 9) / 2;
-        drawIdentity(graphics, PathType.ORIGIN, windowX() + PAD, top, half);
+        Component name = drawIdentity(graphics, PathType.ORIGIN, windowX() + PAD, top, half, mouseX, mouseY);
         int split = windowX() + PAD + half + 4;
         MythDraw.fill(graphics, split, top + 2, split + 1, top + IDENTITY - 2, 0xFF8B8B8B);
-        drawIdentity(graphics, PathType.CLASS, split + 5, top, half);
+        drawIdentity(graphics, PathType.CLASS, split + 5, top, half, mouseX, mouseY);
 
         MythDraw.inset(graphics, previewX(), bodyTop(), previewWidth(), bodyBottom() - bodyTop());
         MythDraw.inset(graphics, panelX(), bodyTop(), panelWidth(), bodyBottom() - bodyTop());
-        if (minecraft.player != null) {
-            int modelTop = bodyTop() + 3;
-            int modelBottom = bodyBottom() - 3;
-            int size = (int) Math.max(8, Math.min((modelBottom - modelTop - 8) / 2.1, (previewWidth() - 8) / 1.2));
-            EntityPreview.rotating(graphics, minecraft.player, previewX() + 2, modelTop, previewX() + previewWidth() - 2, modelBottom, size);
-        }
+        preview.render(graphics, mouseX, mouseY, partial, popupPath != null, null, name);
         overview.render(graphics, mouseX, mouseY);
     }
 
     /** Logo, name with the branch, and "Origin · Level 44 / 50" for one path. */
-    private void drawIdentity(GuiGraphicsExtractor graphics, PathType path, int x, int y, int width) {
+    private Component drawIdentity(GuiGraphicsExtractor graphics, PathType path, int x, int y, int width, int mx, int my) {
         PathDefinition definition = ClientState.definition(path);
         PathProgress progress = ClientState.character().path(path);
         MythDraw.inset(graphics, x, y + 1, 22, 22);
@@ -505,6 +515,11 @@ public final class CharacterScreen extends Screen {
         Component level = definition == null ? CharacterRows.group(path)
                 : Component.translatable("mythbound.screen.identity", CharacterRows.group(path), progress.level(), ClientState.settings().maxLevel(path));
         graphics.text(MythDraw.font(), MythDraw.ellipsize(level, width - 26), x + 26, y + 13, Palette.MUTED_ON_PANEL, false);
+        if (popupPath == null && MythDraw.width(name) > width - 26 && mx >= x + 26 && mx < x + width
+                && my >= y && my < y + 12) {
+            MythDraw.tooltip(graphics, List.of(name), mx, my);
+        }
+        return name;
     }
 
     private void drawPopup(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
