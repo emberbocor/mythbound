@@ -155,17 +155,28 @@ public final class ClientConfig {
     }
 
     public static boolean saveAppearance(Appearance settings) {
+        return saveAppearance(settings, animation.you(), animation.others());
+    }
+
+    /** Persist a single GUI action without rewriting unrelated or externally edited settings. */
+    public static boolean saveAppearance(Appearance settings, Quality you, Quality others) {
         Path file = Services.PLATFORM.configDirectory().resolve(FILE_NAME);
         try {
-            JsonObject json = Files.notExists(file) ? currentSettings() : readFile(file);
+            boolean missing = Files.notExists(file);
+            JsonObject json = missing ? currentSettings() : readFile(file);
             JsonObject updated = json.deepCopy();
             if (integer(json, "configVersion", file) > VERSION) return false;
             settings.put(updated);
-            animation.put(updated);
+            Animation next = new Animation(you, others, animation.lod(), animation.full(), animation.reduced(),
+                    animation.minimal(), animation.pulse());
+            if (missing) next.put(updated);
+            updated.addProperty("animationQualityYou", you.name());
+            updated.addProperty("animationQualityOthers", others.name());
             if (!updated.equals(json) && !write(file, updated)) {
                 return false;
             }
             appearance = settings;
+            animation = next;
             return true;
         } catch (IOException | RuntimeException e) {
             Mythbound.LOGGER.warn("Could not save appearance in {}: {}", file, e.getMessage());

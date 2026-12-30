@@ -1,5 +1,6 @@
 package io.github.emberbocor.mythbound.core.client.screen;
 
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -23,7 +24,12 @@ import io.github.emberbocor.mythbound.core.network.SetSlotPayload;
 import io.github.emberbocor.mythbound.core.network.UnlockNodePayload;
 import io.github.emberbocor.mythbound.core.platform.ClientServices;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -33,6 +39,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 
 /**
  * The character screen: a window in the middle of the screen with an Overview tab (origin and class, a rotating model, lore,
@@ -49,10 +56,15 @@ public final class CharacterScreen extends Screen {
     private static final int POPUP_MAX_WIDTH = 250;
 
     enum Tab {
-        OVERVIEW, ORIGIN, CLASS
+        OVERVIEW, ORIGIN, CLASS, APPEARANCE
     }
 
     private Tab tab = Tab.OVERVIEW;
+    private final EnumMap<Tab, TabButton> tabs = new EnumMap<>(Tab.class);
+    private final AppearancePage appearance = new AppearancePage();
+    private GuiEventListener restoreFocus;
+    private final java.util.Set<Integer> heldKeys = new java.util.HashSet<>();
+    private Component lastNotice = Component.empty();
     private final TreePage originTree = new TreePage(PathType.ORIGIN, this::refresh, this::unlock);
     private final TreePage classTree = new TreePage(PathType.CLASS, this::refresh, this::unlock);
     private final DetailView overview = new DetailView();
@@ -99,15 +111,12 @@ public final class CharacterScreen extends Screen {
     }
 
     private int tabX(Tab tab) {
-        return windowX() + tab.ordinal() * (TAB_WIDTH + 4);
+        return tab == Tab.APPEARANCE ? windowX() + windowWidth() - TAB_WIDTH
+                : windowX() + tab.ordinal() * (TAB_WIDTH + 4);
     }
 
     private int tabY() {
         return windowY() - TAB_HEIGHT + TAB_OVERLAP;
-    }
-
-    private boolean overTab(double mouseX, double mouseY, Tab tab) {
-        return mouseX >= tabX(tab) && mouseX < tabX(tab) + TAB_WIDTH && mouseY >= tabY() && mouseY < windowY();
     }
 
     private int bodyTop() {
@@ -137,7 +146,7 @@ public final class CharacterScreen extends Screen {
     @Nullable
     private TreePage page() {
         return switch (tab) {
-            case OVERVIEW -> null;
+            case OVERVIEW, APPEARANCE -> null;
             case ORIGIN -> originTree;
             case CLASS -> classTree;
         };
@@ -178,7 +187,38 @@ public final class CharacterScreen extends Screen {
     // Widgets and content
 
     @Override
+    protected void rebuildWidgets() {
+        restoreFocus = getFocused();
+        super.rebuildWidgets();
+        restoreFocus = null;
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (restoreFocus != null && children().contains(restoreFocus)
+                && restoreFocus instanceof AbstractButton button && button.isActive()) {
+            setFocused(restoreFocus);
+        } else if (tab == Tab.APPEARANCE && minecraft.getLastInputType().isKeyboard()) {
+            setFocused(tabs.get(tab));
+        } else {
+            super.setInitialFocus();
+        }
+    }
+
+    @Override
     protected void init() {
+        if (popupPath == null) {
+            for (Tab value : Tab.values()) {
+                TabButton button = tabs.computeIfAbsent(value, TabButton::new);
+                button.setPosition(tabX(value), tabY());
+                button.entered = -1;
+                addRenderableWidget(button);
+            }
+        }
+        if (tab == Tab.APPEARANCE) {
+            appearance.init(windowX(), windowY(), windowWidth(), windowHeight(), this::addWidget);
+            return;
+        }
         originTree.bounds(windowX(), windowY(), windowWidth(), windowHeight());
         classTree.bounds(windowX(), windowY(), windowWidth(), windowHeight());
         TreePage page = page();
@@ -380,6 +420,13 @@ public final class CharacterScreen extends Screen {
             if (detail != null) {
                 tooltip = detail;
             }
+        } else if (tab == Tab.APPEARANCE) {
+            appearance.render(graphics, mouseX, mouseY, a);
+            Component notice = appearance.notice();
+            if (!notice.equals(lastNotice)) {
+                lastNotice = notice;
+                triggerImmediateNarration(true);
+            }
         } else {
             drawOverview(graphics, pointerX, pointerY);
             tooltip = overview.tooltip(pointerX, pointerY);
@@ -390,8 +437,8 @@ public final class CharacterScreen extends Screen {
         }
         super.extractRenderState(graphics, mouseX, mouseY, a);
         for (Tab other : Tab.values()) {
-            if (!modal && overTab(mouseX, mouseY, other)) {
-                tooltip = List.of(Component.translatable("mythbound.screen.tab." + other.name().toLowerCase(Locale.ROOT)));
+            if (!modal && tabs.get(other).showTip()) {
+                tooltip = List.of(tabs.get(other).getMessage());
             }
         }
         if (tooltip != null) {
@@ -400,11 +447,15 @@ public final class CharacterScreen extends Screen {
     }
 
     private void drawTab(GuiGraphicsExtractor graphics, Tab tab, boolean selected) {
-        String position = tab.ordinal() == 0 ? "left" : "middle";
+        String position = tab == Tab.OVERVIEW ? "left" : tab == Tab.APPEARANCE ? "right" : "middle";
         Identifier sprite = Identifier.withDefaultNamespace("advancements/tab_above_" + position + (selected ? "_selected" : ""));
         int x = tabX(tab);
         int y = tabY();
         MythDraw.sprite(graphics, sprite, x, y, TAB_WIDTH, TAB_HEIGHT);
+        if (tab == Tab.APPEARANCE) {
+            MythDraw.sprite(graphics, AppearancePage.GEAR, x + 6, y + 9, 16, 16);
+            return;
+        }
         if (tab == Tab.OVERVIEW) {
             if (minecraft.player != null) {
                 MythDraw.face(graphics, minecraft.player.getSkin(), x + 6, y + 9, 16);
@@ -488,16 +539,7 @@ public final class CharacterScreen extends Screen {
             }
             return true;
         }
-        for (Tab other : Tab.values()) {
-            if (overTab(mouseX, mouseY, other)) {
-                if (other != tab) {
-                    tab = other;
-                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                    rebuildWidgets();
-                }
-                return true;
-            }
-        }
+        if (tab == Tab.APPEARANCE) return false;
         TreePage page = page();
         if (page != null) {
             return page.mouseClicked(mouseX, mouseY, event.button());
@@ -536,6 +578,9 @@ public final class CharacterScreen extends Screen {
         if (page != null) {
             return page.mouseScrolled(mouseX, mouseY, scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
+        if (tab == Tab.APPEARANCE) {
+            return appearance.scroll(mouseX, mouseY, scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
         if (overview.contains(mouseX, mouseY)) {
             return overview.scrolled(scrollY);
         }
@@ -552,6 +597,63 @@ public final class CharacterScreen extends Screen {
             onClose();
             return true;
         }
+        if (getFocused() instanceof AppearanceControl || getFocused() instanceof TabButton) {
+            if (event.isSelection() || event.isLeft() || event.isRight()) {
+                if (!heldKeys.add(event.key())) return true;
+            }
+        }
         return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean keyReleased(KeyEvent event) {
+        heldKeys.remove(event.key());
+        return super.keyReleased(event);
+    }
+
+    @Override
+    protected void updateNarrationState(NarrationElementOutput output) {
+        super.updateNarrationState(output);
+        if (tab == Tab.APPEARANCE) output.add(NarratedElementType.HINT, appearance.notice());
+    }
+
+    /** The background and selected tab still draw on opposite sides of the panel. */
+    private final class TabButton extends AbstractButton {
+        private final Tab target;
+        private long entered = -1;
+
+        TabButton(Tab target) {
+            super(0, 0, TAB_WIDTH, TAB_HEIGHT - TAB_OVERLAP,
+                    Component.translatable("mythbound.screen.tab." + target.name().toLowerCase(Locale.ROOT)));
+            this.target = target;
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            if (target != tab) {
+                tab = target;
+                rebuildWidgets();
+            }
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor graphics, int mx, int my, float partial) {
+            boolean focused = isFocused() && minecraft.getLastInputType().isKeyboard();
+            if (focused) MythDraw.frame(graphics, getX(), getY(), getWidth(), getHeight(), 0xFFFFFFFF);
+            if (isHovered() || focused) {
+                if (entered < 0) entered = Util.getMillis();
+            } else {
+                entered = -1;
+            }
+        }
+
+        boolean showTip() {
+            return entered >= 0 && (target != Tab.APPEARANCE || Util.getMillis() - entered >= 300);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
     }
 }

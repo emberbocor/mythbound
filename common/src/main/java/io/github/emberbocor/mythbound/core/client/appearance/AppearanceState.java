@@ -27,6 +27,8 @@ public final class AppearanceState {
     private static final Map<Integer, ThrustPayload> EARLY_THRUST = new LinkedHashMap<>();
     private static ClientLevel level;
     private static Connection connection;
+    private static Player owner;
+    private static final AppearanceSettings SETTINGS = new AppearanceSettings();
 
     private AppearanceState() {
     }
@@ -35,6 +37,11 @@ public final class AppearanceState {
         Minecraft client = Minecraft.getInstance();
         var listener = client.getConnection();
         Connection active = listener == null ? null : listener.getConnection();
+        if (connection != active || level != client.level || owner != client.player) {
+            SETTINGS.clear();
+            owner = client.player;
+        }
+        SETTINGS.tick(now());
         if (connection != active || level != client.level) {
             WingMotion.clear();
             THRUST.clear();
@@ -65,6 +72,9 @@ public final class AppearanceState {
             }
             WingMotion.remove(player);
             PLAYERS.put(player, snapshot);
+            if (player == owner && !player.isRemoved() && player.level() == level) {
+                SETTINGS.confirm(snapshot.enabled());
+            }
         }
     }
 
@@ -92,6 +102,7 @@ public final class AppearanceState {
             THRUST.remove(player);
             EARLY_THRUST.remove(player.getId());
             PLAYERS.remove(player);
+            if (player == owner) SETTINGS.clear();
             PENDING.remove(player.getId());
         }
     }
@@ -117,13 +128,27 @@ public final class AppearanceState {
         return snapshot(Minecraft.getInstance().player).map(AppearancePayload::enabled);
     }
 
-    /** The returned state changes only on the server's reply. */
+    public static long now() {
+        return System.nanoTime() / 1_000_000L;
+    }
+
+    public static AppearanceSettings settings() {
+        tick();
+        return SETTINGS;
+    }
+
+    public static boolean supported() {
+        return Minecraft.getInstance().getConnection() != null && ClientServices.PLATFORM.supportsAppearance();
+    }
+
     public static boolean request(boolean enabled) {
-        if (showAppearance().isEmpty() || !ClientServices.PLATFORM.supportsAppearance()) {
-            return false;
-        }
-        ClientServices.PLATFORM.sendToServer(new SetAppearancePayload(enabled));
-        return true;
+        return request(enabled, false);
+    }
+
+    public static boolean request(boolean enabled, boolean afterReset) {
+        Optional<Boolean> confirmed = showAppearance();
+        return supported() && SETTINGS.request(enabled, afterReset, confirmed, now(),
+                () -> ClientServices.PLATFORM.sendToServer(new SetAppearancePayload(enabled)));
     }
 
     /** Cape preference alone does not imply that wings are rendered. */
