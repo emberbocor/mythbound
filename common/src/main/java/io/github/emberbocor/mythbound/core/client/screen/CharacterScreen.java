@@ -491,7 +491,7 @@ public final class CharacterScreen extends Screen {
 
         MythDraw.inset(graphics, previewX(), bodyTop(), previewWidth(), bodyBottom() - bodyTop());
         MythDraw.inset(graphics, panelX(), bodyTop(), panelWidth(), bodyBottom() - bodyTop());
-        preview.render(graphics, mouseX, mouseY, partial, popupPath != null, null, name);
+        preview.render(graphics, mouseX, mouseY, partial, popupPath != null, name);
         overview.render(graphics, mouseX, mouseY);
     }
 

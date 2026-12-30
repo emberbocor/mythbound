@@ -66,7 +66,8 @@ public final class MythboundNeoForgeClient {
             for (var type : event.getSkins()) {
                 AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(type);
                 if (renderer != null) {
-                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels(), event.getContext().getEquipmentAssets()));
+                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels(), event.getContext().getEquipmentAssets(),
+                        event.getContext().getEquipmentRenderer()));
                 }
             }
         });

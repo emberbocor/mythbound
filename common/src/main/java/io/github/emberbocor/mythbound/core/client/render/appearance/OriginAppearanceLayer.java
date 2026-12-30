@@ -1,5 +1,11 @@
 package io.github.emberbocor.mythbound.core.client.render.appearance;
 
+import net.minecraft.client.renderer.entity.ArmorModelSet;
+import net.minecraft.client.renderer.entity.layers.CapeLayer;
+import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.EquipmentClientInfo.Layer;
 import net.minecraft.client.resources.model.EquipmentClientInfo.LayerType;
@@ -40,13 +46,21 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
     public static void setLayerTintCheck(BiPredicate<ItemStack, List<Layer>> check) {
         hasTint = check;
     }
+    private final EntityModelSet models;
+    private final EquipmentLayerRenderer equipmentRenderer;
+    private final RenderLayerParent<AvatarRenderState, PlayerModel> parent;
+    private @Nullable HumanoidArmorLayer<AvatarRenderState, PlayerModel, PlayerModel> hybridArmor;
+    private @Nullable CapeLayer hybridCape;
     private final DraconianHorns horns;
     private final Map<String, Evolved> evolutions;
 
     public OriginAppearanceLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, EntityModelSet models,
-                                 EquipmentAssetManager equipment) {
+                                 EquipmentAssetManager equipment, EquipmentLayerRenderer equipmentRenderer) {
         super(parent);
         assets = equipment;
+        this.models = models;
+        this.parent = parent;
+        this.equipmentRenderer = equipmentRenderer;
         horns = new DraconianHorns(models.bakeLayer(DraconianHorns.LAYER), BronzeHornData.create());
         evolutions = Map.of(
                 "infernal", new Evolved(new DraconianHorns(models.bakeLayer(DraconianHorns.INFERNAL_LAYER), InfernalHornData.create().variants(true)),
@@ -66,6 +80,20 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
         }
         var layers = assets.get(equippable.assetId().get()).getLayers(type);
         return !layers.isEmpty() && (chest.has(DataComponents.TRIM) || hasTint.test(chest, layers));
+    }
+
+    private static boolean hasLayer(ItemStack stack, LayerType type) {
+        var item = stack.get(DataComponents.EQUIPPABLE);
+        return assets != null && item != null && item.assetId().isPresent()
+                && !assets.get(item.assetId().get()).getLayers(type).isEmpty();
+    }
+
+    static boolean hasWingsLayer(ItemStack stack) {
+        return hasLayer(stack, LayerType.WINGS);
+    }
+
+    static boolean hasArmorLayer(ItemStack stack) {
+        return hasLayer(stack, LayerType.HUMANOID);
     }
 
     private static boolean vanillaTint(ItemStack chest, List<Layer> layers) {
@@ -108,8 +136,32 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
         return new Look(player, visible, wings);
     }
 
+    private void submitHybrid(PoseStack pose, SubmitNodeCollector collector, int light, PreviewAvatar state,
+                              float yaw, float pitch) {
+        if (state.armorOnly == null) return;
+        if (hybridArmor == null) {
+            boolean slim = state.skin.model() == PlayerModelType.SLIM;
+            var layers = slim ? ModelLayers.PLAYER_SLIM_ARMOR : ModelLayers.PLAYER_ARMOR;
+            hybridArmor = new HumanoidArmorLayer<>(parent,
+                    ArmorModelSet.bake(layers, models, part -> new PlayerModel(part, slim)), equipmentRenderer);
+        }
+        hybridArmor.submit(pose, collector, light, state.armorOnly, yaw, pitch);
+        if (state.capeOnly != null) {
+            if (hybridCape == null) hybridCape = new CapeLayer(parent, models, assets);
+            // CapeLayer sees the cleared chest. Preserve its vanilla HUMANOID offset exactly once.
+            pose.pushPose();
+            try {
+                pose.translate(0, -0.053125F, 0.06875F);
+                hybridCape.submit(pose, collector, light, state.capeOnly, yaw, pitch);
+            } finally {
+                pose.popPose();
+            }
+        }
+    }
+
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, float yaw, float pitch) {
+        if (state instanceof PreviewAvatar preview) submitHybrid(pose, collector, light, preview, yaw, pitch);
         Look look = resolve(state);
         if (look == null) {
             return;
@@ -136,7 +188,9 @@ public final class OriginAppearanceLayer extends RenderLayer<AvatarRenderState, 
             }
         }
         if (branch != null && motion != null && look.wings) {
-            boolean armor = renders(state.chestEquipment, LayerType.HUMANOID);
+            var chest = state instanceof PreviewAvatar preview && preview.armorOnly != null
+                    ? preview.armorOnly.chestEquipment : state.chestEquipment;
+            boolean armor = renders(chest, LayerType.HUMANOID);
             var draw = new DragonWings.Draw(state, motion, armor, false, null);
             collector.submitModel(branch.wings(), draw, pose, RenderTypes.entityCutoutCull(selection.wings().get()),
                     light, overlay, state.outlineColor, null);

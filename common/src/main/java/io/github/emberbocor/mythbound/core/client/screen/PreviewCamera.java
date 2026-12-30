@@ -13,6 +13,10 @@ final class PreviewCamera {
     private double startZoom = 100;
     private int target = 100;
     private double wheel;
+    private long zoomDuration = 150;
+    private int saved;
+    private boolean fitting;
+    private boolean returning;
     private boolean pressed;
     private boolean dragged;
     private double anchorX;
@@ -65,7 +69,54 @@ final class PreviewCamera {
     }
 
     double zoom() {
-        return startZoom + (target - startZoom) * smooth((time - zoomStart) / 150.0);
+        return zoomAt(time);
+    }
+
+    private double zoomAt(long at) {
+        return startZoom + (target - startZoom) * smooth((at - zoomStart) / (double) zoomDuration);
+    }
+
+    private void animate(int next, long at, long duration) {
+        startZoom = zoomAt(at);
+        target = next;
+        zoomStart = at;
+        zoomDuration = Math.max(1, duration);
+    }
+
+    void inspect(boolean spread, int fit) {
+        fitting = spread;
+        returning = false;
+        if (spread) {
+            if (saved == 0) saved = target;
+            animate(Math.min(target, Math.min(saved, fit)), time, 250);
+        } else {
+            // Stop any unfinished lead-in without snapping to the old target.
+            startZoom = zoom();
+            target = (int) Math.round(startZoom);
+            zoomStart = time;
+            zoomDuration = 150;
+        }
+    }
+
+    void resize(int fit) {
+        if (fitting && target != Math.min(saved, fit)) animate(Math.min(saved, fit), time, 150);
+    }
+
+    void restore(long begin, long end) {
+        if (saved == 0 || fitting || time < begin) return;
+        if (!returning) {
+            animate(saved, begin, end - begin);
+            returning = true;
+        }
+        if (time >= end) cancelInspection();
+    }
+
+    void cancelInspection() {
+        if (saved != 0) {
+            startZoom = target = saved;
+            saved = 0;
+            fitting = returning = false;
+        }
     }
 
     boolean showZoom() {
@@ -74,10 +125,9 @@ final class PreviewCamera {
 
     void zoomBy(int steps) {
         int next = steps == 0 ? 100 : Math.clamp(target + 10L * steps, 30, 200);
-        if (target != next) {
-            startZoom = zoom();
-            target = next;
-            zoomStart = time;
+        if (target != next || steps == 0) {
+            fitting = false;
+            animate(next, time, 150);
         }
         if (steps == 0) wheel = 0;
     }

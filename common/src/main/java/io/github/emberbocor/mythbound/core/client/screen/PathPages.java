@@ -47,6 +47,11 @@ final class PathPages {
         return byLevel;
     }
 
+    static String selectedEvolution(Map<Integer, List<String>> levels, @Nullable String requested) {
+        if (requested != null && levels.values().stream().anyMatch(keys -> keys.contains(requested))) return requested;
+        return levels.values().iterator().next().getFirst();
+    }
+
     /** The nodes an evolution node leads to, up to (not including) the next evolution node. */
     static Set<String> branch(SkillTree tree, String evolution) {
         Set<String> branch = new HashSet<>();
@@ -140,8 +145,7 @@ final class PathPages {
             view.text(Component.translatable("mythbound.screen.none"), Palette.SOFT);
             return;
         }
-        String chosen = selected != null && tree.node(selected) != null && tree.node(selected).evolution().isPresent()
-                ? selected : evolutions.values().iterator().next().getFirst();
+        String chosen = selectedEvolution(evolutions, selected);
         boolean first = true;
         for (Map.Entry<Integer, List<String>> level : evolutions.entrySet()) {
             if (!first) {

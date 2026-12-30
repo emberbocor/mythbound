@@ -100,6 +100,15 @@ final class FlightEnergy {
         return new Frame(head, wing, ramp.global(age) * detail.responsive(), ramp, age, detail);
     }
 
+    // A separate non-gameplay ramp reuses the production zone order and channel limiter.
+    private static final Ramp PREVIEW = new Ramp(true, 0, 0, new double[65], 0);
+
+    static Frame preview(Frame idle, double age, double weight) {
+        if (age < 0 || age >= 20 || weight <= 0 || idle.detail == null || idle.detail.pulse() == 0) return idle;
+        double gain = .5 * weight * (1 - smooth((age - 8) / 12));
+        return new Frame(idle.head, idle.wing, PREVIEW.global(age) * gain, PREVIEW, age, idle.detail);
+    }
+
     record Frame(double head, double wing, double energy, Ramp ramp, double age, AnimationDetail detail) {
         private static final Frame STATIC = new Frame(1, 1, 0, null, 0, null);
 
@@ -110,6 +119,7 @@ final class FlightEnergy {
         double zone(int index) {
             if (this == STATIC || detail.full() == 0) return energy;
             double local = ramp.local(index, age);
+            if (ramp == PREVIEW) return age <= 0 ? 0 : local * energy / ramp.global(age);
             return detail.full() == 1 ? local : energy + (local - ramp.global(age)) * detail.full();
         }
     }

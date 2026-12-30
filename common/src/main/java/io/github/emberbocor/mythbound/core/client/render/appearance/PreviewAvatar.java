@@ -22,9 +22,11 @@ import net.minecraft.world.level.block.AbstractSkullBlock;
 final class PreviewAvatar extends AvatarRenderState {
     final @Nullable Visible visible;
     final @Nullable WingMotion.Pose motion;
+    final @Nullable PreviewAvatar armorOnly;
+    final @Nullable PreviewAvatar capeOnly;
 
     PreviewAvatar(LocalPlayer player, boolean equipment, float yaw, float ticks,
-                  @Nullable Visible visible, @Nullable WingMotion.Pose motion) {
+                  @Nullable Visible visible, @Nullable WingMotion.Pose motion, boolean inspect) {
         this.visible = visible;
         this.motion = motion;
         entityType = EntityType.PLAYER;
@@ -44,7 +46,33 @@ final class PreviewAvatar extends AvatarRenderState {
         showLeftSleeve = player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
         showRightSleeve = player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
         if (equipment) copyEquipment(player);
-        showCape = equipment && player.isModelPartShown(PlayerModelPart.CAPE) && OriginAppearanceLayer.allowCape(this);
+        // WingsLayer and HumanoidArmorLayer both consume chestEquipment. Redirect hybrid armor
+        // to a chest-only submission, never mutate a stack already queued for a different pass.
+        boolean split = inspect && equipment && OriginAppearanceLayer.hasWingsLayer(chestEquipment);
+        ItemStack chest = chestEquipment;
+        if (split) chestEquipment = ItemStack.EMPTY;
+        boolean cape = equipment && player.isModelPartShown(PlayerModelPart.CAPE) && OriginAppearanceLayer.allowCape(this);
+        boolean hybrid = split && OriginAppearanceLayer.hasArmorLayer(chest);
+        armorOnly = hybrid ? new PreviewAvatar(this, chest, false) : null;
+        capeOnly = hybrid && cape && skin.cape() != null ? new PreviewAvatar(this, ItemStack.EMPTY, true) : null;
+        showCape = cape && capeOnly == null;
+    }
+
+    /** Layer input only. No second entity is submitted. */
+    private PreviewAvatar(PreviewAvatar source, ItemStack chest, boolean cape) {
+        visible = source.visible;
+        motion = source.motion;
+        armorOnly = capeOnly = null;
+        entityType = source.entityType;
+        id = source.id;
+        skin = source.skin;
+        ageInTicks = source.ageInTicks;
+        bodyRot = source.bodyRot;
+        mainArm = source.mainArm;
+        leftArmPose = source.leftArmPose;
+        rightArmPose = source.rightArmPose;
+        chestEquipment = chest;
+        showCape = cape;
     }
 
     private static ItemStack armor(LocalPlayer player, EquipmentSlot slot) {

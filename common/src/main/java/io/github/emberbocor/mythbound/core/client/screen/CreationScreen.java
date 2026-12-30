@@ -558,7 +558,9 @@ public class CreationScreen extends Screen {
         drawTiles(graphics, mouseX, mouseY);
         Identifier candidate = mode == Mode.CLASS ? ClientState.character().path(PathType.ORIGIN).id().orElse(null) : origin;
         PathDefinition chosen = candidate == null ? null : defs().origins().get(candidate);
-        preview.render(graphics, mouseX, mouseY, a, waiting, chosen == null ? null : candidate,
+        preview.wizard(chosen == null ? null : candidate, chosen, tree(chosen),
+                current() == Step.ORIGIN && tab == Tab.EVOLUTION, branch);
+        preview.render(graphics, mouseX, mouseY, a, waiting,
                 chosen == null ? Component.translatable("mythbound.screen.none") : chosen.name());
         drawDetailHeader(graphics, mouseX, mouseY);
         details.render(graphics, mouseX, mouseY);

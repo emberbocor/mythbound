@@ -31,6 +31,7 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
     private static final Identifier FILE = Mythbound.id("appearance/draconian.json");
     private static final Gson JSON = new Gson();
 
+    private volatile long generation;
     private volatile Map<Optional<String>, Selection> draconian = Map.of();
 
     private OriginAppearances() {
@@ -58,6 +59,7 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
             Mythbound.LOGGER.warn("Could not load {} for {}: {}", FILE, OriginAppearance.Model.ID, e.getMessage());
         }
         draconian = Map.copyOf(next);
+        generation++;
         WingMotion.clear();
     }
 
@@ -98,6 +100,11 @@ public final class OriginAppearances implements ResourceManagerReloadListener {
     public record Selection(OriginAppearance.Model model, Optional<String> evolution,
                             Optional<Identifier> horns, Optional<Identifier> wings,
                             Optional<EmissionMask> hornMask, Optional<EmissionMask> wingMask) {
+    }
+
+    /** Changes on reload, even if the same logical forms remain available. */
+    public long generation() {
+        return generation;
     }
 
     public Optional<Selection> select(CharacterData character, DefinitionSet definitions) {

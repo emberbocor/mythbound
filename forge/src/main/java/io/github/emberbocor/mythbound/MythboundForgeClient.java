@@ -39,7 +39,8 @@ final class MythboundForgeClient {
         EntityRenderersEvent.AddLayers.BUS.addListener(event -> {
             for (var type : event.getModelTypes()) {
                 if (event.getPlayerRenderer(type) instanceof AvatarRenderer<?> renderer) {
-                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels(), event.getContext().getEquipmentAssets()));
+                    renderer.addLayer(new OriginAppearanceLayer(renderer, event.getEntityModels(), event.getContext().getEquipmentAssets(),
+                        event.getContext().getEquipmentRenderer()));
                 }
             }
         });

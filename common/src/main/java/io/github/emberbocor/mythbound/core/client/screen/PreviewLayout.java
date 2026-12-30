@@ -12,7 +12,7 @@ record PreviewLayout(int x, int y, int width, int height, boolean wizard) {
     }
 
     int modelY() {
-        return y + (wizard ? 20 : 3);
+        return y + (wizard ? (height >= 160 ? 33 : 22) : 3);
     }
 
     int modelWidth() {
@@ -31,9 +31,18 @@ record PreviewLayout(int x, int y, int width, int height, boolean wizard) {
         return width >= 66 ? 18 : 16;
     }
 
-    int buttonX(boolean plus) {
+    int buttonX(int index, int count) {
         int gap = width >= 66 ? 3 : 2;
-        return x + (width - 2 * button() - gap + 1) / 2 + (plus ? button() + gap : 0);
+        return x + (width - count * (button() + gap) + gap + 1) / 2 + index * (button() + gap);
+    }
+
+    int fit(boolean fire) {
+        // M24-R1 G0 sweep, both sides with and without armor, including the stroke.
+        // Measured diameters 72.97/80.40 and projected heights <= 53.85 at +/-35 degrees.
+        // Keep a fixed allowance for idle phase and interpolation instead of chasing the tips.
+        double span = fire ? 76 : 84;
+        double tall = 56;
+        return Math.clamp((int) Math.floor(100 * scale(100, span, tall) / scale(100, 24, 44)), 30, 100);
     }
 
     int buttonY() {

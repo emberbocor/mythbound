@@ -49,7 +49,8 @@ public final class MythboundFabricClient implements ClientModInitializer {
         ModelLayerRegistry.registerModelLayer(DraconianHorns.VOIDSCALE_LAYER, DraconianHorns::voidscale);
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (type == EntityType.PLAYER && renderer instanceof AvatarRenderer<?> avatar) {
-                helper.register(new OriginAppearanceLayer(avatar, context.getModelSet(), context.getEquipmentAssets()));
+                helper.register(new OriginAppearanceLayer(avatar, context.getModelSet(), context.getEquipmentAssets(),
+                        context.getEquipmentRenderer()));
             }
         });
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(OriginAppearances.ID, OriginAppearances.INSTANCE);

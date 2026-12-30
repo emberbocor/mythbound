@@ -200,7 +200,7 @@ final class FlightAnimation {
         return swingAt(beatPhase(beatAge - delay));
     }
 
-    private static double swingAt(double ph) {
+    static double swingAt(double ph) {
         return ph < .6 ? mix(-25, 35, smooth(ph / .6)) : mix(35, -25, smooth((ph - .6) / .4));
     }
 
