@@ -30,11 +30,15 @@ final class PreviewCycle {
     }
 
     void configure(long now, List<String> forms, @Nullable String lock) {
+        // Leaving Evolution commits its resolved selection even if no frame reached the midpoint.
+        if (lock == null && locked != null && forms.contains(locked) && !locked.equals(current)) {
+            change(locked, now - FADE);
+        }
         if (!order.equals(forms)) {
             if (order.size() == 1 && forms.size() > 1) deadline = Math.max(1000, now) + PERIOD;
             order = forms;
             if (!forms.contains(current)) {
-                change(BASE, now - FADE);
+                change(lock != null && forms.contains(lock) ? lock : BASE, now - FADE);
                 deadline = now + PERIOD;
             }
         }
@@ -73,8 +77,6 @@ final class PreviewCycle {
         if (locked == null) {
             switched = now - FADE;
             deadline = now + PERIOD;
-        } else if (current.equals(locked)) {
-            switched = now - FADE;
         }
     }
 

@@ -140,15 +140,29 @@ final class CharacterPreview {
         locked = evolution;
     }
 
+    void leaveEvolution(@Nullable Identifier candidate, @Nullable PathDefinition selected,
+                        @Nullable SkillTree skills, @Nullable String selectedBranch) {
+        // A branch click and navigation can both precede the next extraction. Resolve the card
+        // against current definitions before the screen clears it or switches to class data.
+        wizard(candidate, selected, skills, true, selectedBranch);
+        locked = false;
+        if (forms == null) return;
+        if (view.active) camera.update(Util.getMillis());
+        long now = camera.time();
+        forms.configure(cycle, now, true, selectedBranch);
+        forms.configure(cycle, now, false, null);
+    }
+
     private void update(LocalPlayer player) {
         long now = camera.time();
         Optional<String> key = Optional.empty();
+        boolean swapped = false;
         if (forms != null) {
             forms.configure(cycle, now, locked, branch);
             cycle.advance(now);
             if (revision != cycle.revision()) {
                 camera.cancelInspection();
-                model.fold();
+                swapped = true;
                 revision = cycle.revision();
                 hover = -1;
             }
@@ -157,7 +171,10 @@ final class CharacterPreview {
             accent = entry.color();
             key = entry.visual();
         }
+        var previous = model.wings();
         if (model.select(player, origin, key)) camera = new PreviewCamera();
+        // select already folds a different form. A skipped full rotation can land on the same form.
+        if (swapped && model.wings() == previous) model.fold();
         var action = model.wings();
         if (!model.canSpread()) {
             camera.cancelInspection();

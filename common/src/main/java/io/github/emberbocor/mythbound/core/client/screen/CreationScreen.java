@@ -279,8 +279,16 @@ public class CreationScreen extends Screen {
         return total <= available ? actual : actual * available / total;
     }
 
+    private void leaveEvolution() {
+        if (current() == Step.ORIGIN && tab == Tab.EVOLUTION) {
+            PathDefinition chosen = definition(PathType.ORIGIN);
+            preview.leaveEvolution(chosen == null ? null : origin, chosen, tree(chosen), branch);
+        }
+    }
+
     private void selectTab(Tab selected) {
         if (tab != selected) {
+            leaveEvolution();
             tab = selected;
             details.resetScroll();
             click();
@@ -330,6 +338,7 @@ public class CreationScreen extends Screen {
     }
 
     private void changeStep(int delta) {
+        leaveEvolution();
         step += delta;
         rowScroll = 0;
         revealSelected = true;
